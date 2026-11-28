@@ -1,0 +1,179 @@
+"use client";
+
+import React, { Suspense, lazy, useMemo } from "react";
+import { Canvas } from "@react-three/fiber";
+import * as THREE from "three";
+import { HUB_CAMERA, getChapterConfig } from "@/src/data/locations";
+import { useAppState } from "@/src/app/AppState";
+import { CameraController } from "@/src/world/components/CameraController";
+import type { CameraPose, DeviceQuality, LocationId } from "@/src/types";
+
+const HubScene = lazy(() => import("@/src/world/scenes/HubScene"));
+const BabSaadounScene = lazy(
+  () => import("@/src/world/scenes/BabSaadounScene")
+);
+const DarElAnbarScene = lazy(
+  () => import("@/src/world/scenes/DarElAnbarScene")
+);
+const BirthdaySfaxScene = lazy(
+  () => import("@/src/world/scenes/BirthdaySfaxScene")
+);
+const CasinoScene = lazy(() => import("@/src/world/scenes/CasinoScene"));
+
+function SceneBackdrop({ locationId }: { locationId: LocationId | null }) {
+  const palette = useMemo(() => {
+    switch (locationId) {
+      case "bab-saadoun":
+        return { bg: "#17110d", fog: "#17110d", near: 14, far: 30 };
+      case "dar-el-anbar":
+        return { bg: "#16110e", fog: "#16110e", near: 14, far: 30 };
+      case "birthday-sfax":
+        return { bg: "#0d1221", fog: "#0d1221", near: 14, far: 30 };
+      case "casino-corniche":
+        return { bg: "#060d1b", fog: "#060d1b", near: 14, far: 30 };
+      default:
+        return { bg: "#081020", fog: "#081020", near: 16, far: 34 };
+    }
+  }, [locationId]);
+
+  return (
+    <>
+      <color attach="background" args={[palette.bg]} />
+      <fog attach="fog" args={[palette.fog, palette.near, palette.far]} />
+    </>
+  );
+}
+
+export default function WorldCanvas({
+  quality,
+  onWebGLContextLost,
+}: {
+  quality: DeviceQuality;
+  onWebGLContextLost: () => void;
+}) {
+  const {
+    state,
+    selectLocation,
+    selectHotspot,
+    revealMirror,
+    openLightbox,
+  } = useAppState();
+
+  const activeChapter = state.activeLocation
+    ? getChapterConfig(state.activeLocation)
+    : null;
+
+  const activeHotspot =
+    activeChapter && state.activeHotspotId
+      ? activeChapter.hotspots.find((h) => h.id === state.activeHotspotId) ??
+        null
+      : null;
+
+  const activePose: CameraPose = useMemo(() => {
+    if (activeHotspot) return activeHotspot.camera;
+    if (activeChapter) return activeChapter.defaultCamera;
+    return HUB_CAMERA;
+  }, [activeChapter, activeHotspot]);
+
+  const handleHotspotSelect = (hotspotId: string) => {
+    if (!activeChapter) return;
+    const hotspot = activeChapter.hotspots.find((h) => h.id === hotspotId);
+    if (!hotspot) return;
+
+    if (hotspot.action === "navigate" && hotspot.targetLocationId) {
+      selectLocation(hotspot.targetLocationId, quality.isMobile);
+      return;
+    }
+
+    selectHotspot(hotspotId, true);
+    if (activeChapter.id === "dar-el-anbar" && hotspotId === "mirror-alcove") {
+      revealMirror();
+    }
+  };
+
+  return (
+    <div className="relative h-full w-full touch-none select-none">
+      <Canvas
+        dpr={quality.dpr}
+        shadows={quality.shadows}
+        gl={{
+          antialias: quality.tier !== "low",
+          powerPreference: "high-performance",
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05,
+        }}
+        camera={{
+          position: HUB_CAMERA.position,
+          fov: HUB_CAMERA.fov,
+          near: 0.1,
+          far: 100,
+        }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            "webglcontextlost",
+            (event) => {
+              event.preventDefault();
+              onWebGLContextLost();
+            },
+            false
+          );
+        }}
+      >
+        <SceneBackdrop locationId={state.activeLocation} />
+        <CameraController
+          pose={activePose}
+          reducedMotion={quality.reducedMotion}
+          isMobile={quality.isMobile}
+          isHub={state.activeLocation === null}
+          minDistance={state.activeLocation ? 3.0 : 6.0}
+          maxDistance={state.activeLocation ? 12.5 : 15.5}
+        />
+
+        <Suspense fallback={null}>
+          {state.activeLocation === null && (
+            <HubScene
+              visitedLocations={state.visitedLocations}
+              onSelectLocation={(id) => selectLocation(id, quality.isMobile)}
+              quality={quality}
+            />
+          )}
+
+          {state.activeLocation === "bab-saadoun" && (
+            <BabSaadounScene
+              activeHotspotId={state.activeHotspotId}
+              onSelectHotspot={handleHotspotSelect}
+              quality={quality}
+            />
+          )}
+
+          {state.activeLocation === "dar-el-anbar" && (
+            <DarElAnbarScene
+              activeHotspotId={state.activeHotspotId}
+              mirrorRevealed={state.mirrorRevealed}
+              onSelectHotspot={handleHotspotSelect}
+              onOpenPhoto={openLightbox}
+              quality={quality}
+            />
+          )}
+
+          {state.activeLocation === "birthday-sfax" && (
+            <BirthdaySfaxScene
+              activeHotspotId={state.activeHotspotId}
+              onSelectHotspot={handleHotspotSelect}
+              onOpenPhoto={openLightbox}
+              quality={quality}
+            />
+          )}
+
+          {state.activeLocation === "casino-corniche" && (
+            <CasinoScene
+              activeHotspotId={state.activeHotspotId}
+              onSelectHotspot={handleHotspotSelect}
+              quality={quality}
+            />
+          )}
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+}

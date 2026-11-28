@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --cream: #f5efe6;
+  --cream-deep: #ebe0cf;
+  --stone: #ddd3c4;
+  --stone-dark: #b9aa96;
+  --ink: #2c2623;
+  --ink-muted: #665b53;
+  --mediterranean: #245c8a;
+  --mediterranean-light: #4e89b8;
+  --terracotta: #c86d51;
+  --gold: #d49a45;
+  --olive: #687a58;
+  --navy: #0c172a;
+  --navy-soft: #172742;
+  --moonlight: #dce6f5;
+  --background: var(--cream);
+  --foreground: var(--ink);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-cream: var(--cream);
+  --color-cream-deep: var(--cream-deep);
+  --color-stone: var(--stone);
+  --color-ink: var(--ink);
+  --color-mediterranean: var(--mediterranean);
+  --color-terracotta: var(--terracotta);
+  --color-gold: var(--gold);
+  --color-olive: var(--olive);
+  --color-navy: var(--navy);
+  --color-moonlight: var(--moonlight);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+html,
+body {
+  background-color: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+/* Subtle custom scrollbars for memory drawers */
+.universe-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(102, 91, 83, 0.35) transparent;
+}
+
+.universe-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.universe-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.universe-scroll::-webkit-scrollbar-thumb {
+  background: rgba(102, 91, 83, 0.3);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

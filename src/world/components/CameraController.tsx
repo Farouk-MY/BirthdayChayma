@@ -1,0 +1,139 @@
+"use client";
+
+import React, { useEffect, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import * as THREE from "three";
+import type { CameraPose } from "@/src/types";
+
+interface CameraControllerProps {
+  pose: CameraPose;
+  reducedMotion?: boolean;
+  isMobile?: boolean;
+  isHub?: boolean;
+  minDistance?: number;
+  maxDistance?: number;
+}
+
+export function CameraController({
+  pose,
+  reducedMotion = false,
+  isMobile = false,
+  isHub = false,
+  minDistance = 2.8,
+  maxDistance = 14,
+}: CameraControllerProps) {
+  const controlsRef = useRef<OrbitControlsImpl>(null);
+  const { size } = useThree();
+
+  const desiredPos = useRef(new THREE.Vector3(...pose.position));
+  const desiredTarget = useRef(new THREE.Vector3(...pose.target));
+  const desiredFov = useRef<number>(pose.fov ?? 42);
+  const needsSnap = useRef(false);
+  const isTransitioning = useRef(true);
+  const userInteracting = useRef(false);
+
+  useEffect(() => {
+    const targetVec = new THREE.Vector3(...pose.target);
+    const basePosVec = new THREE.Vector3(...pose.position);
+
+    const aspect = size.width / Math.max(1, size.height);
+    if (aspect < 0.95) {
+      const pullBack = aspect < 0.55 ? 1.55 : aspect < 0.75 ? 1.38 : 1.22;
+      const offset = basePosVec.clone().sub(targetVec).multiplyScalar(pullBack);
+      if (isMobile) {
+        offset.y += 0.15;
+      }
+      basePosVec.copy(targetVec).add(offset);
+    }
+
+    desiredPos.current.copy(basePosVec);
+    desiredTarget.current.copy(targetVec);
+    desiredFov.current = pose.fov ?? 42;
+    isTransitioning.current = true;
+    needsSnap.current = reducedMotion;
+  }, [isMobile, pose, reducedMotion, size.height, size.width]);
+
+  useFrame((state, delta) => {
+    const cam = state.camera;
+
+    if (
+      cam instanceof THREE.PerspectiveCamera &&
+      Math.abs(cam.fov - desiredFov.current) > 0.05
+    ) {
+      cam.fov = desiredFov.current;
+      cam.updateProjectionMatrix();
+    }
+
+    if (needsSnap.current) {
+      cam.position.copy(desiredPos.current);
+      if (controlsRef.current) {
+        controlsRef.current.target.copy(desiredTarget.current);
+        controlsRef.current.update();
+      }
+      needsSnap.current = false;
+      isTransitioning.current = false;
+      return;
+    }
+
+    if (reducedMotion || userInteracting.current) {
+      return;
+    }
+
+    // Subtle organic breathing motion keeps the 3D diorama feeling continuously alive
+    const t = state.clock.elapsedTime;
+    const breathPos = desiredPos.current.clone();
+    breathPos.x += Math.sin(t * 0.42) * 0.14;
+    breathPos.y += Math.cos(t * 0.55) * 0.06;
+
+    if (isTransitioning.current) {
+      const step = 1 - Math.exp(-3.8 * Math.min(delta, 0.1));
+      cam.position.lerp(breathPos, step);
+
+      if (controlsRef.current) {
+        controlsRef.current.target.lerp(desiredTarget.current, step);
+        controlsRef.current.update();
+
+        const posDist = cam.position.distanceTo(breathPos);
+        const tgtDist = controlsRef.current.target.distanceTo(
+          desiredTarget.current
+        );
+        if (posDist < 0.03 && tgtDist < 0.03) {
+          isTransitioning.current = false;
+        }
+      }
+    } else {
+      const breathStep = 1 - Math.exp(-1.5 * Math.min(delta, 0.1));
+      cam.position.lerp(breathPos, breathStep);
+      if (controlsRef.current) {
+        controlsRef.current.update();
+      }
+    }
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enablePan={false}
+      enableDamping
+      dampingFactor={0.07}
+      rotateSpeed={0.55}
+      zoomSpeed={0.7}
+      minDistance={minDistance}
+      maxDistance={maxDistance}
+      minAzimuthAngle={isHub ? -0.45 : -0.38}
+      maxAzimuthAngle={isHub ? 0.45 : 0.38}
+      minPolarAngle={Math.PI / 2 - 0.32}
+      maxPolarAngle={Math.PI / 2 + 0.18}
+      onStart={() => {
+        userInteracting.current = true;
+        isTransitioning.current = false;
+      }}
+      onEnd={() => {
+        userInteracting.current = false;
+      }}
+    />
+  );
+}
