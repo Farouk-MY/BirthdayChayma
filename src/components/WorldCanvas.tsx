@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { HUB_CAMERA, getChapterConfig } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { CameraController } from "@/src/world/components/CameraController";
+import { soundEngine } from "@/src/utils/soundEngine";
 import type { CameraPose, DeviceQuality, LocationId } from "@/src/types";
 
 const HubScene = lazy(() => import("@/src/world/scenes/HubScene"));
@@ -55,6 +56,7 @@ export default function WorldCanvas({
     state,
     selectLocation,
     selectHotspot,
+    openJournal,
     revealMirror,
     openLightbox,
   } = useAppState();
@@ -85,9 +87,16 @@ export default function WorldCanvas({
       return;
     }
 
-    selectHotspot(hotspotId, true);
+    soundEngine.playHotspotPing();
+    selectHotspot(hotspotId);
+
     if (activeChapter.id === "dar-el-anbar" && hotspotId === "mirror-alcove") {
       revealMirror();
+    }
+    if (hotspot.action === "gallery") {
+      openJournal("photos");
+    } else if (hotspot.action === "video") {
+      openJournal("video");
     }
   };
 

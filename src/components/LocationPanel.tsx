@@ -1,23 +1,31 @@
 "use client";
 
-import React from "react";
+import React, { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
+  BookOpenText,
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Film,
   MapPin,
   Sparkles,
+  Stamp,
+  X,
 } from "lucide-react";
 import { LOCATIONS, getChapterConfig } from "@/src/data/locations";
 import { MEMORY_STORIES } from "@/src/data/memories";
 import {
   getOptionalLocationVideo,
+  getPhotosByLocation,
   getVideosByLocation,
 } from "@/src/data/media";
-import { useAppState } from "@/src/app/AppState";
+import { useAppState, type JournalTab } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
 import { MemoryGallery } from "@/src/components/MemoryGallery";
 import { VideoPlayer } from "@/src/components/VideoPlayer";
+import { soundEngine } from "@/src/utils/soundEngine";
 
 export function LocationPanel() {
   const {
@@ -25,30 +33,60 @@ export function LocationPanel() {
     allDiscovered,
     selectHotspot,
     selectLocation,
-    setPanelExpanded,
+    openJournal,
+    closeJournal,
+    setJournalTab,
     revealMirror,
     openFinal,
   } = useAppState();
-  const { isMobile } = useDeviceQuality();
+  const { isMobile, reducedMotion } = useDeviceQuality();
 
-  if (!state.activeLocation) {
+  const [beatIndex, setBeatIndex] = useState(0);
+
+  const locationId = state.activeLocation;
+  const chapter = locationId ? getChapterConfig(locationId) : null;
+  const story = locationId ? MEMORY_STORIES[locationId] : null;
+  const photosCount = locationId
+    ? getPhotosByLocation(locationId, "original").length
+    : 0;
+  const videos = useMemo(
+    () => (locationId ? getVideosByLocation(locationId) : []),
+    [locationId]
+  );
+  const optionalVideo = locationId
+    ? getOptionalLocationVideo(locationId)
+    : null;
+
+  const activeHotspot =
+    chapter && state.activeHotspotId
+      ? chapter.hotspots.find((h) => h.id === state.activeHotspotId) ?? null
+      : null;
+
+  const storyBeats = useMemo(() => {
+    if (!story) return [];
+    const beats: Array<{ label: string; text: string }> = [
+      { label: story.placeLabel, text: story.primaryMessage },
+    ];
+    if (story.secondaryMessage) {
+      beats.push({ label: "Memory Note", text: story.secondaryMessage });
+    }
+    return beats;
+  }, [story]);
+
+  if (!chapter || !story) {
     return null;
   }
-
-  const chapter = getChapterConfig(state.activeLocation);
-  const story = MEMORY_STORIES[state.activeLocation];
-  const videos = getVideosByLocation(state.activeLocation);
-  const optionalVideo = getOptionalLocationVideo(state.activeLocation);
-
-  const activeHotspot = state.activeHotspotId
-    ? chapter.hotspots.find((h) => h.id === state.activeHotspotId) ?? null
-    : null;
 
   const currentIdx = LOCATIONS.findIndex((l) => l.id === chapter.id);
   const nextChapter =
     currentIdx >= 0 && currentIdx < LOCATIONS.length - 1
       ? LOCATIONS[currentIdx + 1]
       : null;
+
+  const safeBeatIndex = beatIndex % Math.max(1, storyBeats.length);
+  const displayedBeat = activeHotspot
+    ? { label: activeHotspot.label, text: activeHotspot.storyNote }
+    : storyBeats[safeBeatIndex];
 
   const handleHotspotTap = (hotspotId: string) => {
     const target = chapter.hotspots.find((h) => h.id === hotspotId);
@@ -57,25 +95,54 @@ export function LocationPanel() {
       selectLocation(target.targetLocationId, isMobile);
       return;
     }
-    selectHotspot(hotspotId, true);
+
+    soundEngine.playHotspotPing();
+    selectHotspot(hotspotId);
+
     if (chapter.id === "dar-el-anbar" && hotspotId === "mirror-alcove") {
       revealMirror();
     }
+    if (target.action === "gallery") {
+      openJournal("photos");
+    } else if (target.action === "video") {
+      openJournal("video");
+    }
   };
 
+  const cycleBeat = (dir: -1 | 1) => {
+    if (activeHotspot) {
+      selectHotspot(null);
+    }
+    setBeatIndex(
+      (prev) => (prev + dir + storyBeats.length) % Math.max(1, storyBeats.length)
+    );
+  };
+
+  const tabs: Array<{ id: JournalTab; label: string }> = [
+    { id: "story", label: "The Story" },
+    ...(chapter.hasRealPhotos
+      ? [{ id: "photos" as const, label: `Photographs (${photosCount})` }]
+      : []),
+    ...(videos.length > 0
+      ? [{ id: "video" as const, label: "Film Clip" }]
+      : []),
+  ];
+
+  const openingChar = story.primaryMessage.charAt(0);
+  const openingRest = story.primaryMessage.slice(1);
+
   return (
-    <aside
-      aria-label={`${story.chapterTitle} story panel`}
-      className={`pointer-events-auto z-20 flex flex-col border border-amber-200/20 bg-[#0b1324]/88 text-[#f7f1e5] shadow-[0_24px_64px_rgba(0,0,0,0.65)] backdrop-blur-xl transition-all duration-300 ${
-        isMobile
-          ? "absolute inset-x-2.5 bottom-2.5 rounded-2xl max-h-[60dvh]"
-          : "absolute top-4 right-4 bottom-4 w-[395px] rounded-3xl"
-      }`}
-    >
-      {/* Header / Mobile Peek Toggle */}
-      <div className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5 sm:pt-5 sm:pb-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200/80">
+    <>
+      {/* 1. Floating Editorial Masthead — unobstructed over living 3D scene */}
+      <div className="pointer-events-none absolute top-3 left-3 right-3 z-10 sm:top-5 sm:left-6 sm:right-auto sm:max-w-md">
+        <motion.div
+          key={chapter.id}
+          initial={reducedMotion ? false : { opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+          className="inline-block rounded-2xl border border-amber-200/15 bg-[#081020]/58 px-4 py-2.5 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
+        >
+          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200/90">
             <span
               className="inline-block h-2 w-2 rounded-full"
               style={{ backgroundColor: chapter.accentColor }}
@@ -83,169 +150,296 @@ export function LocationPanel() {
             />
             <span>Chapter {chapter.chapterNumber}</span>
             <span>·</span>
-            <span className="truncate">{story.placeLabel}</span>
+            <span>{story.placeLabel}</span>
           </div>
-
-          <h2 className="mt-1 font-display text-2xl font-semibold tracking-wide text-[#fbf6ee] sm:text-3xl">
+          <h2 className="mt-0.5 font-display text-2xl font-semibold tracking-wide text-[#fbf6ee] drop-shadow sm:text-3xl">
             {story.chapterTitle}
           </h2>
-          <p className="text-xs italic text-[#dce6f5]/80 sm:text-sm">
+          <p className="font-display text-sm italic text-amber-100/85 sm:text-base">
             {story.subtitle}
           </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setPanelExpanded(!state.panelExpanded)}
-          aria-expanded={state.panelExpanded}
-          aria-label={
-            state.panelExpanded ? "Collapse story panel" : "Expand story panel"
-          }
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-amber-200/25 bg-white/8 text-[#fbf6ee] transition-colors hover:bg-white/15 cursor-pointer"
-        >
-          {state.panelExpanded ? (
-            <ChevronDown className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <ChevronUp className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
+        </motion.div>
       </div>
 
-      {/* Scrollable Body */}
-      {(state.panelExpanded || !isMobile) && (
-        <div
-          className={`universe-scroll flex-1 space-y-4 overflow-y-auto px-4 pb-4 sm:px-5 sm:pb-5 ${
-            !state.panelExpanded && !isMobile ? "hidden" : ""
-          }`}
-        >
-          {/* Accessible Hotspot Zoom Chips */}
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#dce6f5]/60">
-              Focus in Scene
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {chapter.hotspots.map((hotspot) => {
-                const isActive = state.activeHotspotId === hotspot.id;
-                return (
-                  <button
-                    key={hotspot.id}
-                    type="button"
-                    onClick={() => handleHotspotTap(hotspot.id)}
-                    aria-pressed={isActive}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all cursor-pointer ${
-                      isActive
-                        ? "border-amber-300 bg-amber-300/20 font-semibold text-[#fbf6ee]"
-                        : "border-white/15 bg-white/6 text-[#e8effa] hover:border-amber-200/50"
-                    }`}
-                  >
-                    <MapPin className="h-3 w-3 shrink-0 text-amber-300" aria-hidden="true" />
-                    <span>{hotspot.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Active Hotspot Note */}
-          {activeHotspot && (
-            <div className="rounded-2xl border border-amber-300/35 bg-amber-300/12 px-3.5 py-2.5 text-xs leading-relaxed text-[#fbf6ee]">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-200">
-                {activeHotspot.label}
-              </p>
-              <p className="mt-1">{activeHotspot.storyNote}</p>
-            </div>
-          )}
-
-          {/* Core Memory Story */}
-          <div className="space-y-2.5 text-sm leading-relaxed text-[#eef3fb]">
-            <p>{story.primaryMessage}</p>
-            {story.secondaryMessage && (
-              <p className="text-[#dce6f5]/85">{story.secondaryMessage}</p>
-            )}
-          </div>
-
-          {/* Unphotographed Keepsake Card */}
-          {!chapter.hasRealPhotos && story.unphotographedNote && (
-            <div className="rounded-2xl border border-sky-200/20 bg-[#14223a]/75 p-3.5 text-xs leading-relaxed text-[#dce6f5]">
-              <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-200">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Unphotographed Memory</span>
-              </div>
-              <p>{story.unphotographedNote}</p>
-            </div>
-          )}
-
-          {/* Real Photographs Gallery */}
-          {chapter.hasRealPhotos && (
-            <MemoryGallery
-              locationId={chapter.id}
-              mirrorPrompt={story.mirrorPrompt}
-              darkSurface
-            />
-          )}
-
-          {/* Real Personal Videos */}
-          {videos.map((video) => (
-            <VideoPlayer
-              key={video.id}
-              src={video.src}
-              title={video.caption}
-              description={video.description}
-              darkSurface
-            />
-          ))}
-
-          {/* Optional Future Video Slot */}
-          {videos.length === 0 && (
-            <VideoPlayer
-              src={optionalVideo.src}
-              title={optionalVideo.title}
-              description={optionalVideo.description}
-              darkSurface
-              optionalSlot
-            />
-          )}
-
-          {/* Next Chapter or Final Experience */}
-          <div className="pt-1">
-            {nextChapter ? (
-              <button
-                type="button"
-                onClick={() => selectLocation(nextChapter.id, isMobile)}
-                className="inline-flex min-h-[42px] w-full items-center justify-between rounded-2xl border border-amber-200/25 bg-white/8 px-4 py-2.5 text-xs font-semibold text-[#fbf6ee] transition-colors hover:bg-white/14 cursor-pointer"
-              >
-                <span>
-                  Next: {nextChapter.hubLabel} ({nextChapter.title})
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-            ) : (
-              allDiscovered && (
+      {/* 2. Bottom Poetic Cinema Story Ribbon (keeps 3D characters & environment clear) */}
+      {!state.journalOpen && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-2.5 sm:px-6">
+          <div className="pointer-events-auto w-full max-w-2xl rounded-2xl border border-amber-200/22 bg-[#091224]/82 px-3.5 py-3 text-[#f7f1e5] shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:px-5 sm:py-3.5">
+            {/* Crossfading Poetic Beat */}
+            <div className="flex items-start gap-2">
+              {storyBeats.length > 1 && (
                 <button
                   type="button"
-                  onClick={openFinal}
-                  className="inline-flex min-h-[44px] w-full items-center justify-between rounded-2xl bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-2.5 text-xs font-semibold text-[#17120e] shadow-md hover:brightness-105 cursor-pointer"
+                  onClick={() => cycleBeat(-1)}
+                  aria-label="Previous story line"
+                  className="mt-1 hidden sm:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-amber-200 hover:bg-white/12 cursor-pointer"
                 >
-                  <span>Open Birthday Letter for Vampira</span>
-                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
-              )
-            )}
+              )}
+
+              <div className="min-w-0 flex-1 text-center sm:text-left">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${chapter.id}-${activeHotspot?.id ?? safeBeatIndex}`}
+                    initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">
+                      {displayedBeat?.label}
+                    </p>
+                    <p className="mt-1 font-display text-base leading-snug text-[#fbf6ee] sm:text-lg">
+                      “{displayedBeat?.text}”
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {storyBeats.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => cycleBeat(1)}
+                  aria-label="Next story line"
+                  className="mt-1 hidden sm:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-amber-200 hover:bg-white/12 cursor-pointer"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            {/* Compact Action Strip: Hotspots + Journal + Quick Media + Next */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {chapter.hotspots.map((spot) => {
+                  const isActive = state.activeHotspotId === spot.id;
+                  return (
+                    <button
+                      key={spot.id}
+                      type="button"
+                      onClick={() => handleHotspotTap(spot.id)}
+                      aria-pressed={isActive}
+                      className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all cursor-pointer ${
+                        isActive
+                          ? "border-amber-300 bg-amber-300/20 text-[#fbf6ee]"
+                          : "border-white/15 bg-white/6 text-[#dce6f5]/85 hover:border-amber-200/50"
+                      }`}
+                    >
+                      <MapPin className="h-3 w-3 text-amber-300" aria-hidden="true" />
+                      <span>{spot.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => openJournal("story")}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-amber-200/35 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] hover:bg-white/18 cursor-pointer"
+                >
+                  <BookOpenText className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                  <span>Read Journal</span>
+                </button>
+
+                {chapter.hasRealPhotos && (
+                  <button
+                    type="button"
+                    onClick={() => openJournal("photos")}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1 text-[11px] font-semibold text-[#14100d] hover:brightness-105 cursor-pointer"
+                  >
+                    <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Photos ({photosCount})</span>
+                  </button>
+                )}
+
+                {videos.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => openJournal("video")}
+                    className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-amber-300/45 bg-amber-300/15 px-3 py-1 text-[11px] font-semibold text-amber-100 hover:bg-amber-300/25 cursor-pointer"
+                  >
+                    <Film className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Clip</span>
+                  </button>
+                )}
+
+                {nextChapter ? (
+                  <button
+                    type="button"
+                    onClick={() => selectLocation(nextChapter.id, isMobile)}
+                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-white/20 bg-white/8 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] hover:bg-white/16 cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                ) : (
+                  allDiscovered && (
+                    <button
+                      type="button"
+                      onClick={openFinal}
+                      className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-3.5 py-1 text-[11px] font-semibold text-[#14100d] cursor-pointer"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Birthday Letter</span>
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}
 
-      {!state.panelExpanded && !isMobile && (
-        <div className="px-5 pb-4 text-xs text-amber-200/80">
-          <button
-            type="button"
-            onClick={() => setPanelExpanded(true)}
-            className="underline underline-offset-4 hover:text-amber-100 cursor-pointer"
+      {/* 3. Tabbed Editorial "Keepsake Journal" Overlay */}
+      <AnimatePresence>
+        {state.journalOpen && (
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={reducedMotion ? undefined : { opacity: 0 }}
+            className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-6"
+            onClick={closeJournal}
           >
-            Open story & memories
-          </button>
-        </div>
-      )}
-    </aside>
+            <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${story.chapterTitle} Keepsake Journal`}
+              initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: 16 }}
+              transition={{ duration: 0.28 }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-amber-200/28 bg-[#0b1324]/95 text-[#f7f1e5] shadow-[0_30px_90px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+            >
+              {/* Journal Header */}
+              <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">
+                    Chapter {chapter.chapterNumber} · {story.placeLabel}
+                  </p>
+                  <h3 className="mt-0.5 font-display text-2xl font-semibold text-[#fbf6ee] sm:text-3xl">
+                    {story.chapterTitle}
+                  </h3>
+                  <p className="text-xs italic text-[#dce6f5]/75">
+                    {story.subtitle}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={closeJournal}
+                  aria-label="Close journal"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/8 text-white hover:bg-white/16 cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Clean Segmented Tabs */}
+              {tabs.length > 1 && (
+                <div className="flex gap-2 border-b border-white/10 px-5 py-2.5 sm:px-6">
+                  {tabs.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setJournalTab(tab.id)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        state.journalTab === tab.id
+                          ? "bg-amber-300 text-[#14100d]"
+                          : "bg-white/6 text-[#dce6f5]/80 hover:bg-white/12"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Scrollable Journal Content */}
+              <div className="universe-scroll flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+                {state.journalTab === "story" && (
+                  <>
+                    {/* Editorial Drop-Cap Opening Passage */}
+                    <div className="space-y-3 text-sm leading-relaxed text-[#eef3fb] sm:text-base">
+                      <p>
+                        <span className="float-left mr-2.5 mt-1 font-display text-5xl font-semibold leading-[0.82] text-amber-300">
+                          {openingChar}
+                        </span>
+                        {openingRest}
+                      </p>
+                      {story.secondaryMessage && (
+                        <p className="text-[#dce6f5]/85">{story.secondaryMessage}</p>
+                      )}
+                    </div>
+
+                    <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-200/30 to-transparent" />
+
+                    {/* Poetic Memory Moments */}
+                    <ul className="space-y-2 text-xs leading-relaxed text-[#dce6f5]/90 sm:text-sm">
+                      {story.highlights.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Embossed Wax-Seal Postcard for Unphotographed Chapters */}
+                    {!chapter.hasRealPhotos && story.unphotographedNote && (
+                      <div className="relative overflow-hidden rounded-2xl border border-amber-200/30 bg-[linear-gradient(135deg,rgba(28,39,64,0.88),rgba(14,22,38,0.92))] p-4 shadow-inner">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200">
+                            <Stamp className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Unphotographed Keepsake</span>
+                          </span>
+                          <span className="rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                            Kept in Heart
+                          </span>
+                        </div>
+                        <p className="mt-2 font-display text-base italic leading-relaxed text-[#fbf6ee]">
+                          “{story.unphotographedNote}”
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Optional Future Video Placeholder if no real video */}
+                    {videos.length === 0 && optionalVideo && (
+                      <VideoPlayer
+                        src={optionalVideo.src}
+                        title={optionalVideo.title}
+                        description={optionalVideo.description}
+                        darkSurface
+                        optionalSlot
+                      />
+                    )}
+                  </>
+                )}
+
+                {state.journalTab === "photos" && chapter.hasRealPhotos && (
+                  <MemoryGallery
+                    locationId={chapter.id}
+                    mirrorPrompt={story.mirrorPrompt}
+                    darkSurface
+                  />
+                )}
+
+                {state.journalTab === "video" &&
+                  videos.map((vid) => (
+                    <VideoPlayer
+                      key={vid.id}
+                      src={vid.src}
+                      title={vid.caption}
+                      description={vid.description}
+                      darkSurface
+                    />
+                  ))}
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

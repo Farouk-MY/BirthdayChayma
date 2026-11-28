@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, Compass, Heart, Sparkles } from "lucide-react";
 import { SITE_CONFIG } from "@/src/config/site";
@@ -9,11 +9,18 @@ import { getOptionalFinalVideo, getPhotosByLocation } from "@/src/data/media";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
 import { VideoPlayer } from "@/src/components/VideoPlayer";
+import { SoundToggle } from "@/src/components/SoundToggle";
+import { soundEngine } from "@/src/utils/soundEngine";
 
 export function FinalExperience() {
   const { backFromFinal, selectLocation } = useAppState();
   const { reducedMotion, isMobile } = useDeviceQuality();
   const finalVideo = getOptionalFinalVideo();
+
+  useEffect(() => {
+    soundEngine.setAmbientMood("night");
+    soundEngine.playBirthdayChord();
+  }, []);
 
   const keepsakes = useMemo(() => {
     const cafe = getPhotosByLocation("dar-el-anbar", "original");
@@ -30,6 +37,9 @@ export function FinalExperience() {
         aria-hidden="true"
         className="pointer-events-none absolute top-10 h-64 w-64 rounded-full bg-[#e2ab55]/14 blur-3xl"
       />
+      <div className="absolute top-4 right-4 z-20">
+        <SoundToggle />
+      </div>
 
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 18 }}

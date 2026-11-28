@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Film, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { OPTIONAL_VIDEO_EXISTS } from "@/src/data/media";
+import { soundEngine } from "@/src/utils/soundEngine";
 
 interface VideoPlayerProps {
   src: string;
@@ -27,18 +28,26 @@ export function VideoPlayer({
   const available = optionalSlot ? Boolean(OPTIONAL_VIDEO_EXISTS[src]) : true;
   const errored = erroredSrc === src;
 
+  useEffect(() => {
+    return () => {
+      soundEngine.setDucked(false);
+    };
+  }, []);
+
   const togglePlay = async () => {
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
       try {
         await el.play();
+        soundEngine.setDucked(true);
         setPlaying(true);
       } catch {
         setPlaying(false);
       }
     } else {
       el.pause();
+      soundEngine.setDucked(false);
       setPlaying(false);
     }
   };
@@ -100,7 +109,10 @@ export function VideoPlayer({
           src={src}
           preload="none"
           playsInline
-          onEnded={() => setPlaying(false)}
+          onEnded={() => {
+            soundEngine.setDucked(false);
+            setPlaying(false);
+          }}
           onError={() => setErroredSrc(src)}
           className="max-h-72 w-full object-contain"
         />

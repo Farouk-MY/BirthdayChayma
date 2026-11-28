@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, ImageOff, X } from "lucide-react";
 import { getPhotosByLocation } from "@/src/data/media";
 import { useAppState } from "@/src/app/AppState";
+import { soundEngine } from "@/src/utils/soundEngine";
 
 export function PhotoViewer() {
   const { state, closeLightbox, openLightbox } = useAppState();
@@ -23,12 +24,14 @@ export function PhotoViewer() {
   const goPrev = useCallback(() => {
     if (photos.length <= 1 || currentIndex < 0) return;
     const prev = photos[(currentIndex - 1 + photos.length) % photos.length];
+    soundEngine.playPhotoFlip();
     openLightbox(prev.id);
   }, [currentIndex, openLightbox, photos]);
 
   const goNext = useCallback(() => {
     if (photos.length <= 1 || currentIndex < 0) return;
     const next = photos[(currentIndex + 1) % photos.length];
+    soundEngine.playPhotoFlip();
     openLightbox(next.id);
   }, [currentIndex, openLightbox, photos]);
 

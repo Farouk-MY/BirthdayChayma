@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowLeft, BookOpen, Check, Compass } from "lucide-react";
 import { LOCATIONS, getChapterConfig } from "@/src/data/locations";
@@ -11,6 +11,8 @@ import { LocationPanel } from "@/src/components/LocationPanel";
 import { MemoryNavigation } from "@/src/components/MemoryNavigation";
 import { PhotoViewer } from "@/src/components/PhotoViewer";
 import { WebGLFallback } from "@/src/components/WebGLFallback";
+import { SoundToggle } from "@/src/components/SoundToggle";
+import { soundEngine, toneToAmbientMood } from "@/src/utils/soundEngine";
 
 const WorldCanvas = dynamic(() => import("@/src/components/WorldCanvas"), {
   ssr: false,
@@ -29,6 +31,16 @@ export function MemoryWorld() {
   const quality = useDeviceQuality();
   const [contextLost, setContextLost] = useState(false);
 
+  const activeChapter = state.activeLocation
+    ? getChapterConfig(state.activeLocation)
+    : null;
+
+  useEffect(() => {
+    const mood = toneToAmbientMood(activeChapter?.themeTone);
+    soundEngine.setAmbientMood(mood);
+    soundEngine.playPortalChime(activeChapter?.themeTone);
+  }, [activeChapter?.id, activeChapter?.themeTone]);
+
   if (quality.isReady && (!quality.webglSupported || contextLost)) {
     return <WebGLFallback reason="unsupported" canReturnTo3D={false} />;
   }
@@ -41,10 +53,6 @@ export function MemoryWorld() {
       />
     );
   }
-
-  const activeChapter = state.activeLocation
-    ? getChapterConfig(state.activeLocation)
-    : null;
 
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#081020] text-[#f7f1e5]">
@@ -79,9 +87,11 @@ export function MemoryWorld() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden sm:inline-flex items-center rounded-full border border-amber-200/20 bg-white/5 px-3 py-1 text-[11px] font-medium text-amber-100/90">
+          <span className="hidden md:inline-flex items-center rounded-full border border-amber-200/20 bg-white/5 px-3 py-1 text-[11px] font-medium text-amber-100/90">
             {visitedCount}/{totalLocations} Discovered
           </span>
+
+          <SoundToggle />
 
           <button
             type="button"
@@ -90,12 +100,12 @@ export function MemoryWorld() {
             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-amber-200/25 bg-white/8 px-3 py-1 text-xs font-medium text-[#f7f1e5] transition-colors hover:bg-white/15 cursor-pointer"
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>2D View</span>
+            <span className="hidden sm:inline">2D View</span>
           </button>
         </div>
       </header>
 
-      {/* Main 3D Stage + Floating Story Overlay */}
+      {/* Main 3D Stage + Editorial Story Overlays */}
       <main className="relative min-h-0 flex-1 overflow-hidden">
         {quality.isReady ? (
           <WorldCanvas
@@ -106,7 +116,7 @@ export function MemoryWorld() {
           <LoadingScreen dark />
         )}
 
-        {/* Crisp Clickable Chapter Portal Labels on Hub (replaces fragile WebGL Html tags) */}
+        {/* Crisp Clickable Chapter Portal Labels on Hub */}
         {!state.activeLocation && (
           <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col items-center gap-2.5 px-3">
             <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">

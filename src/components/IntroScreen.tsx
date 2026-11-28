@@ -8,6 +8,8 @@ import { LOCATIONS } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
 import { LivingSkyBackground } from "@/src/components/LivingSkyBackground";
+import { SoundToggle } from "@/src/components/SoundToggle";
+import { soundEngine } from "@/src/utils/soundEngine";
 
 export function IntroScreen() {
   const { enterWorld } = useAppState();
@@ -19,6 +21,10 @@ export function IntroScreen() {
       className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#081020] px-4 py-10 text-[#f7f1e5]"
     >
       <LivingSkyBackground imageOpacity={0.72} vignetteStrength="soft" />
+
+      <div className="absolute top-4 right-4 z-20">
+        <SoundToggle />
+      </div>
 
       {/* Editorial Storybook Card */}
       <motion.div
@@ -74,7 +80,10 @@ export function IntroScreen() {
         <div className="mt-8 flex flex-col items-center gap-3">
           <button
             type="button"
-            onClick={enterWorld}
+            onClick={() => {
+              soundEngine.playPortalChime();
+              enterWorld();
+            }}
             className="group inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-8 py-3 text-sm font-semibold tracking-wide text-[#17120e] shadow-lg shadow-amber-500/20 transition-all hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-amber-300 active:scale-[0.98] cursor-pointer"
           >
             <Compass

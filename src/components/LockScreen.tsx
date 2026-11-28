@@ -7,6 +7,8 @@ import { SITE_CONFIG } from "@/src/config/site";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
 import { LivingSkyBackground } from "@/src/components/LivingSkyBackground";
+import { SoundToggle } from "@/src/components/SoundToggle";
+import { soundEngine } from "@/src/utils/soundEngine";
 
 const EXPECTED_LENGTH = 8;
 
@@ -44,12 +46,14 @@ export function LockScreen() {
   const validateCode = useCallback(
     (code: string) => {
       if (code === SITE_CONFIG.accessGate.passCode) {
+        soundEngine.playVaultUnlock();
         setStatus("unlocked");
         setDialAngle((prev) => prev + 360);
         setTimeout(() => {
           unlockSuccess();
         }, 1650);
       } else {
+        soundEngine.playVaultError();
         setStatus("error");
         setWrongAttempts((prev) => prev + 1);
         setTimeout(() => {
@@ -67,6 +71,9 @@ export function LockScreen() {
       if (status !== "idle") return;
       const num = Number(d);
       if (Number.isNaN(num)) return;
+
+      soundEngine.unlockFromGesture();
+      soundEngine.playDialTick(num);
 
       setDigits((prev) => {
         if (prev.length >= EXPECTED_LENGTH) return prev;
@@ -129,6 +136,10 @@ export function LockScreen() {
       className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#060b16] px-4 py-6 text-[#f7f1e5]"
     >
       <LivingSkyBackground imageOpacity={0.55} vignetteStrength="deep" />
+
+      <div className="absolute top-4 right-4 z-20">
+        <SoundToggle />
+      </div>
 
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 14 }}
