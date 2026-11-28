@@ -78,9 +78,15 @@ ffmpeg -i input.mov -c:v libx264 -crf 24 -preset slow -vf "scale='min(1280,iw)':
 
 ---
 
-## 4. Optional Audio
+## 4. Optional Custom Background Music
 
-Place optional gentle ambient tracks in `public/assets/audio/` and wire an explicit visitor-initiated play toggle when desired. Never autoplay audio on page load.
+By default, the app plays a built-in soft felt-piano & music-box soundtrack synthesized cleanly in Web Audio. If you prefer your own song, place an MP3 file at:
+
+```text
+public/assets/audio/background-music.mp3
+```
+
+The sound engine automatically detects it on load and plays it softly in place of the built-in piano soundtrack (never autoplaying before user interaction, and respecting the Mute toggle).
 
 ---
 

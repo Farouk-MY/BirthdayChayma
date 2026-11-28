@@ -7,7 +7,12 @@ import { HUB_CAMERA, getChapterConfig } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { CameraController } from "@/src/world/components/CameraController";
 import { soundEngine } from "@/src/utils/soundEngine";
-import type { CameraPose, DeviceQuality, LocationId } from "@/src/types";
+import type {
+  CameraPose,
+  ChapterConfig,
+  DeviceQuality,
+  LocationId,
+} from "@/src/types";
 
 const HubScene = lazy(() => import("@/src/world/scenes/HubScene"));
 const BabSaadounScene = lazy(
@@ -48,9 +53,11 @@ function SceneBackdrop({ locationId }: { locationId: LocationId | null }) {
 export default function WorldCanvas({
   quality,
   onWebGLContextLost,
+  onHoverChapter,
 }: {
   quality: DeviceQuality;
   onWebGLContextLost: () => void;
+  onHoverChapter?: (chapter: ChapterConfig | null) => void;
 }) {
   const {
     state,
@@ -142,7 +149,11 @@ export default function WorldCanvas({
           {state.activeLocation === null && (
             <HubScene
               visitedLocations={state.visitedLocations}
-              onSelectLocation={(id) => selectLocation(id, quality.isMobile)}
+              onSelectLocation={(id) => {
+                onHoverChapter?.(null);
+                selectLocation(id, quality.isMobile);
+              }}
+              onHoverChapter={onHoverChapter}
               quality={quality}
             />
           )}

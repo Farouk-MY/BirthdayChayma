@@ -234,3 +234,88 @@ export function createSignboardTexture(
   texture.needsUpdate = true;
   return texture;
 }
+
+/**
+ * 64x64 soft radial bokeh glow sprite so WebGL Points never render as hard squares.
+ */
+export function createGlowSpriteTexture(): THREE.CanvasTexture {
+  const { canvas, ctx } = makeCanvas(64, 64);
+  if (ctx) {
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    grad.addColorStop(0.28, "rgba(255, 246, 224, 0.78)");
+    grad.addColorStop(0.65, "rgba(255, 228, 175, 0.22)");
+    grad.addColorStop(1, "rgba(255, 228, 175, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
+ * Etched velvet-and-gold nameplate rendered beneath each 3D Hub memory medallion.
+ */
+export function createMedallionPlaqueTexture(
+  chapterNumber: string,
+  label: string,
+  visited: boolean
+): THREE.CanvasTexture {
+  const { canvas, ctx } = makeCanvas(512, 128);
+  if (ctx) {
+    ctx.clearRect(0, 0, 512, 128);
+
+    // Rounded velvet pill background
+    const x = 10;
+    const y = 12;
+    const w = 492;
+    const h = 104;
+    const r = 52;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+
+    const bg = ctx.createLinearGradient(0, 0, 0, 128);
+    bg.addColorStop(0, "rgba(18, 28, 48, 0.94)");
+    bg.addColorStop(1, "rgba(8, 14, 28, 0.96)");
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    ctx.strokeStyle = visited
+      ? "rgba(245, 208, 122, 0.9)"
+      : "rgba(218, 174, 102, 0.55)";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Chapter numeral
+    ctx.fillStyle = "#e6b86a";
+    ctx.font = "600 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      visited ? `CHAPTER ${chapterNumber}  ·  ✓` : `CHAPTER ${chapterNumber}`,
+      256,
+      41
+    );
+
+    // Destination title
+    ctx.fillStyle = "#fbf6ec";
+    ctx.font = "600 36px Georgia, serif";
+    ctx.fillText(label, 256, 82);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}

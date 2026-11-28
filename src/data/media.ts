@@ -443,6 +443,10 @@ export const OPTIONAL_VIDEO_EXISTS: Record<string, boolean> = {
   "/assets/videos/final/birthday-montage.mp4": false
 };
 
+export const OPTIONAL_AUDIO_EXISTS: Record<string, boolean> = {
+  "/assets/audio/background-music.mp3": false
+};
+
 export function getMediaByLocation(
   locationId: LocationId,
   options?: {

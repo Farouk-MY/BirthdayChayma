@@ -3,7 +3,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { seededRandom } from "@/src/world/utils/proceduralTextures";
+import {
+  createGlowSpriteTexture,
+  seededRandom,
+} from "@/src/world/utils/proceduralTextures";
 import {
   createLivingStageMaterial,
   getLivingModeIndex,
@@ -292,6 +295,13 @@ export function FloatingStardust({
 }) {
   const ref = useRef<THREE.Points>(null);
   const actualCount = Math.max(0, Math.round(count * particleScale));
+  const glowTex = useMemo(() => createGlowSpriteTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      glowTex.dispose();
+    };
+  }, [glowTex]);
 
   const positions = useMemo(() => {
     const arr = new Float32Array(actualCount * 3);
@@ -319,11 +329,13 @@ export function FloatingStardust({
       </bufferGeometry>
       <pointsMaterial
         color={color}
-        size={0.055}
+        map={glowTex}
+        size={0.14}
         transparent
-        opacity={0.72}
+        opacity={0.78}
         sizeAttenuation
         depthWrite={false}
+        blending={THREE.AdditiveBlending}
       />
     </points>
   );

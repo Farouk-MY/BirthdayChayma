@@ -18,7 +18,7 @@ export function SoundToggle({ className = "" }: { className?: string }) {
       {state.soundEnabled ? (
         <>
           <Volume2 className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-          <span className="hidden sm:inline">Sound</span>
+          <span className="hidden sm:inline">Music &amp; SFX</span>
         </>
       ) : (
         <>

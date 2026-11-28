@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowLeft, BookOpen, Check, Compass } from "lucide-react";
-import { LOCATIONS, getChapterConfig } from "@/src/data/locations";
+import { ArrowLeft, BookOpen, Compass } from "lucide-react";
+import { getChapterConfig } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
 import { LoadingScreen } from "@/src/components/LoadingScreen";
@@ -13,6 +13,7 @@ import { PhotoViewer } from "@/src/components/PhotoViewer";
 import { WebGLFallback } from "@/src/components/WebGLFallback";
 import { SoundToggle } from "@/src/components/SoundToggle";
 import { soundEngine, toneToAmbientMood } from "@/src/utils/soundEngine";
+import type { ChapterConfig } from "@/src/types";
 
 const WorldCanvas = dynamic(() => import("@/src/components/WorldCanvas"), {
   ssr: false,
@@ -25,11 +26,13 @@ export function MemoryWorld() {
     visitedCount,
     totalLocations,
     returnToHub,
-    selectLocation,
     setForce2D,
   } = useAppState();
   const quality = useDeviceQuality();
   const [contextLost, setContextLost] = useState(false);
+  const [hoveredChapter, setHoveredChapter] = useState<ChapterConfig | null>(
+    null
+  );
 
   const activeChapter = state.activeLocation
     ? getChapterConfig(state.activeLocation)
@@ -81,7 +84,7 @@ export function MemoryWorld() {
             <p className="truncate text-[11px] text-[#dce6f5]/75">
               {activeChapter
                 ? activeChapter.placeLabel
-                : "Happy Birthday, Vampira · Choose a memory portal"}
+                : "Happy Birthday, Vampira · Choose a memory medallion"}
             </p>
           </div>
         </div>
@@ -111,43 +114,26 @@ export function MemoryWorld() {
           <WorldCanvas
             quality={quality}
             onWebGLContextLost={() => setContextLost(true)}
+            onHoverChapter={setHoveredChapter}
           />
         ) : (
           <LoadingScreen dark />
         )}
 
-        {/* Crisp Clickable Chapter Portal Labels on Hub */}
+        {/* Single Clean Poetic Whisper on the Hub (no duplicate button row) */}
         {!state.activeLocation && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col items-center gap-2.5 px-3">
-            <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2">
-              {LOCATIONS.map((loc) => {
-                const isVisited = state.visitedLocations.includes(loc.id);
-                return (
-                  <button
-                    key={loc.id}
-                    type="button"
-                    onClick={() => selectLocation(loc.id, quality.isMobile)}
-                    className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-amber-200/30 bg-[#0c1528]/88 px-3.5 py-1.5 text-xs font-medium text-[#f7f1e5] shadow-lg backdrop-blur-md transition-all hover:border-amber-300 hover:bg-[#14223d] cursor-pointer"
-                  >
-                    <span
-                      className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold text-[#14100d]"
-                      style={{ backgroundColor: loc.accentColor }}
-                    >
-                      {loc.order}
-                    </span>
-                    <span>{loc.hubLabel}</span>
-                    {isVisited && (
-                      <Check
-                        className="h-3.5 w-3.5 text-amber-300"
-                        aria-label="Visited"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="rounded-full border border-white/10 bg-[#091224]/75 px-3.5 py-1 text-[11px] text-[#dce6f5]/75 backdrop-blur-sm">
-              Click a glowing memory portal or drag gently for 3D depth
+          <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center px-4">
+            <p className="rounded-full border border-amber-200/20 bg-[#081020]/78 px-4 py-1.5 text-center text-xs text-[#efe7d8]/90 shadow-lg backdrop-blur-md transition-all">
+              {hoveredChapter ? (
+                <span>
+                  <span className="font-semibold text-amber-200">
+                    Chapter {hoveredChapter.chapterNumber} · {hoveredChapter.hubLabel}
+                  </span>{" "}
+                  — <span className="italic">{hoveredChapter.subtitle}</span>
+                </span>
+              ) : (
+                "Click a glowing memory medallion to step inside · Drag gently for 3D parallax"
+              )}
             </p>
           </div>
         )}
