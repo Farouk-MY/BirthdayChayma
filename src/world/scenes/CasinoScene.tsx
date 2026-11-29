@@ -93,6 +93,7 @@ export default function CasinoScene({
         activeHotspotId={activeHotspotId}
         onSelectHotspot={onSelectHotspot}
         reducedMotion={quality.reducedMotion}
+        isMobile={quality.isMobile}
         particleScale={quality.particleScale}
         particleColor="#dce8fa"
       >

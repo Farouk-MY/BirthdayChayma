@@ -6,6 +6,12 @@ export const HUB_CAMERA = {
   fov: 42,
 };
 
+export const MOBILE_HUB_CAMERA = {
+  position: [0, 0.25, 6.2] as [number, number, number],
+  target: [0, 0.1, 0] as [number, number, number],
+  fov: 50,
+};
+
 export const LOCATIONS: readonly ChapterConfig[] = [
   {
     id: "bab-saadoun",
@@ -24,6 +30,11 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       position: [0, 0.25, 7.1],
       target: [0, 0.1, -1.2],
       fov: 42,
+    },
+    mobileCamera: {
+      position: [1.1, 0.05, 5.2],
+      target: [0.95, 0.0, -1.5],
+      fov: 50,
     },
     hasRealPhotos: false,
     glbModelPath: null,
@@ -90,6 +101,11 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       target: [0, 0.1, -1.2],
       fov: 42,
     },
+    mobileCamera: {
+      position: [0.95, 0.1, 5.1],
+      target: [0.85, 0.05, -1.5],
+      fov: 50,
+    },
     hasRealPhotos: true,
     glbModelPath: null,
     hotspots: [
@@ -154,6 +170,11 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       position: [0, 0.25, 7.1],
       target: [0, 0.1, -1.2],
       fov: 42,
+    },
+    mobileCamera: {
+      position: [0, 0.08, 5.3],
+      target: [0, 0.02, -1.5],
+      fov: 52,
     },
     hasRealPhotos: true,
     glbModelPath: null,
@@ -220,6 +241,11 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       position: [0, 0.25, 7.1],
       target: [0, 0.1, -1.2],
       fov: 42,
+    },
+    mobileCamera: {
+      position: [-0.25, 0.12, 5.5],
+      target: [-0.15, 0.05, -1.5],
+      fov: 52,
     },
     hasRealPhotos: false,
     glbModelPath: null,

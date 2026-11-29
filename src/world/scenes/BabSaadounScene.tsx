@@ -40,6 +40,7 @@ export default function BabSaadounScene({
         activeHotspotId={activeHotspotId}
         onSelectHotspot={onSelectHotspot}
         reducedMotion={quality.reducedMotion}
+        isMobile={quality.isMobile}
         particleScale={quality.particleScale}
         particleColor="#ffe4a8"
       >

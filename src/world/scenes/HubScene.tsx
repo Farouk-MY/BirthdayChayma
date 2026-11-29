@@ -20,6 +20,8 @@ interface HubSceneProps {
   visitedLocations: LocationId[];
   onSelectLocation: (id: LocationId) => void;
   onHoverChapter?: (chapter: ChapterConfig | null) => void;
+  mobileHubIndex?: number;
+  onChangeMobileIndex?: (index: number) => void;
   quality: DeviceQuality;
 }
 
@@ -33,18 +35,47 @@ const PORTAL_ARC: Record<
   "casino-corniche": { pos: [4.15, 0.2, 0.72], rotY: -0.24 },
 };
 
+function getMobileCarouselPose(
+  chapterIndex: number,
+  activeIndex: number
+): { pos: [number, number, number]; rotY: number; scale: number; isFront: boolean } {
+  const total = LOCATIONS.length;
+  // Shortest signed circular offset in [-1, 2]
+  let offset = (chapterIndex - activeIndex + total) % total;
+  if (offset > 2) offset -= total;
+
+  if (offset === 0) {
+    return { pos: [0, 0.24, 1.15], rotY: 0, scale: 1.08, isFront: true };
+  }
+  if (offset === 1) {
+    return { pos: [2.25, 0.02, -0.95], rotY: -0.45, scale: 0.66, isFront: false };
+  }
+  if (offset === -1) {
+    return { pos: [-2.25, 0.02, -0.95], rotY: 0.45, scale: 0.66, isFront: false };
+  }
+  return { pos: [0, -0.15, -2.35], rotY: 0, scale: 0.45, isFront: false };
+}
+
 function MemoryPortal({
   chapter,
+  chapterIndex,
   visited,
   glowSprite,
+  isMobile,
+  mobileHubIndex,
   onSelect,
+  onFocusMobileIndex,
   onHover,
   reducedMotion,
 }: {
   chapter: ChapterConfig;
+  chapterIndex: number;
   visited: boolean;
   glowSprite: THREE.Texture;
+  isMobile: boolean;
+  mobileHubIndex: number;
   onSelect: (id: LocationId) => void;
+  onFocusMobileIndex?: (idx: number) => void;
   onHover: (chapter: ChapterConfig | null) => void;
   reducedMotion: boolean;
 }) {
@@ -69,19 +100,44 @@ function MemoryPortal({
     };
   }, [plaqueTex]);
 
-  const placement = PORTAL_ARC[chapter.id];
+  const desktopPlacement = PORTAL_ARC[chapter.id];
+  const mobilePose = getMobileCarouselPose(chapterIndex, mobileHubIndex);
+  const isFront = !isMobile || mobilePose.isFront;
 
   useFrame((state, delta) => {
     if (!groupRef.current) return;
-    if (!reducedMotion) {
-      groupRef.current.position.y =
-        placement.pos[1] +
-        Math.sin(state.clock.elapsedTime * 1.1 + chapter.order * 1.45) * 0.075;
-      if (orbitRingRef.current) {
-        orbitRingRef.current.rotation.z += delta * 0.24;
-      }
+
+    const targetX = isMobile ? mobilePose.pos[0] : desktopPlacement.pos[0];
+    const baseTargetY = isMobile ? mobilePose.pos[1] : desktopPlacement.pos[1];
+    const targetZ = isMobile ? mobilePose.pos[2] : desktopPlacement.pos[2];
+    const targetRotY = isMobile ? mobilePose.rotY : desktopPlacement.rotY;
+
+    const bob = reducedMotion
+      ? 0
+      : Math.sin(state.clock.elapsedTime * 1.1 + chapter.order * 1.45) * 0.07;
+
+    if (isMobile) {
+      const lerpFactor = reducedMotion ? 1 : 1 - Math.exp(-7.5 * Math.min(delta, 0.1));
+      groupRef.current.position.lerp(
+        new THREE.Vector3(targetX, baseTargetY + bob, targetZ),
+        lerpFactor
+      );
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
+        targetRotY,
+        lerpFactor
+      );
+    } else {
+      groupRef.current.position.set(targetX, baseTargetY + bob, targetZ);
+      groupRef.current.rotation.y = targetRotY;
     }
-    const targetScale = hovered ? 1.09 : 1.0;
+
+    if (!reducedMotion && orbitRingRef.current) {
+      orbitRingRef.current.rotation.z += delta * 0.24;
+    }
+
+    const baseScale = isMobile ? mobilePose.scale : 1.0;
+    const targetScale = baseScale * (hovered ? 1.09 : 1.0);
     groupRef.current.scale.lerp(
       new THREE.Vector3(targetScale, targetScale, targetScale),
       0.14
@@ -91,11 +147,15 @@ function MemoryPortal({
   return (
     <group
       ref={groupRef}
-      position={placement.pos}
-      rotation={[0, placement.rotY, 0]}
+      position={isMobile ? mobilePose.pos : desktopPlacement.pos}
+      rotation={[0, isMobile ? mobilePose.rotY : desktopPlacement.rotY, 0]}
       onClick={(e) => {
         e.stopPropagation();
-        onSelect(chapter.id);
+        if (isMobile && !mobilePose.isFront && onFocusMobileIndex) {
+          onFocusMobileIndex(chapterIndex);
+        } else {
+          onSelect(chapter.id);
+        }
       }}
       onPointerOver={(e) => {
         e.stopPropagation();
@@ -114,33 +174,39 @@ function MemoryPortal({
         <planeGeometry args={[3.15, 3.15]} />
         <meshBasicMaterial
           map={glowSprite}
-          color={hovered ? "#ffd88a" : chapter.accentColor}
+          color={hovered || (isMobile && isFront) ? "#ffd88a" : chapter.accentColor}
           transparent
-          opacity={hovered ? 0.52 : visited ? 0.3 : 0.2}
+          opacity={
+            isMobile
+              ? isFront
+                ? 0.48
+                : 0.14
+              : hovered
+                ? 0.52
+                : visited
+                  ? 0.3
+                  : 0.2
+          }
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Recessed bronze back casing for real 3D medallion depth */}
+      {/* Recessed bronze back casing */}
       <mesh position={[0, 0, -0.08]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[1.1, 1.15, 0.12, 48]} />
-        <meshStandardMaterial
-          color="#241b13"
-          metalness={0.65}
-          roughness={0.42}
-        />
+        <meshStandardMaterial color="#241b13" metalness={0.65} roughness={0.42} />
       </mesh>
 
       {/* Sculpted Brushed-Gold Outer Bezel */}
       <mesh position={[0, 0, -0.01]}>
         <torusGeometry args={[1.08, 0.07, 18, 48]} />
         <meshStandardMaterial
-          color={hovered ? "#ffe5a8" : "#d9a452"}
+          color={hovered || (isMobile && isFront) ? "#ffe5a8" : "#d9a452"}
           metalness={0.82}
           roughness={0.22}
-          emissive={hovered || visited ? "#a86b24" : "#000000"}
-          emissiveIntensity={hovered ? 0.45 : visited ? 0.18 : 0}
+          emissive={hovered || visited || (isMobile && isFront) ? "#a86b24" : "#000000"}
+          emissiveIntensity={hovered ? 0.45 : isFront ? 0.28 : 0.12}
         />
       </mesh>
 
@@ -150,7 +216,7 @@ function MemoryPortal({
         <meshBasicMaterial
           color={chapter.accentColor}
           transparent
-          opacity={hovered ? 0.85 : visited ? 0.48 : 0.26}
+          opacity={hovered || (isMobile && isFront) ? 0.8 : 0.28}
         />
       </mesh>
 
@@ -181,7 +247,12 @@ function MemoryPortal({
       {/* Crisp Etched Velvet & Gold Nameplate below Medallion */}
       <mesh position={[0, -1.42, 0.04]}>
         <planeGeometry args={[1.76, 0.44]} />
-        <meshBasicMaterial map={plaqueTex} transparent toneMapped={false} />
+        <meshBasicMaterial
+          map={plaqueTex}
+          transparent
+          opacity={isMobile && !isFront ? 0.45 : 1}
+          toneMapped={false}
+        />
       </mesh>
     </group>
   );
@@ -191,6 +262,8 @@ export default function HubScene({
   visitedLocations,
   onSelectLocation,
   onHoverChapter,
+  mobileHubIndex = 0,
+  onChangeMobileIndex,
   quality,
 }: HubSceneProps) {
   const skyTex = useSceneTexture("/assets/scenes/hub-sky.png");
@@ -198,7 +271,7 @@ export default function HubScene({
   const glowSprite = useMemo(() => createGlowSpriteTexture(), []);
 
   const skyGeo = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(24, 13.5, 36, 2);
+    const geo = new THREE.PlaneGeometry(24, 15.5, 36, 2);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
@@ -265,12 +338,14 @@ export default function HubScene({
       />
 
       {/* Luminous Constellation Arc */}
-      <mesh geometry={constellationTubeGeo}>
-        <meshBasicMaterial color="#e6b86a" transparent opacity={0.42} />
-      </mesh>
+      {!quality.isMobile && (
+        <mesh geometry={constellationTubeGeo}>
+          <meshBasicMaterial color="#e6b86a" transparent opacity={0.42} />
+        </mesh>
+      )}
 
-      {/* Soft Glowing Travelling Pearl (circular glow sprite, zero harsh dots) */}
-      {!quality.reducedMotion && (
+      {/* Soft Glowing Travelling Pearl */}
+      {!quality.reducedMotion && !quality.isMobile && (
         <sprite ref={pearlRef} scale={[0.42, 0.42, 1]}>
           <spriteMaterial
             map={glowSprite}
@@ -283,20 +358,23 @@ export default function HubScene({
         </sprite>
       )}
 
-      {/* Four Sculpted Curved-Gallery Memory Medallions */}
-      {LOCATIONS.map((chapter) => (
+      {/* Four Sculpted Memory Medallions (Carousel on Mobile, Curved Gallery on Desktop) */}
+      {LOCATIONS.map((chapter, idx) => (
         <MemoryPortal
           key={chapter.id}
           chapter={chapter}
+          chapterIndex={idx}
           visited={visitedLocations.includes(chapter.id)}
           glowSprite={glowSprite}
+          isMobile={quality.isMobile}
+          mobileHubIndex={mobileHubIndex}
           onSelect={onSelectLocation}
+          onFocusMobileIndex={onChangeMobileIndex}
           onHover={(ch) => onHoverChapter?.(ch)}
           reducedMotion={quality.reducedMotion}
         />
       ))}
 
-      {/* Circular Soft Starfield (zero square particles) */}
       <points>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />

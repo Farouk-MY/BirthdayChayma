@@ -55,6 +55,7 @@ export default function DarElAnbarScene({
         activeHotspotId={activeHotspotId}
         onSelectHotspot={onSelectHotspot}
         reducedMotion={quality.reducedMotion}
+        isMobile={quality.isMobile}
         particleScale={quality.particleScale}
         particleColor="#ffdda3"
         floatingPhotos={featuredPhotos}

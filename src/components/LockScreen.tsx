@@ -188,7 +188,7 @@ export function LockScreen() {
             </p>
 
             {/* Mechanical Animated Safe Dial */}
-            <div className="relative mt-4 flex h-56 w-56 items-center justify-center sm:h-60 sm:w-60">
+            <div className="relative mt-3 flex h-48 w-48 items-center justify-center sm:mt-4 sm:h-60 sm:w-60">
               {/* Top 12-o'clock Jewel Indicator */}
               <div
                 aria-hidden="true"
@@ -233,7 +233,7 @@ export function LockScreen() {
                         mass: 1.05,
                       }
                 }
-                className="relative h-[196px] w-[196px] rounded-full border border-amber-200/45 bg-[radial-gradient(circle_at_50%_50%,#17233b_0%,#0d1527_68%,#18243d_100%)] shadow-[0_0_24px_rgba(226,171,85,0.12)] sm:h-[212px] sm:w-[212px]"
+                className="relative h-[168px] w-[168px] rounded-full border border-amber-200/45 bg-[radial-gradient(circle_at_50%_50%,#17233b_0%,#0d1527_68%,#18243d_100%)] shadow-[0_0_24px_rgba(226,171,85,0.12)] sm:h-[212px] sm:w-[212px]"
               >
                 {/* 60 Watchmaker Tick Marks */}
                 <svg

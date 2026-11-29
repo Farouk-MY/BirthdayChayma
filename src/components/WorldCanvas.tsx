@@ -3,7 +3,11 @@
 import React, { Suspense, lazy, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
-import { HUB_CAMERA, getChapterConfig } from "@/src/data/locations";
+import {
+  HUB_CAMERA,
+  MOBILE_HUB_CAMERA,
+  getChapterConfig,
+} from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { CameraController } from "@/src/world/components/CameraController";
 import { soundEngine } from "@/src/utils/soundEngine";
@@ -54,10 +58,14 @@ export default function WorldCanvas({
   quality,
   onWebGLContextLost,
   onHoverChapter,
+  mobileHubIndex = 0,
+  onChangeMobileIndex,
 }: {
   quality: DeviceQuality;
   onWebGLContextLost: () => void;
   onHoverChapter?: (chapter: ChapterConfig | null) => void;
+  mobileHubIndex?: number;
+  onChangeMobileIndex?: (index: number) => void;
 }) {
   const {
     state,
@@ -80,9 +88,13 @@ export default function WorldCanvas({
 
   const activePose: CameraPose = useMemo(() => {
     if (activeHotspot) return activeHotspot.camera;
-    if (activeChapter) return activeChapter.defaultCamera;
-    return HUB_CAMERA;
-  }, [activeChapter, activeHotspot]);
+    if (activeChapter) {
+      return quality.isMobile
+        ? activeChapter.mobileCamera
+        : activeChapter.defaultCamera;
+    }
+    return quality.isMobile ? MOBILE_HUB_CAMERA : HUB_CAMERA;
+  }, [activeChapter, activeHotspot, quality.isMobile]);
 
   const handleHotspotSelect = (hotspotId: string) => {
     if (!activeChapter) return;
@@ -119,8 +131,10 @@ export default function WorldCanvas({
           toneMappingExposure: 1.05,
         }}
         camera={{
-          position: HUB_CAMERA.position,
-          fov: HUB_CAMERA.fov,
+          position: quality.isMobile
+            ? MOBILE_HUB_CAMERA.position
+            : HUB_CAMERA.position,
+          fov: quality.isMobile ? MOBILE_HUB_CAMERA.fov : HUB_CAMERA.fov,
           near: 0.1,
           far: 100,
         }}
@@ -141,7 +155,7 @@ export default function WorldCanvas({
           reducedMotion={quality.reducedMotion}
           isMobile={quality.isMobile}
           isHub={state.activeLocation === null}
-          minDistance={state.activeLocation ? 3.0 : 6.0}
+          minDistance={state.activeLocation ? 2.6 : 5.2}
           maxDistance={state.activeLocation ? 12.5 : 15.5}
         />
 
@@ -154,6 +168,8 @@ export default function WorldCanvas({
                 selectLocation(id, quality.isMobile);
               }}
               onHoverChapter={onHoverChapter}
+              mobileHubIndex={mobileHubIndex}
+              onChangeMobileIndex={onChangeMobileIndex}
               quality={quality}
             />
           )}
@@ -194,6 +210,16 @@ export default function WorldCanvas({
           )}
         </Suspense>
       </Canvas>
+
+      {/* Subtle top & bottom dark atmospheric blend on mobile portrait panoramas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-[#081020]/70 to-transparent md:hidden"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#081020]/80 to-transparent md:hidden"
+      />
     </div>
   );
 }

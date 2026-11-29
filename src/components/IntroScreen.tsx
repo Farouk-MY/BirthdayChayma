@@ -52,10 +52,10 @@ export function IntroScreen() {
           {SITE_CONFIG.introDescription}
         </p>
 
-        {/* Chapter Artwork Previews */}
+        {/* Chapter Artwork Previews (2x2 on small phones, 4x1 on desktop) */}
         <div
           aria-label="Chapters in this story"
-          className="mt-6 grid w-full max-w-lg grid-cols-4 gap-2 sm:gap-3"
+          className="mt-6 grid w-full max-w-lg grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
         >
           {LOCATIONS.map((loc) => (
             <div

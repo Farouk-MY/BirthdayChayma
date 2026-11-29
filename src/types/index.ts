@@ -82,6 +82,7 @@ export interface ChapterConfig {
   hubPosition: [number, number, number];
   hubLabel: string;
   defaultCamera: CameraPose;
+  mobileCamera: CameraPose;
   hotspots: HotspotConfig[];
   hasRealPhotos: boolean;
   glbModelPath: string | null;

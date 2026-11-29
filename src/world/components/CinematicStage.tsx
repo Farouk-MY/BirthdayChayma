@@ -206,6 +206,7 @@ function FloatingPhotoFrame({
   asset,
   position,
   rotationY,
+  baseScale = 1,
   phase,
   revealed,
   reducedMotion,
@@ -214,6 +215,7 @@ function FloatingPhotoFrame({
   asset: MediaAsset;
   position: [number, number, number];
   rotationY: number;
+  baseScale?: number;
   phase: number;
   revealed: boolean;
   reducedMotion: boolean;
@@ -229,7 +231,7 @@ function FloatingPhotoFrame({
       groupRef.current.position.y =
         position[1] + Math.sin(state.clock.elapsedTime * 1.25 + phase) * 0.055;
     }
-    const targetScale = hovered ? 1.08 : revealed ? 1 : 0.9;
+    const targetScale = baseScale * (hovered ? 1.08 : revealed ? 1 : 0.9);
     groupRef.current.scale.lerp(
       new THREE.Vector3(targetScale, targetScale, targetScale),
       0.14
@@ -349,6 +351,7 @@ interface CinematicStageProps {
   activeHotspotId: string | null;
   onSelectHotspot: (id: string) => void;
   reducedMotion: boolean;
+  isMobile?: boolean;
   particleScale: number;
   particleColor?: string;
   floatingPhotos?: MediaAsset[];
@@ -365,6 +368,7 @@ export function CinematicStage({
   activeHotspotId,
   onSelectHotspot,
   reducedMotion,
+  isMobile = false,
   particleScale,
   particleColor = "#ffe2ad",
   floatingPhotos = [],
@@ -390,12 +394,20 @@ export function CinematicStage({
     };
   }, [frameGeo, stageGeo]);
 
-  const photoSlots: Array<{ pos: [number, number, number]; rotY: number }> = [
-    { pos: [-4.15, -1.45, 0.25], rotY: 0.24 },
-    { pos: [4.15, -1.45, 0.25], rotY: -0.24 },
-    { pos: [-3.05, -1.75, 0.65], rotY: 0.16 },
-    { pos: [3.05, -1.75, 0.65], rotY: -0.16 },
-  ];
+  const photoSlots: Array<{ pos: [number, number, number]; rotY: number }> =
+    isMobile
+      ? [
+          { pos: [-1.35, -1.6, 0.85], rotY: 0.18 },
+          { pos: [1.35, -1.6, 0.85], rotY: -0.18 },
+          { pos: [-2.65, -1.55, 0.65], rotY: 0.22 },
+          { pos: [2.65, -1.55, 0.65], rotY: -0.22 },
+        ]
+      : [
+          { pos: [-4.15, -1.45, 0.25], rotY: 0.24 },
+          { pos: [4.15, -1.45, 0.25], rotY: -0.24 },
+          { pos: [-3.05, -1.75, 0.65], rotY: 0.16 },
+          { pos: [3.05, -1.75, 0.65], rotY: -0.16 },
+        ];
 
   return (
     <group>
@@ -450,6 +462,7 @@ export function CinematicStage({
               asset={photo}
               position={slot.pos}
               rotationY={slot.rotY}
+              baseScale={isMobile ? 0.68 : 1}
               phase={idx * 1.3}
               revealed={photosRevealed}
               reducedMotion={reducedMotion}

@@ -48,6 +48,7 @@ export default function BirthdaySfaxScene({
         activeHotspotId={activeHotspotId}
         onSelectHotspot={onSelectHotspot}
         reducedMotion={quality.reducedMotion}
+        isMobile={quality.isMobile}
         particleScale={quality.particleScale}
         particleColor="#ffd98a"
         floatingPhotos={birthdayPhotos}

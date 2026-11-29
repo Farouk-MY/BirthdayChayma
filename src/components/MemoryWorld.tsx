@@ -1,9 +1,16 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowLeft, BookOpen, Compass } from "lucide-react";
-import { getChapterConfig } from "@/src/data/locations";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+} from "lucide-react";
+import { LOCATIONS, getChapterConfig } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
 import { LoadingScreen } from "@/src/components/LoadingScreen";
@@ -26,6 +33,7 @@ export function MemoryWorld() {
     visitedCount,
     totalLocations,
     returnToHub,
+    selectLocation,
     setForce2D,
   } = useAppState();
   const quality = useDeviceQuality();
@@ -33,6 +41,8 @@ export function MemoryWorld() {
   const [hoveredChapter, setHoveredChapter] = useState<ChapterConfig | null>(
     null
   );
+  const [mobileHubIndex, setMobileHubIndex] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   const activeChapter = state.activeLocation
     ? getChapterConfig(state.activeLocation)
@@ -56,6 +66,17 @@ export function MemoryWorld() {
       />
     );
   }
+
+  const safeIndex =
+    ((mobileHubIndex % LOCATIONS.length) + LOCATIONS.length) % LOCATIONS.length;
+  const focusedMobileChapter = LOCATIONS[safeIndex];
+
+  const stepMobileHub = (delta: number) => {
+    soundEngine.playHotspotPing();
+    setMobileHubIndex(
+      (prev) => (prev + delta + LOCATIONS.length) % LOCATIONS.length
+    );
+  };
 
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#081020] text-[#f7f1e5]">
@@ -84,7 +105,9 @@ export function MemoryWorld() {
             <p className="truncate text-[11px] text-[#dce6f5]/75">
               {activeChapter
                 ? activeChapter.placeLabel
-                : "Happy Birthday, Vampira · Choose a memory medallion"}
+                : quality.isMobile
+                  ? "Swipe to turn the 3D medallions"
+                  : "Happy Birthday, Vampira · Choose a memory medallion"}
             </p>
           </div>
         </div>
@@ -109,25 +132,117 @@ export function MemoryWorld() {
       </header>
 
       {/* Main 3D Stage + Editorial Story Overlays */}
-      <main className="relative min-h-0 flex-1 overflow-hidden">
+      <main
+        className="relative min-h-0 flex-1 overflow-hidden"
+        onTouchStart={(e) => {
+          if (!quality.isMobile || state.activeLocation) return;
+          touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (!quality.isMobile || state.activeLocation) return;
+          if (touchStartX.current === null) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+          const delta = endX - touchStartX.current;
+          touchStartX.current = null;
+          if (Math.abs(delta) > 36) {
+            stepMobileHub(delta < 0 ? 1 : -1);
+          }
+        }}
+      >
         {quality.isReady ? (
           <WorldCanvas
             quality={quality}
             onWebGLContextLost={() => setContextLost(true)}
             onHoverChapter={setHoveredChapter}
+            mobileHubIndex={safeIndex}
+            onChangeMobileIndex={(idx) => {
+              soundEngine.playHotspotPing();
+              setMobileHubIndex(idx);
+            }}
           />
         ) : (
           <LoadingScreen dark />
         )}
 
-        {/* Single Clean Poetic Whisper on the Hub (no duplicate button row) */}
-        {!state.activeLocation && (
+        {/* Mobile 3D Carousel Controls on Hub */}
+        {!state.activeLocation && quality.isMobile && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col items-center gap-2.5 px-3">
+            <div className="pointer-events-auto flex w-full max-w-sm flex-col items-center gap-2 rounded-2xl border border-amber-200/25 bg-[#091224]/82 px-4 py-3 text-center shadow-xl backdrop-blur-xl">
+              <div className="flex w-full items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => stepMobileHub(-1)}
+                  aria-label="Previous memory medallion"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-amber-200 active:scale-95 cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">
+                    Chapter {focusedMobileChapter.chapterNumber}
+                  </p>
+                  <p className="truncate font-display text-lg font-semibold text-[#fbf6ee]">
+                    {focusedMobileChapter.hubLabel}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => stepMobileHub(1)}
+                  aria-label="Next memory medallion"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-amber-200 active:scale-95 cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="line-clamp-1 text-[11px] italic text-[#dce6f5]/80">
+                {focusedMobileChapter.subtitle}
+              </p>
+
+              <div className="flex w-full items-center justify-between gap-3 pt-1">
+                <div className="flex items-center gap-1.5">
+                  {LOCATIONS.map((loc, idx) => (
+                    <button
+                      key={loc.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playHotspotPing();
+                        setMobileHubIndex(idx);
+                      }}
+                      aria-label={`Focus ${loc.hubLabel}`}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        idx === safeIndex
+                          ? "w-5 bg-amber-300"
+                          : "w-2 bg-white/25"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => selectLocation(focusedMobileChapter.id, true)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-1.5 text-xs font-semibold text-[#17120e] shadow-md active:scale-95 cursor-pointer"
+                >
+                  <span>Step Inside</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Desktop Poetic Whisper on the Hub */}
+        {!state.activeLocation && !quality.isMobile && (
           <div className="pointer-events-none absolute inset-x-0 bottom-5 z-10 flex justify-center px-4">
             <p className="rounded-full border border-amber-200/20 bg-[#081020]/78 px-4 py-1.5 text-center text-xs text-[#efe7d8]/90 shadow-lg backdrop-blur-md transition-all">
               {hoveredChapter ? (
                 <span>
                   <span className="font-semibold text-amber-200">
-                    Chapter {hoveredChapter.chapterNumber} · {hoveredChapter.hubLabel}
+                    Chapter {hoveredChapter.chapterNumber} ·{" "}
+                    {hoveredChapter.hubLabel}
                   </span>{" "}
                   — <span className="italic">{hoveredChapter.subtitle}</span>
                 </span>

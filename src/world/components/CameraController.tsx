@@ -38,13 +38,12 @@ export function CameraController({
     const targetVec = new THREE.Vector3(...pose.target);
     const basePosVec = new THREE.Vector3(...pose.position);
 
+    // On narrow portrait desktop/tablet resize (non-mobile-carousel / non-mobile-pan),
+    // gently pull back slightly; on true mobile (< 768px) keep the tight immersive mobileCamera framing!
     const aspect = size.width / Math.max(1, size.height);
-    if (aspect < 0.95) {
+    if (!isMobile && aspect < 0.95) {
       const pullBack = aspect < 0.55 ? 1.55 : aspect < 0.75 ? 1.38 : 1.22;
       const offset = basePosVec.clone().sub(targetVec).multiplyScalar(pullBack);
-      if (isMobile) {
-        offset.y += 0.15;
-      }
       basePosVec.copy(targetVec).add(offset);
     }
 
@@ -81,11 +80,10 @@ export function CameraController({
       return;
     }
 
-    // Subtle organic breathing motion keeps the 3D diorama feeling continuously alive
     const t = state.clock.elapsedTime;
     const breathPos = desiredPos.current.clone();
-    breathPos.x += Math.sin(t * 0.42) * 0.14;
-    breathPos.y += Math.cos(t * 0.55) * 0.06;
+    breathPos.x += Math.sin(t * 0.42) * (isMobile ? 0.08 : 0.14);
+    breathPos.y += Math.cos(t * 0.55) * (isMobile ? 0.04 : 0.06);
 
     if (isTransitioning.current) {
       const step = 1 - Math.exp(-3.8 * Math.min(delta, 0.1));
@@ -112,21 +110,27 @@ export function CameraController({
     }
   });
 
+  // On mobile Hub, disable OrbitControls rotation so horizontal touch swipes spin the 3D carousel cleanly.
+  // On mobile chapters, expand horizontal azimuth (-0.68..+0.68) so 1-finger drag pans across the living scene!
+  const enableRotate = !(isMobile && isHub);
+
   return (
     <OrbitControls
       ref={controlsRef}
       makeDefault
       enablePan={false}
+      enableRotate={enableRotate}
+      enableZoom={!isMobile || !isHub}
       enableDamping
       dampingFactor={0.07}
-      rotateSpeed={0.55}
+      rotateSpeed={isMobile ? 0.72 : 0.55}
       zoomSpeed={0.7}
       minDistance={minDistance}
       maxDistance={maxDistance}
-      minAzimuthAngle={isHub ? -0.45 : -0.38}
-      maxAzimuthAngle={isHub ? 0.45 : 0.38}
-      minPolarAngle={Math.PI / 2 - 0.32}
-      maxPolarAngle={Math.PI / 2 + 0.18}
+      minAzimuthAngle={isHub ? -0.45 : isMobile ? -0.68 : -0.38}
+      maxAzimuthAngle={isHub ? 0.45 : isMobile ? 0.68 : 0.38}
+      minPolarAngle={isMobile && !isHub ? Math.PI / 2 - 0.14 : Math.PI / 2 - 0.32}
+      maxPolarAngle={isMobile && !isHub ? Math.PI / 2 + 0.12 : Math.PI / 2 + 0.18}
       onStart={() => {
         userInteracting.current = true;
         isTransitioning.current = false;
