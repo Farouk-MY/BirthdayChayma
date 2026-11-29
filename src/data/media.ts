@@ -440,7 +440,7 @@ export const OPTIONAL_VIDEO_EXISTS: Record<string, boolean> = {
   "/assets/videos/locations/dar-el-anbar.mp4": false,
   "/assets/videos/locations/birthday-sfax.mp4": false,
   "/assets/videos/locations/casino-night.mp4": false,
-  "/assets/videos/final/birthday-montage.mp4": false
+  "/assets/videos/final/Our%20Journey%20together.mp4": true
 };
 
 export const OPTIONAL_AUDIO_EXISTS: Record<string, boolean> = {

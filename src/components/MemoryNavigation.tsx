@@ -32,7 +32,7 @@ export function MemoryNavigation() {
       <div
         className={
           isMobile
-            ? "pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-1 rounded-full border border-amber-200/22 bg-[#091224]/72 p-1.5 text-[#dce6f5] shadow-[0_12px_32px_rgba(0,0,0,0.58)] backdrop-blur-xl"
+            ? "pointer-events-auto mx-auto flex w-full max-w-md items-center justify-between gap-1 rounded-full border border-amber-200/22 bg-[#081020]/78 p-1 text-[#dce6f5] shadow-[0_14px_36px_rgba(0,0,0,0.65)] backdrop-blur-2xl"
             : "mx-auto flex max-w-4xl items-center justify-center gap-2"
         }
       >
@@ -42,17 +42,25 @@ export function MemoryNavigation() {
           onClick={returnToHub}
           aria-current={state.activeLocation === null ? "page" : undefined}
           aria-label="Hub"
-          className={`inline-flex ${isMobile ? "min-h-[38px] px-2.5" : "min-h-[42px] px-3.5"} shrink-0 items-center justify-center gap-1.5 rounded-full border py-1 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
-            state.activeLocation === null
-              ? "border-amber-300 bg-amber-300/20 text-[#fbf6ee] ring-1 ring-amber-300/50"
-              : "border-white/15 bg-white/6 text-[#dce6f5] hover:border-amber-200/45 hover:bg-white/12"
-          }`}
+          className={
+            isMobile
+              ? `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                  state.activeLocation === null
+                    ? "border-amber-300/60 bg-amber-300/18 text-[#fbf6ee]"
+                    : "border-transparent bg-transparent text-[#dce6f5]/85 hover:bg-white/10"
+                }`
+              : `inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                  state.activeLocation === null
+                    ? "border-amber-300 bg-amber-300/20 text-[#fbf6ee] ring-1 ring-amber-300/50"
+                    : "border-white/15 bg-white/6 text-[#dce6f5] hover:border-amber-200/45 hover:bg-white/12"
+                }`
+          }
         >
           <Compass className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
           <span className="hidden sm:inline">Hub</span>
         </button>
 
-        {/* Chronological Chapters (compact Roman numerals on mobile, full names on sm+) */}
+        {/* Chronological Chapters (compact Roman numerals on mobile, full names on desktop) */}
         {LOCATIONS.map((loc, idx) => {
           const isActive = state.activeLocation === loc.id;
           const isVisited = state.visitedLocations.includes(loc.id);
@@ -64,30 +72,58 @@ export function MemoryNavigation() {
               onClick={() => selectLocation(loc.id, isMobile)}
               aria-current={isActive ? "page" : undefined}
               aria-label={`Chapter ${loc.chapterNumber}: ${loc.hubLabel}`}
-              className={`inline-flex ${isMobile ? "min-h-[38px] flex-1 px-1.5" : "min-h-[42px] px-3"} items-center justify-center gap-1.5 rounded-full border py-1 text-xs font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
-                isActive
-                  ? "border-amber-300 bg-amber-300/20 font-semibold text-[#fbf6ee] ring-1 ring-amber-300/60"
-                  : "border-white/15 bg-white/6 text-[#dce6f5] hover:border-amber-200/45 hover:bg-white/12"
-              }`}
+              className={
+                isMobile
+                  ? `inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-full border px-1 text-xs font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                      isActive
+                        ? "border-amber-300/60 bg-amber-300/18 font-semibold text-[#fbf6ee]"
+                        : "border-transparent bg-transparent text-[#dce6f5]/85 hover:bg-white/10"
+                    }`
+                  : `inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
+                      isActive
+                        ? "border-amber-300 bg-amber-300/20 font-semibold text-[#fbf6ee] ring-1 ring-amber-300/60"
+                        : "border-white/15 bg-white/6 text-[#dce6f5] hover:border-amber-200/45 hover:bg-white/12"
+                    }`
+              }
             >
-              <span
-                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-[#14100d]"
-                style={{ backgroundColor: loc.accentColor }}
-                aria-hidden="true"
-              >
-                {loc.order}
-              </span>
-              <span className="font-display text-xs font-semibold sm:hidden">
-                {ROMAN_SHORT[idx] ?? loc.order}
-              </span>
-              <span className="hidden whitespace-nowrap sm:inline">
-                {loc.hubLabel}
-              </span>
-              {isVisited && (
-                <Check
-                  className="h-3 w-3 shrink-0 text-amber-300 sm:h-3.5 sm:w-3.5"
-                  aria-label="Discovered"
-                />
+              {isMobile ? (
+                <>
+                  {isVisited ? (
+                    <span
+                      className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full"
+                      style={{ backgroundColor: loc.accentColor }}
+                      aria-label="Discovered"
+                    >
+                      <Check className="h-2.5 w-2.5 text-[#14100d]" strokeWidth={3} aria-hidden="true" />
+                    </span>
+                  ) : (
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full opacity-90"
+                      style={{ backgroundColor: loc.accentColor }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="font-display text-[13px] font-semibold">
+                    {ROMAN_SHORT[idx] ?? loc.order}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span
+                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-[#14100d]"
+                    style={{ backgroundColor: loc.accentColor }}
+                    aria-hidden="true"
+                  >
+                    {loc.order}
+                  </span>
+                  <span className="whitespace-nowrap">{loc.hubLabel}</span>
+                  {isVisited && (
+                    <Check
+                      className="h-3.5 w-3.5 shrink-0 text-amber-300"
+                      aria-label="Discovered"
+                    />
+                  )}
+                </>
               )}
             </button>
           );
@@ -103,7 +139,9 @@ export function MemoryNavigation() {
               ? "Open birthday letter"
               : `Discover all ${totalLocations} places to unlock (${visitedCount}/${totalLocations})`
           }
-          className={`inline-flex ${isMobile ? "min-h-[38px] px-2.5" : "min-h-[42px] px-3.5"} shrink-0 items-center justify-center gap-1 rounded-full border py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-amber-400 sm:gap-1.5 ${
+          className={`inline-flex ${
+            isMobile ? "h-9 px-2.5" : "min-h-[42px] px-3.5 gap-1.5"
+          } shrink-0 items-center justify-center gap-1 rounded-full border py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-amber-400 ${
             allDiscovered
               ? "border-[#e2ab55] bg-gradient-to-r from-[#d9825b] to-[#e2ab55] text-[#17120e] shadow-md hover:brightness-105 cursor-pointer"
               : "border-white/12 bg-white/5 text-[#dce6f5]/45 cursor-not-allowed"
@@ -112,13 +150,12 @@ export function MemoryNavigation() {
           {allDiscovered ? (
             <>
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Birthday Letter</span>
-              <span className="sm:hidden">Letter</span>
+              <span>{isMobile ? "Letter" : "Birthday Letter"}</span>
             </>
           ) : (
             <>
-              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>
+              <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="text-[11px]">
                 {visitedCount}/{totalLocations}
               </span>
             </>

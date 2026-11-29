@@ -142,12 +142,17 @@ export function LocationPanel() {
   };
 
   const tabs: Array<{ id: JournalTab; label: string }> = [
-    { id: "story", label: "The Story" },
+    { id: "story", label: isMobile ? "Story" : "The Story" },
     ...(chapter.hasRealPhotos
-      ? [{ id: "photos" as const, label: `Photographs (${photosCount})` }]
+      ? [
+          {
+            id: "photos" as const,
+            label: isMobile ? `Photos (${photosCount})` : `Photographs (${photosCount})`,
+          },
+        ]
       : []),
     ...(videos.length > 0
-      ? [{ id: "video" as const, label: "Film Clip" }]
+      ? [{ id: "video" as const, label: isMobile ? "Film" : "Film Clip" }]
       : []),
   ];
 
@@ -448,28 +453,65 @@ export function LocationPanel() {
         </div>
       )}
 
-      {/* 3. Tabbed Editorial "Keepsake Journal" Overlay */}
+      {/* 3. Tabbed Editorial "Keepsake Journal" Overlay (Bottom Sheet on Mobile, Modal on Desktop) */}
       <AnimatePresence>
         {state.journalOpen && (
           <motion.div
             initial={reducedMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={reducedMotion ? undefined : { opacity: 0 }}
-            className="fixed inset-0 z-40 flex items-end justify-center bg-black/60 p-2 backdrop-blur-sm sm:items-center sm:p-6"
+            className={`fixed inset-0 z-40 flex justify-center bg-[#040812]/65 backdrop-blur-md ${
+              isMobile ? "items-end p-0" : "items-center p-6"
+            }`}
             onClick={closeJournal}
           >
             <motion.aside
               role="dialog"
               aria-modal="true"
               aria-label={`${story.chapterTitle} Keepsake Journal`}
-              initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.98 }}
+              initial={
+                reducedMotion
+                  ? false
+                  : isMobile
+                    ? { opacity: 0, y: 40 }
+                    : { opacity: 0, y: 20, scale: 0.98 }
+              }
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reducedMotion ? undefined : { opacity: 0, y: 16 }}
-              transition={{ duration: 0.28 }}
+              exit={
+                reducedMotion
+                  ? undefined
+                  : isMobile
+                    ? { opacity: 0, y: 36 }
+                    : { opacity: 0, y: 16 }
+              }
+              transition={{ duration: 0.28, ease: "easeOut" }}
               onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-amber-200/28 bg-[#0b1324]/95 text-[#f7f1e5] shadow-[0_30px_90px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+              className={`relative flex w-full max-w-xl flex-col overflow-hidden text-[#f7f1e5] backdrop-blur-2xl ${
+                isMobile
+                  ? "max-h-[88dvh] rounded-t-[28px] border-t border-amber-200/28 bg-[#081020]/94 shadow-[0_-20px_70px_rgba(0,0,0,0.85)]"
+                  : "max-h-[82dvh] rounded-3xl border border-amber-200/28 bg-[#0b1324]/95 shadow-[0_30px_90px_rgba(0,0,0,0.8)]"
+              }`}
             >
-              <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
+              {/* Subtle accent radial wash along top */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-25"
+                style={{
+                  background: `radial-gradient(ellipse at 50% 0%, ${chapter.accentColor}, transparent 75%)`,
+                }}
+              />
+
+              {/* Mobile Drag Handle */}
+              {isMobile && (
+                <div className="relative flex justify-center pt-2.5 pb-1">
+                  <span
+                    aria-hidden="true"
+                    className="h-1 w-10 rounded-full bg-white/25"
+                  />
+                </div>
+              )}
+
+              <div className="relative flex items-start justify-between gap-3 border-b border-white/10 px-5 pt-3 pb-3.5 sm:px-6 sm:pt-4 sm:pb-4">
                 <div>
                   <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">
                     Chapter {chapter.chapterNumber} · {story.placeLabel}
@@ -493,28 +535,36 @@ export function LocationPanel() {
               </div>
 
               {tabs.length > 1 && (
-                <div className="flex gap-2 border-b border-white/10 px-5 py-2.5 sm:px-6">
-                  {tabs.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setJournalTab(tab.id)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                        state.journalTab === tab.id
-                          ? "bg-amber-300 text-[#14100d]"
-                          : "bg-white/6 text-[#dce6f5]/80 hover:bg-white/12"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+                <div className="relative border-b border-white/10 px-4 py-2.5 sm:px-6">
+                  <div
+                    role="tablist"
+                    aria-label="Journal sections"
+                    className="inline-flex w-full items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] p-1 sm:w-auto"
+                  >
+                    {tabs.map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={state.journalTab === tab.id}
+                        onClick={() => setJournalTab(tab.id)}
+                        className={`flex-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer sm:flex-none sm:px-4 ${
+                          state.journalTab === tab.id
+                            ? "bg-amber-300 text-[#14100d] shadow-sm"
+                            : "text-[#dce6f5]/80 hover:text-white"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              <div className="universe-scroll flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+              <div className="universe-scroll flex-1 space-y-5 overflow-y-auto px-5 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
                 {state.journalTab === "story" && (
                   <>
-                    <div className="space-y-3 text-sm leading-relaxed text-[#eef3fb] sm:text-base">
+                    <div className="space-y-3 text-[15px] leading-relaxed text-[#eef3fb] sm:text-base">
                       <p>
                         <span className="float-left mr-2.5 mt-1 font-display text-5xl font-semibold leading-[0.82] text-amber-300">
                           {openingChar}
@@ -526,13 +576,10 @@ export function LocationPanel() {
                       )}
                     </div>
 
-                    <div className="h-px w-full bg-gradient-to-r from-transparent via-amber-200/30 to-transparent" />
-
-                    <ul className="space-y-2 text-xs leading-relaxed text-[#dce6f5]/90 sm:text-sm">
+                    <ul className="space-y-2.5 border-l-2 border-amber-300/35 pl-3.5 text-xs leading-relaxed text-[#dce6f5]/90 sm:text-sm">
                       {story.highlights.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
-                          <span>{item}</span>
+                        <li key={idx} className="relative">
+                          {item}
                         </li>
                       ))}
                     </ul>
@@ -584,6 +631,39 @@ export function LocationPanel() {
                       darkSurface
                     />
                   ))}
+
+                {/* Journal Footer Navigation CTA */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+                  <button
+                    type="button"
+                    onClick={closeJournal}
+                    className="inline-flex min-h-[38px] items-center rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-[#dce6f5] hover:bg-white/12 cursor-pointer"
+                  >
+                    Back to Scene
+                  </button>
+
+                  {nextChapter ? (
+                    <button
+                      type="button"
+                      onClick={() => selectLocation(nextChapter.id, isMobile)}
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-1.5 text-xs font-semibold text-[#17120e] shadow-md hover:brightness-105 cursor-pointer"
+                    >
+                      <span>Next: {nextChapter.hubLabel}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    allDiscovered && (
+                      <button
+                        type="button"
+                        onClick={openFinal}
+                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-1.5 text-xs font-semibold text-[#17120e] shadow-md hover:brightness-105 cursor-pointer"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Open Birthday Letter</span>
+                      </button>
+                    )
+                  )}
+                </div>
               </div>
             </motion.aside>
           </motion.div>

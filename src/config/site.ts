@@ -62,10 +62,10 @@ export const SITE_CONFIG: SiteConfig = {
         "Optional evening waves clip by the Sfax waterfront.",
     },
     final: {
-      src: "/assets/videos/final/birthday-montage.mp4",
-      title: "Our Little Universe — Birthday Montage",
+      src: "/assets/videos/final/Our%20Journey%20together.mp4",
+      title: "Our Journey Together",
       description:
-        "Optional keepsake video montage played only when you press play.",
+        "Our widescreen memory film — rotate your phone sideways for full cinema view.",
     },
   },
 };

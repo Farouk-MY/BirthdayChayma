@@ -340,12 +340,14 @@ function main() {
     "/assets/videos/locations/dar-el-anbar.mp4",
     "/assets/videos/locations/birthday-sfax.mp4",
     "/assets/videos/locations/casino-night.mp4",
-    "/assets/videos/final/birthday-montage.mp4",
+    "/assets/videos/final/Our%20Journey%20together.mp4",
   ];
   const optionalVideoPresence = Object.fromEntries(
     optionalPaths.map((p) => [
       p,
-      fs.existsSync(path.join(ROOT, "public", p.replace(/^\//, ""))),
+      fs.existsSync(
+        path.join(ROOT, "public", decodeURIComponent(p.replace(/^\//, "")))
+      ),
     ])
   );
 

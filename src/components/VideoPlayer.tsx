@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Film, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Film, Maximize2, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { OPTIONAL_VIDEO_EXISTS } from "@/src/data/media";
 import { soundEngine } from "@/src/utils/soundEngine";
 
@@ -59,6 +59,18 @@ export function VideoPlayer({
     setMuted(el.muted);
   };
 
+  const openFullscreen = async () => {
+    const el = videoRef.current;
+    if (!el) return;
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      }
+    } catch {
+      // Safe fallback when fullscreen is unsupported
+    }
+  };
+
   if (!available || errored) {
     if (optionalSlot) {
       return (
@@ -85,16 +97,16 @@ export function VideoPlayer({
 
   return (
     <div
-      className={`overflow-hidden rounded-2xl border ${
+      className={`overflow-hidden rounded-2xl border backdrop-blur-md ${
         darkSurface
-          ? "border-amber-200/20 bg-[#13223b]/85 text-[#f5efe6]"
+          ? "border-amber-200/22 bg-[#0c1629]/85 text-[#f5efe6]"
           : "border-[#b9aa96]/55 bg-[#fbf6ee] text-[#2c2623]"
       }`}
     >
-      <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 px-4 py-3">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-xs font-semibold">
-            <Film className="h-3.5 w-3.5 text-[#c86d51]" aria-hidden="true" />
+            <Film className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
             <span className="truncate">{title}</span>
           </p>
           {description && (
@@ -103,26 +115,38 @@ export function VideoPlayer({
         </div>
       </div>
 
-      <div className="relative flex justify-center bg-black/90">
+      <div className="relative flex justify-center bg-black/92">
         <video
           ref={videoRef}
           src={src}
-          preload="none"
+          preload="metadata"
           playsInline
+          onClick={togglePlay}
           onEnded={() => {
             soundEngine.setDucked(false);
             setPlaying(false);
           }}
           onError={() => setErroredSrc(src)}
-          className="max-h-72 w-full object-contain"
+          className="max-h-72 w-full cursor-pointer object-contain"
         />
+
+        {!playing && (
+          <button
+            type="button"
+            onClick={togglePlay}
+            aria-label={`Play ${title}`}
+            className="absolute inset-0 m-auto inline-flex h-14 w-14 items-center justify-center rounded-full border border-amber-200/60 bg-gradient-to-br from-[#d9825b]/90 to-[#e2ab55]/90 text-[#17120e] shadow-[0_0_28px_rgba(226,171,85,0.45)] transition-transform hover:scale-105 cursor-pointer"
+          >
+            <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-3 py-2">
+      <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
         <button
           type="button"
           onClick={togglePlay}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#245c8a] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1c4b72] cursor-pointer"
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-1.5 text-xs font-semibold text-[#17120e] hover:brightness-105 cursor-pointer"
         >
           {playing ? (
             <>
@@ -131,28 +155,43 @@ export function VideoPlayer({
             </>
           ) : (
             <>
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+              <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               <span>Play Memory Clip</span>
             </>
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={muted ? "Unmute video" : "Mute video"}
-          className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
-            darkSurface
-              ? "border-white/20 hover:bg-white/10"
-              : "border-[#b9aa96]/60 hover:bg-[#ebe0cf]"
-          }`}
-        >
-          {muted ? (
-            <VolumeX className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Volume2 className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleMute}
+            aria-label={muted ? "Unmute video" : "Mute video"}
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+              darkSurface
+                ? "border-white/20 hover:bg-white/10"
+                : "border-[#b9aa96]/60 hover:bg-[#ebe0cf]"
+            }`}
+          >
+            {muted ? (
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={openFullscreen}
+            aria-label="Fullscreen video"
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+              darkSurface
+                ? "border-white/20 hover:bg-white/10"
+                : "border-[#b9aa96]/60 hover:bg-[#ebe0cf]"
+            }`}
+          >
+            <Maximize2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );

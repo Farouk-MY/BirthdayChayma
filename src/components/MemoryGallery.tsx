@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { Camera, ImageOff, Sparkles } from "lucide-react";
+import { Camera, ImageOff, Maximize2, Sparkles } from "lucide-react";
 import { getPhotosByLocation } from "@/src/data/media";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
@@ -14,21 +14,22 @@ interface MemoryGalleryProps {
   darkSurface?: boolean;
 }
 
-function PolaroidThumbnail({
+function EditorialPhotoCard({
   asset,
   index,
+  isFeaturedWide,
   progressiveFade,
   reducedMotion,
   onSelect,
 }: {
   asset: MediaAsset;
   index: number;
+  isFeaturedWide: boolean;
   progressiveFade: boolean;
   reducedMotion: boolean;
   onSelect: (id: string) => void;
 }) {
   const [failed, setFailed] = useState(false);
-  const tilt = index % 2 === 0 ? -1.1 : 1.1;
 
   return (
     <motion.button
@@ -36,44 +37,51 @@ function PolaroidThumbnail({
       onClick={() => onSelect(asset.id)}
       initial={
         progressiveFade && !reducedMotion
-          ? { opacity: 0, y: 12, scale: 0.96 }
+          ? { opacity: 0, y: 12, scale: 0.97 }
           : false
       }
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.38, delay: progressiveFade ? index * 0.08 : 0 }}
-      whileHover={reducedMotion ? undefined : { rotate: 0, y: -3, scale: 1.02 }}
-      style={reducedMotion ? undefined : { rotate: `${tilt}deg` }}
+      transition={{ duration: 0.35, delay: progressiveFade ? index * 0.06 : 0 }}
+      whileHover={reducedMotion ? undefined : { y: -2, scale: 1.01 }}
       aria-label={`Open photograph: ${asset.caption}`}
-      className="group flex flex-col rounded-lg border border-[#d6c9b4]/70 bg-[#fbf6ec] p-2 pb-3 text-left text-[#2c2623] shadow-[0_10px_26px_rgba(0,0,0,0.4)] transition-shadow hover:shadow-[0_14px_32px_rgba(226,171,85,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 cursor-pointer"
+      className={`group relative overflow-hidden rounded-2xl border border-amber-200/22 bg-[#0d172c] text-left shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-shadow hover:border-amber-200/45 hover:shadow-[0_16px_34px_rgba(226,171,85,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 cursor-pointer ${
+        isFeaturedWide ? "col-span-2 aspect-[4/3]" : "aspect-[4/5]"
+      }`}
     >
-      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm bg-[#e7dcc9]">
-        {failed ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-3 text-center text-[#574d45]">
-            <ImageOff className="h-5 w-5 opacity-55" aria-hidden="true" />
-            <span className="text-[11px] leading-snug opacity-75">
-              Photograph placeholder ({asset.originalFilename})
-            </span>
-          </div>
-        ) : (
-          // Serve original untouched photo asset directly
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={asset.src}
-            alt={asset.caption}
-            loading="lazy"
-            onError={() => setFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-        )}
-      </div>
+      {failed ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-[#dce6f5]/70">
+          <ImageOff className="h-5 w-5 opacity-55" aria-hidden="true" />
+          <span className="text-[11px] leading-snug opacity-75">
+            Photograph placeholder ({asset.originalFilename})
+          </span>
+        </div>
+      ) : (
+        // Serve original untouched photo asset directly
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={asset.src}
+          alt={asset.caption}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+        />
+      )}
 
-      <div className="mt-2 flex flex-1 flex-col justify-between gap-1 px-0.5">
-        <p className="line-clamp-2 font-display text-sm font-semibold italic leading-snug text-[#2c2623]">
+      {/* Subtle corner badge + gradient scrim caption */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#081020]/55 text-[#fbf6ee]/90 backdrop-blur-md transition-opacity group-hover:opacity-100 sm:opacity-80"
+      >
+        <Maximize2 className="h-3.5 w-3.5" />
+      </span>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050a14]/92 via-[#050a14]/42 to-transparent p-3 pt-10">
+        <p className="line-clamp-2 font-display text-xs font-medium italic leading-snug text-[#fbf6ee] sm:text-sm">
           {asset.caption}
         </p>
-        {asset.reviewStatus === "needs-review" && (
-          <span className="inline-block w-fit rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-900">
-            {asset.collection === "illustrated" ? "Illustrated" : "Pending review"}
+        {asset.collection === "illustrated" && (
+          <span className="mt-1 inline-block rounded-full border border-[#d9825b]/50 bg-[#d9825b]/20 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-100">
+            Illustrated
           </span>
         )}
       </div>
@@ -109,19 +117,22 @@ export function MemoryGallery({
     );
   }
 
+  const featureFirstWide = activePhotos.length % 2 === 1 && activePhotos.length > 1;
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
+      {/* Compact Single Top Header + Original/Illustrated Switch */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-amber-200/85">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200/85">
           <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Keepsake Prints ({activePhotos.length})</span>
+          <span>{activePhotos.length} Memories</span>
         </div>
 
         {hasIllustrated && (
           <div
             role="tablist"
             aria-label="Photograph collection"
-            className="inline-flex rounded-full border border-amber-200/25 bg-[#091224]/80 p-0.5 text-[11px]"
+            className="inline-flex rounded-full border border-white/15 bg-white/[0.06] p-0.5 text-[11px] backdrop-blur-md"
           >
             <button
               type="button"
@@ -130,7 +141,7 @@ export function MemoryGallery({
               onClick={() => setGalleryTab("original")}
               className={`rounded-full px-3 py-1 font-medium transition-colors cursor-pointer ${
                 state.galleryTab === "original"
-                  ? "bg-amber-300 text-[#14100d]"
+                  ? "bg-amber-300 font-semibold text-[#14100d]"
                   : "text-[#dce6f5]/75 hover:text-white"
               }`}
             >
@@ -143,7 +154,7 @@ export function MemoryGallery({
               onClick={() => setGalleryTab("illustrated")}
               className={`rounded-full px-3 py-1 font-medium transition-colors cursor-pointer ${
                 state.galleryTab === "illustrated"
-                  ? "bg-[#d9825b] text-[#14100d]"
+                  ? "bg-[#d9825b] font-semibold text-[#14100d]"
                   : "text-[#dce6f5]/75 hover:text-white"
               }`}
             >
@@ -170,12 +181,13 @@ export function MemoryGallery({
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3.5 pt-1">
+      <div className="grid grid-cols-2 gap-3 pt-0.5">
         {activePhotos.map((asset, index) => (
-          <PolaroidThumbnail
+          <EditorialPhotoCard
             key={asset.id}
             asset={asset}
             index={index}
+            isFeaturedWide={featureFirstWide && index === 0}
             progressiveFade={isDarElAnbar && state.mirrorRevealed}
             reducedMotion={reducedMotion}
             onSelect={openLightbox}
