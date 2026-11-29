@@ -78,6 +78,7 @@ export interface ChapterConfig {
   themeTone: SceneThemeTone;
   accentColor: string;
   artworkSrc: string;
+  mobileArtworkSrc: string;
   moodGradient: string;
   hubPosition: [number, number, number];
   hubLabel: string;

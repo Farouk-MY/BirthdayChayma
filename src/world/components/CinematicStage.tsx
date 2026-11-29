@@ -84,6 +84,7 @@ export function LivingPaintedMesh({
   texture,
   mode,
   reducedMotion,
+  isMobile = false,
   position = [0, 0, 0],
   fallbackColor = "#141c2e",
 }: {
@@ -91,6 +92,7 @@ export function LivingPaintedMesh({
   texture: THREE.Texture | null;
   mode: LivingStageMode;
   reducedMotion: boolean;
+  isMobile?: boolean;
   position?: [number, number, number];
   fallbackColor?: string;
 }) {
@@ -98,8 +100,8 @@ export function LivingPaintedMesh({
 
   const shaderMaterial = useMemo(() => {
     if (!texture) return null;
-    return createLivingStageMaterial(texture, mode, reducedMotion);
-  }, [mode, reducedMotion, texture]);
+    return createLivingStageMaterial(texture, mode, reducedMotion, isMobile);
+  }, [isMobile, mode, reducedMotion, texture]);
 
   useEffect(() => {
     return () => {
@@ -117,6 +119,9 @@ export function LivingPaintedMesh({
       mat.uniforms.uTime.value = state.clock.elapsedTime;
       mat.uniforms.uMode.value = getLivingModeIndex(mode);
       mat.uniforms.uReducedMotion.value = reducedMotion ? 1.0 : 0.0;
+      if (mat.uniforms.uIsMobile) {
+        mat.uniforms.uIsMobile.value = isMobile ? 1.0 : 0.0;
+      }
     }
   });
 
@@ -379,12 +384,18 @@ export function CinematicStage({
   const artworkTex = useSceneTexture(artworkSrc);
 
   const stageGeo = useMemo(
-    () => createCurvedStageGeometry(11.4, 6.4125, 1.15),
-    []
+    () =>
+      isMobile
+        ? createCurvedStageGeometry(5.4, 9.6, 0.55)
+        : createCurvedStageGeometry(11.4, 6.4125, 1.15),
+    [isMobile]
   );
   const frameGeo = useMemo(
-    () => createCurvedStageGeometry(11.65, 6.62, 1.15),
-    []
+    () =>
+      isMobile
+        ? createCurvedStageGeometry(5.55, 9.8, 0.55)
+        : createCurvedStageGeometry(11.65, 6.62, 1.15),
+    [isMobile]
   );
 
   useEffect(() => {
@@ -419,40 +430,45 @@ export function CinematicStage({
         />
       </mesh>
 
-      {/* Main Curved 16:9 Living Painterly Cinema Backdrop */}
+      {/* Main Curved Living Painterly Cinema Backdrop */}
       <LivingPaintedMesh
         geometry={stageGeo}
         texture={artworkTex}
         mode={livingMode}
         reducedMotion={reducedMotion}
+        isMobile={isMobile}
         position={[0, 0.1, 0]}
         fallbackColor="#162033"
       />
 
-      {/* Ambient foreground floor */}
-      <mesh position={[0, -3.15, 0.8]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[14, 6]} />
-        <meshStandardMaterial
-          color="#0a0f1a"
-          roughness={0.45}
-          metalness={0.25}
-          transparent
-          opacity={0.85}
-        />
-      </mesh>
+      {/* Ambient foreground floor (desktop theatrical stage floor) */}
+      {!isMobile && (
+        <mesh position={[0, -3.15, 0.8]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[14, 6]} />
+          <meshStandardMaterial
+            color="#0a0f1a"
+            roughness={0.45}
+            metalness={0.25}
+            transparent
+            opacity={0.85}
+          />
+        </mesh>
+      )}
 
-      {hotspots.map((spot) => (
-        <HotspotBeacon
-          key={spot.id}
-          hotspot={spot}
-          active={activeHotspotId === spot.id}
-          accentColor={accentColor}
-          reducedMotion={reducedMotion}
-          onSelect={onSelectHotspot}
-        />
-      ))}
+      {!isMobile &&
+        hotspots.map((spot) => (
+          <HotspotBeacon
+            key={spot.id}
+            hotspot={spot}
+            active={activeHotspotId === spot.id}
+            accentColor={accentColor}
+            reducedMotion={reducedMotion}
+            onSelect={onSelectHotspot}
+          />
+        ))}
 
-      {onOpenPhoto &&
+      {!isMobile &&
+        onOpenPhoto &&
         floatingPhotos.slice(0, 4).map((photo, idx) => {
           const slot = photoSlots[idx];
           if (!slot) return null;
@@ -462,7 +478,7 @@ export function CinematicStage({
               asset={photo}
               position={slot.pos}
               rotationY={slot.rotY}
-              baseScale={isMobile ? 0.68 : 1}
+              baseScale={1}
               phase={idx * 1.3}
               revealed={photosRevealed}
               reducedMotion={reducedMotion}

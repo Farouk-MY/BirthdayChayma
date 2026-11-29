@@ -80,29 +80,35 @@ export function MemoryWorld() {
 
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#081020] text-[#f7f1e5]">
-      {/* Top Minimal Cinema Header */}
-      <header className="z-30 flex shrink-0 items-center justify-between gap-2 border-b border-amber-200/15 bg-[#091224]/88 px-3 py-2.5 backdrop-blur-md sm:px-5">
-        <div className="flex min-w-0 items-center gap-2.5">
+      {/* Top Minimal Cinema Header (transparent gradient overlay on mobile, frosted bar on desktop) */}
+      <header
+        className={
+          quality.isMobile
+            ? "pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 bg-gradient-to-b from-[#060b16]/85 via-[#060b16]/40 to-transparent px-3.5 pt-[max(0.7rem,env(safe-area-inset-top))] pb-6"
+            : "z-30 flex shrink-0 items-center justify-between gap-2 border-b border-amber-200/15 bg-[#091224]/88 px-5 py-2.5 backdrop-blur-md"
+        }
+      >
+        <div className="pointer-events-auto flex min-w-0 items-center gap-2.5">
           {activeChapter ? (
             <button
               type="button"
               onClick={returnToHub}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-amber-200/25 bg-white/8 px-3 py-1 text-xs font-semibold text-[#f7f1e5] transition-colors hover:bg-white/15 cursor-pointer"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-amber-200/25 bg-[#091224]/65 px-3 py-1 text-xs font-semibold text-[#f7f1e5] backdrop-blur-md transition-colors hover:bg-white/15 cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Hub</span>
             </button>
           ) : (
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/30 bg-amber-300/12 text-amber-200">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-amber-300/30 bg-amber-300/12 text-amber-200 backdrop-blur-md">
               <Compass className="h-4 w-4" aria-hidden="true" />
             </span>
           )}
 
           <div className="min-w-0">
-            <p className="truncate font-display text-lg font-semibold leading-tight text-[#fbf6ee] sm:text-xl">
+            <p className="truncate font-display text-lg font-semibold leading-tight text-[#fbf6ee] drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)] sm:text-xl">
               {activeChapter ? activeChapter.title : "OUR LITTLE UNIVERSE"}
             </p>
-            <p className="truncate text-[11px] text-[#dce6f5]/75">
+            <p className="truncate text-[11px] text-[#dce6f5]/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
               {activeChapter
                 ? activeChapter.placeLabel
                 : quality.isMobile
@@ -112,7 +118,7 @@ export function MemoryWorld() {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-2">
           <span className="hidden md:inline-flex items-center rounded-full border border-amber-200/20 bg-white/5 px-3 py-1 text-[11px] font-medium text-amber-100/90">
             {visitedCount}/{totalLocations} Discovered
           </span>
@@ -164,72 +170,63 @@ export function MemoryWorld() {
           <LoadingScreen dark />
         )}
 
-        {/* Mobile 3D Carousel Controls on Hub */}
+        {/* Mobile Box-Free Floating Hub Controls (sea & sunset horizon stay visible) */}
         {!state.activeLocation && quality.isMobile && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex flex-col items-center gap-2.5 px-3">
-            <div className="pointer-events-auto flex w-full max-w-sm flex-col items-center gap-2 rounded-2xl border border-amber-200/25 bg-[#091224]/82 px-4 py-3 text-center shadow-xl backdrop-blur-xl">
-              <div className="flex w-full items-center justify-between gap-2">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-center bg-gradient-to-t from-[#060b16]/88 via-[#060b16]/42 to-transparent px-4 pt-12 pb-[max(4.9rem,calc(env(safe-area-inset-bottom)+4.5rem))] text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-amber-300/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+              Chapter {focusedMobileChapter.chapterNumber}
+            </p>
+            <h2 className="mt-0.5 font-display text-2xl font-semibold text-[#fbf6ee] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+              {focusedMobileChapter.hubLabel}
+            </h2>
+            <p className="mt-0.5 max-w-xs text-xs italic text-[#efe7d8]/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+              {focusedMobileChapter.subtitle}
+            </p>
+
+            <div className="pointer-events-auto mt-3 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => stepMobileHub(-1)}
+                aria-label="Previous memory medallion"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[#091224]/55 text-amber-200 backdrop-blur-md active:scale-95 cursor-pointer"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => selectLocation(focusedMobileChapter.id, true)}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-5 py-2 text-xs font-semibold text-[#17120e] shadow-[0_6px_22px_rgba(217,130,91,0.45)] active:scale-95 cursor-pointer"
+              >
+                <span>Step Inside</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => stepMobileHub(1)}
+                aria-label="Next memory medallion"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[#091224]/55 text-amber-200 backdrop-blur-md active:scale-95 cursor-pointer"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="pointer-events-auto mt-2.5 flex items-center gap-1.5">
+              {LOCATIONS.map((loc, idx) => (
                 <button
+                  key={loc.id}
                   type="button"
-                  onClick={() => stepMobileHub(-1)}
-                  aria-label="Previous memory medallion"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-amber-200 active:scale-95 cursor-pointer"
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">
-                    Chapter {focusedMobileChapter.chapterNumber}
-                  </p>
-                  <p className="truncate font-display text-lg font-semibold text-[#fbf6ee]">
-                    {focusedMobileChapter.hubLabel}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => stepMobileHub(1)}
-                  aria-label="Next memory medallion"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/8 text-amber-200 active:scale-95 cursor-pointer"
-                >
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <p className="line-clamp-1 text-[11px] italic text-[#dce6f5]/80">
-                {focusedMobileChapter.subtitle}
-              </p>
-
-              <div className="flex w-full items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-1.5">
-                  {LOCATIONS.map((loc, idx) => (
-                    <button
-                      key={loc.id}
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playHotspotPing();
-                        setMobileHubIndex(idx);
-                      }}
-                      aria-label={`Focus ${loc.hubLabel}`}
-                      className={`h-2 rounded-full transition-all cursor-pointer ${
-                        idx === safeIndex
-                          ? "w-5 bg-amber-300"
-                          : "w-2 bg-white/25"
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => selectLocation(focusedMobileChapter.id, true)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-1.5 text-xs font-semibold text-[#17120e] shadow-md active:scale-95 cursor-pointer"
-                >
-                  <span>Step Inside</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
+                  onClick={() => {
+                    soundEngine.playHotspotPing();
+                    setMobileHubIndex(idx);
+                  }}
+                  aria-label={`Focus ${loc.hubLabel}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    idx === safeIndex ? "w-5 bg-amber-300" : "w-1.5 bg-white/35"
+                  }`}
+                />
+              ))}
             </div>
           </div>
         )}

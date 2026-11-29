@@ -87,7 +87,26 @@ export default function WorldCanvas({
       : null;
 
   const activePose: CameraPose = useMemo(() => {
-    if (activeHotspot) return activeHotspot.camera;
+    if (activeHotspot) {
+      if (quality.isMobile) {
+        const hx = THREE.MathUtils.clamp(
+          activeHotspot.position[0] * 0.22,
+          -0.48,
+          0.48
+        );
+        const hy = THREE.MathUtils.clamp(
+          activeHotspot.position[1] * 0.45,
+          -0.45,
+          0.45
+        );
+        return {
+          position: [hx, hy + 0.05, 7.15],
+          target: [hx * 0.9, hy, -0.6],
+          fov: 50,
+        };
+      }
+      return activeHotspot.camera;
+    }
     if (activeChapter) {
       return quality.isMobile
         ? activeChapter.mobileCamera

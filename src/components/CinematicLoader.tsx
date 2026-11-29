@@ -16,12 +16,17 @@ const PHRASES = [
 
 export function CinematicLoader() {
   const { finishLoading } = useAppState();
-  const { reducedMotion } = useDeviceQuality();
+  const { isMobile, reducedMotion } = useDeviceQuality();
   const [progress, setProgress] = useState(0);
   const [phraseIdx, setPhraseIdx] = useState(0);
 
   useEffect(() => {
-    const urls = ["/assets/scenes/hub-sky.png", ...LOCATIONS.map((l) => l.artworkSrc)];
+    const urls = isMobile
+      ? [
+          "/assets/scenes/mobile/hub-sky.png",
+          ...LOCATIONS.map((l) => l.mobileArtworkSrc),
+        ]
+      : ["/assets/scenes/hub-sky.png", ...LOCATIONS.map((l) => l.artworkSrc)];
     urls.forEach((src) => {
       const img = new Image();
       img.src = src;
@@ -48,7 +53,7 @@ export function CinematicLoader() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [finishLoading, reducedMotion]);
+  }, [finishLoading, isMobile, reducedMotion]);
 
   return (
     <section

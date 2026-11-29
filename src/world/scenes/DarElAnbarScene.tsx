@@ -48,7 +48,7 @@ export default function DarElAnbarScene({
       <directionalLight position={[4, 7, 7]} intensity={1.15} color="#ffd594" />
 
       <CinematicStage
-        artworkSrc={chapter.artworkSrc}
+        artworkSrc={quality.isMobile ? chapter.mobileArtworkSrc : chapter.artworkSrc}
         livingMode="lanterns"
         accentColor={chapter.accentColor}
         hotspots={chapter.hotspots}
@@ -62,15 +62,17 @@ export default function DarElAnbarScene({
         photosRevealed={mirrorRevealed}
         onOpenPhoto={onOpenPhoto}
       >
-        <mesh ref={mirrorHaloRef} position={[0.1, 0.25, -1.42]}>
-          <circleGeometry args={[1.25, 32]} />
-          <meshBasicMaterial
-            color="#ffe5a3"
-            transparent
-            opacity={0.12}
-            depthWrite={false}
-          />
-        </mesh>
+        {!quality.isMobile && (
+          <mesh ref={mirrorHaloRef} position={[0.1, 0.25, -1.42]}>
+            <circleGeometry args={[1.25, 32]} />
+            <meshBasicMaterial
+              color="#ffe5a3"
+              transparent
+              opacity={0.12}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
       </CinematicStage>
     </>
   );

@@ -123,13 +123,13 @@ export function CameraController({
       enableZoom={!isMobile || !isHub}
       enableDamping
       dampingFactor={0.07}
-      rotateSpeed={isMobile ? 0.72 : 0.55}
+      rotateSpeed={0.55}
       zoomSpeed={0.7}
-      minDistance={minDistance}
-      maxDistance={maxDistance}
-      minAzimuthAngle={isHub ? -0.45 : isMobile ? -0.68 : -0.38}
-      maxAzimuthAngle={isHub ? 0.45 : isMobile ? 0.68 : 0.38}
-      minPolarAngle={isMobile && !isHub ? Math.PI / 2 - 0.14 : Math.PI / 2 - 0.32}
+      minDistance={isMobile && !isHub ? 6.2 : minDistance}
+      maxDistance={isMobile && !isHub ? 9.4 : maxDistance}
+      minAzimuthAngle={isHub ? -0.45 : isMobile ? -0.22 : -0.38}
+      maxAzimuthAngle={isHub ? 0.45 : isMobile ? 0.22 : 0.38}
+      minPolarAngle={isMobile && !isHub ? Math.PI / 2 - 0.12 : Math.PI / 2 - 0.32}
       maxPolarAngle={isMobile && !isHub ? Math.PI / 2 + 0.12 : Math.PI / 2 + 0.18}
       onStart={() => {
         userInteracting.current = true;

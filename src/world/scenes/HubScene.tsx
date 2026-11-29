@@ -45,15 +45,15 @@ function getMobileCarouselPose(
   if (offset > 2) offset -= total;
 
   if (offset === 0) {
-    return { pos: [0, 0.24, 1.15], rotY: 0, scale: 1.08, isFront: true };
+    return { pos: [0, 0.72, 0.85], rotY: 0, scale: 0.76, isFront: true };
   }
   if (offset === 1) {
-    return { pos: [2.25, 0.02, -0.95], rotY: -0.45, scale: 0.66, isFront: false };
+    return { pos: [1.72, 0.56, -1.15], rotY: -0.42, scale: 0.46, isFront: false };
   }
   if (offset === -1) {
-    return { pos: [-2.25, 0.02, -0.95], rotY: 0.45, scale: 0.66, isFront: false };
+    return { pos: [-1.72, 0.56, -1.15], rotY: 0.42, scale: 0.46, isFront: false };
   }
-  return { pos: [0, -0.15, -2.35], rotY: 0, scale: 0.45, isFront: false };
+  return { pos: [0, 0.35, -2.5], rotY: 0, scale: 0.32, isFront: false };
 }
 
 function MemoryPortal({
@@ -79,10 +79,27 @@ function MemoryPortal({
   onHover: (chapter: ChapterConfig | null) => void;
   reducedMotion: boolean;
 }) {
-  const artworkTex = useSceneTexture(chapter.artworkSrc);
+  const artworkTex = useSceneTexture(
+    isMobile ? chapter.mobileArtworkSrc : chapter.artworkSrc
+  );
   const groupRef = useRef<THREE.Group>(null);
   const orbitRingRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
+
+  const lensGeo = useMemo(() => {
+    const geo = new THREE.CircleGeometry(1.03, 48);
+    if (isMobile) {
+      // Crop square 1:1 central window vertically from the 9:16 portrait texture (768/1376 ≈ 0.5581)
+      const uv = geo.attributes.uv;
+      const vSpan = 768 / 1376;
+      const vOffset = 0.22;
+      for (let i = 0; i < uv.count; i++) {
+        uv.setY(i, vOffset + uv.getY(i) * vSpan);
+      }
+      uv.needsUpdate = true;
+    }
+    return geo;
+  }, [isMobile]);
 
   const plaqueTex = useMemo(
     () =>
@@ -96,9 +113,10 @@ function MemoryPortal({
 
   useEffect(() => {
     return () => {
+      lensGeo.dispose();
       plaqueTex.dispose();
     };
-  }, [plaqueTex]);
+  }, [lensGeo, plaqueTex]);
 
   const desktopPlacement = PORTAL_ARC[chapter.id];
   const mobilePose = getMobileCarouselPose(chapterIndex, mobileHubIndex);
@@ -221,8 +239,7 @@ function MemoryPortal({
       </mesh>
 
       {/* Painted Scene Artwork Lens */}
-      <mesh position={[0, 0, 0]}>
-        <circleGeometry args={[1.03, 48]} />
+      <mesh geometry={lensGeo} position={[0, 0, 0]}>
         {artworkTex ? (
           <meshBasicMaterial map={artworkTex} toneMapped={false} />
         ) : (
@@ -244,16 +261,18 @@ function MemoryPortal({
         />
       </mesh>
 
-      {/* Crisp Etched Velvet & Gold Nameplate below Medallion */}
-      <mesh position={[0, -1.42, 0.04]}>
-        <planeGeometry args={[1.76, 0.44]} />
-        <meshBasicMaterial
-          map={plaqueTex}
-          transparent
-          opacity={isMobile && !isFront ? 0.45 : 1}
-          toneMapped={false}
-        />
-      </mesh>
+      {/* Crisp Etched Velvet & Gold Nameplate below Medallion (desktop only so sea remains open on mobile) */}
+      {!isMobile && (
+        <mesh position={[0, -1.42, 0.04]}>
+          <planeGeometry args={[1.76, 0.44]} />
+          <meshBasicMaterial
+            map={plaqueTex}
+            transparent
+            opacity={1}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -266,22 +285,32 @@ export default function HubScene({
   onChangeMobileIndex,
   quality,
 }: HubSceneProps) {
-  const skyTex = useSceneTexture("/assets/scenes/hub-sky.png");
+  const skyTex = useSceneTexture(
+    quality.isMobile
+      ? "/assets/scenes/mobile/hub-sky.png"
+      : "/assets/scenes/hub-sky.png"
+  );
   const pearlRef = useRef<THREE.Sprite>(null);
   const glowSprite = useMemo(() => createGlowSpriteTexture(), []);
 
   const skyGeo = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(24, 15.5, 36, 2);
+    const w = quality.isMobile ? 9.5 : 24;
+    const h = quality.isMobile ? 16.9 : 15.5;
+    const baseZ = quality.isMobile ? -4.2 : -4.8;
+    const curveZ = quality.isMobile ? 1.1 : 2.2;
+    const halfW = w / 2;
+
+    const geo = new THREE.PlaneGeometry(w, h, 36, 2);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
-      const normX = x / 12;
-      pos.setZ(i, -4.8 + 2.2 * normX * normX);
+      const normX = x / halfW;
+      pos.setZ(i, baseZ + curveZ * normX * normX);
     }
     pos.needsUpdate = true;
     geo.computeVertexNormals();
     return geo;
-  }, []);
+  }, [quality.isMobile]);
 
   const constellationCurve = useMemo(() => {
     const pts = LOCATIONS.map((l) => {
@@ -333,7 +362,8 @@ export default function HubScene({
         texture={skyTex}
         mode="sky"
         reducedMotion={quality.reducedMotion}
-        position={[0, 0.25, 0]}
+        isMobile={quality.isMobile}
+        position={quality.isMobile ? [0, 0.1, 0] : [0, 0.25, 0]}
         fallbackColor="#0d172b"
       />
 

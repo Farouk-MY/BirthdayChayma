@@ -181,7 +181,11 @@ export function LivingSkyBackground({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/assets/scenes/hub-sky.png"
+          src={
+            isMobile
+              ? "/assets/scenes/mobile/hub-sky.png"
+              : "/assets/scenes/hub-sky.png"
+          }
           alt=""
           className="h-full w-full object-cover"
           style={{ opacity: imageOpacity }}

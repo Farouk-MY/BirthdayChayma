@@ -33,7 +33,7 @@ export default function BabSaadounScene({
       <directionalLight position={[5, 8, 6]} intensity={1.1} color="#ffd599" />
 
       <CinematicStage
-        artworkSrc={chapter.artworkSrc}
+        artworkSrc={quality.isMobile ? chapter.mobileArtworkSrc : chapter.artworkSrc}
         livingMode="daylight"
         accentColor={chapter.accentColor}
         hotspots={chapter.hotspots}
@@ -45,19 +45,21 @@ export default function BabSaadounScene({
         particleColor="#ffe4a8"
       >
         {/* Subtle warm golden sunbeam glow behind the meeting point */}
-        <mesh
-          ref={sunRingRef}
-          position={[0, -0.55, -1.42]}
-          rotation={[0, 0, 0]}
-        >
-          <circleGeometry args={[1.45, 32]} />
-          <meshBasicMaterial
-            color="#ffd88c"
-            transparent
-            opacity={0.1}
-            depthWrite={false}
-          />
-        </mesh>
+        {!quality.isMobile && (
+          <mesh
+            ref={sunRingRef}
+            position={[0, -0.55, -1.42]}
+            rotation={[0, 0, 0]}
+          >
+            <circleGeometry args={[1.45, 32]} />
+            <meshBasicMaterial
+              color="#ffd88c"
+              transparent
+              opacity={0.1}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
       </CinematicStage>
     </>
   );

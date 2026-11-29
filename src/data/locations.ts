@@ -7,9 +7,9 @@ export const HUB_CAMERA = {
 };
 
 export const MOBILE_HUB_CAMERA = {
-  position: [0, 0.25, 6.2] as [number, number, number],
+  position: [0, 0.25, 7.6] as [number, number, number],
   target: [0, 0.1, 0] as [number, number, number],
-  fov: 50,
+  fov: 48,
 };
 
 export const LOCATIONS: readonly ChapterConfig[] = [
@@ -23,6 +23,7 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     themeTone: "daylight",
     accentColor: "#d9825b",
     artworkSrc: "/assets/scenes/bab-saadoun.png",
+    mobileArtworkSrc: "/assets/scenes/mobile/bab-saadoun.png",
     moodGradient: "from-[#2d1e17] via-[#1c1614] to-[#0d111a]",
     hubPosition: [-4.2, 0.25, 0.6],
     hubLabel: "Bab Saadoun",
@@ -32,9 +33,9 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       fov: 42,
     },
     mobileCamera: {
-      position: [1.1, 0.05, 5.2],
-      target: [0.95, 0.0, -1.5],
-      fov: 50,
+      position: [0, 0.05, 8.2],
+      target: [0, 0.05, -0.5],
+      fov: 52,
     },
     hasRealPhotos: false,
     glbModelPath: null,
@@ -93,6 +94,7 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     themeTone: "warm-interior",
     accentColor: "#4f94c4",
     artworkSrc: "/assets/scenes/dar-el-anbar.png",
+    mobileArtworkSrc: "/assets/scenes/mobile/dar-el-anbar.png",
     moodGradient: "from-[#1e293b] via-[#1b1817] to-[#0b1019]",
     hubPosition: [-1.45, 0.65, -0.35],
     hubLabel: "Dar El Anbar",
@@ -102,9 +104,9 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       fov: 42,
     },
     mobileCamera: {
-      position: [0.95, 0.1, 5.1],
-      target: [0.85, 0.05, -1.5],
-      fov: 50,
+      position: [0, 0.05, 8.2],
+      target: [0, 0.05, -0.5],
+      fov: 52,
     },
     hasRealPhotos: true,
     glbModelPath: null,
@@ -163,6 +165,7 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     themeTone: "dusk",
     accentColor: "#e2ab55",
     artworkSrc: "/assets/scenes/birthday-sfax.png",
+    mobileArtworkSrc: "/assets/scenes/mobile/birthday-sfax.png",
     moodGradient: "from-[#1a2238] via-[#181622] to-[#090d16]",
     hubPosition: [1.45, 0.65, -0.35],
     hubLabel: "Birthday Table",
@@ -172,8 +175,8 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       fov: 42,
     },
     mobileCamera: {
-      position: [0, 0.08, 5.3],
-      target: [0, 0.02, -1.5],
+      position: [0, 0.05, 8.2],
+      target: [0, 0.05, -0.5],
       fov: 52,
     },
     hasRealPhotos: true,
@@ -234,6 +237,7 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     themeTone: "night",
     accentColor: "#9dc2e6",
     artworkSrc: "/assets/scenes/casino-corniche.png",
+    mobileArtworkSrc: "/assets/scenes/mobile/casino-corniche.png",
     moodGradient: "from-[#0a162b] via-[#071020] to-[#040914]",
     hubPosition: [4.2, 0.25, 0.6],
     hubLabel: "Casino Corniche",
@@ -243,8 +247,8 @@ export const LOCATIONS: readonly ChapterConfig[] = [
       fov: 42,
     },
     mobileCamera: {
-      position: [-0.25, 0.12, 5.5],
-      target: [-0.15, 0.05, -1.5],
+      position: [0, 0.05, 8.2],
+      target: [0, 0.05, -0.5],
       fov: 52,
     },
     hasRealPhotos: false,

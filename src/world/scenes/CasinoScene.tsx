@@ -86,7 +86,7 @@ export default function CasinoScene({
       <directionalLight position={[0.5, 6, 4]} intensity={0.95} color="#cfe2ff" />
 
       <CinematicStage
-        artworkSrc={chapter.artworkSrc}
+        artworkSrc={quality.isMobile ? chapter.mobileArtworkSrc : chapter.artworkSrc}
         livingMode="moonlit-sea"
         accentColor={chapter.accentColor}
         hotspots={chapter.hotspots}
@@ -97,17 +97,19 @@ export default function CasinoScene({
         particleScale={quality.particleScale}
         particleColor="#dce8fa"
       >
-        {/* Shimmering nocturnal Mediterranean water reflection in foreground */}
-        <mesh position={[0, -3.1, 1.0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[14, 5.5, 32, 20]} />
-          <shaderMaterial
-            ref={waterMatRef}
-            vertexShader={NIGHT_SEA_VERT}
-            fragmentShader={NIGHT_SEA_FRAG}
-            uniforms={uniforms}
-            transparent
-          />
-        </mesh>
+        {/* Shimmering nocturnal Mediterranean water reflection in foreground (desktop) */}
+        {!quality.isMobile && (
+          <mesh position={[0, -3.1, 1.0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[14, 5.5, 32, 20]} />
+            <shaderMaterial
+              ref={waterMatRef}
+              vertexShader={NIGHT_SEA_VERT}
+              fragmentShader={NIGHT_SEA_FRAG}
+              uniforms={uniforms}
+              transparent
+            />
+          </mesh>
+        )}
       </CinematicStage>
     </>
   );

@@ -41,7 +41,7 @@ export default function BirthdaySfaxScene({
       <directionalLight position={[4, 7, 7]} intensity={1.1} color="#ffc77d" />
 
       <CinematicStage
-        artworkSrc={chapter.artworkSrc}
+        artworkSrc={quality.isMobile ? chapter.mobileArtworkSrc : chapter.artworkSrc}
         livingMode="birthday"
         accentColor={chapter.accentColor}
         hotspots={chapter.hotspots}
@@ -56,15 +56,17 @@ export default function BirthdaySfaxScene({
         onOpenPhoto={onOpenPhoto}
       >
         {/* Warm candlelight glow over the birthday cake area */}
-        <mesh ref={candleHaloRef} position={[0, -0.55, -1.42]}>
-          <circleGeometry args={[1.15, 32]} />
-          <meshBasicMaterial
-            color="#ffcb6e"
-            transparent
-            opacity={0.12}
-            depthWrite={false}
-          />
-        </mesh>
+        {!quality.isMobile && (
+          <mesh ref={candleHaloRef} position={[0, -0.55, -1.42]}>
+            <circleGeometry args={[1.15, 32]} />
+            <meshBasicMaterial
+              color="#ffcb6e"
+              transparent
+              opacity={0.12}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
       </CinematicStage>
     </>
   );
