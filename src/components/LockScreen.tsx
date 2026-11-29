@@ -135,7 +135,7 @@ export function LockScreen() {
       aria-label="Secret Vault Lock"
       className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#060b16] px-4 py-6 text-[#f7f1e5]"
     >
-      <LivingSkyBackground imageOpacity={0.55} vignetteStrength="deep" />
+      <LivingSkyBackground imageOpacity={0.96} vignetteStrength="clear" />
 
       <div className="absolute top-4 right-4 z-20">
         <SoundToggle />
@@ -149,14 +149,14 @@ export function LockScreen() {
             : { opacity: 1, y: 0, x: 0 }
         }
         transition={{ duration: status === "error" ? 0.42 : 0.6 }}
-        className="relative z-10 flex w-full max-w-md flex-col items-center rounded-3xl border border-amber-200/22 bg-[#0b1426]/82 px-5 py-6 text-center shadow-[0_28px_80px_rgba(0,0,0,0.72)] backdrop-blur-xl sm:px-8 sm:py-8"
+        className="relative z-10 flex w-full max-w-md flex-col items-center px-3 py-4 text-center sm:px-6 sm:py-6"
       >
         {status === "unlocked" ? (
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.55 }}
-            className="flex flex-col items-center space-y-4 py-10"
+            className="flex flex-col items-center space-y-4 rounded-3xl border border-amber-200/30 bg-[#081122]/55 px-7 py-10 backdrop-blur-md shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
           >
             <div className="flex h-20 w-20 items-center justify-center rounded-full border border-amber-300 bg-amber-300/20 text-amber-200 shadow-[0_0_45px_rgba(226,171,85,0.55)]">
               <LockOpen className="h-9 w-9" aria-hidden="true" />
@@ -174,16 +174,16 @@ export function LockScreen() {
           </motion.div>
         ) : (
           <>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-200/80">
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.24em] text-amber-200 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
               <KeyRound className="h-3 w-3" aria-hidden="true" />
               <span>Secret Vault</span>
             </p>
 
-            <h1 className="mt-1 font-display text-3xl font-semibold tracking-wide text-[#fbf6ee]">
+            <h1 className="mt-1 font-display text-3xl font-semibold tracking-wide text-[#fbf6ee] drop-shadow-[0_3px_12px_rgba(0,0,0,0.85)] sm:text-4xl">
               Turn the Dial
             </h1>
 
-            <p className="mt-1 text-xs text-[#dce6f5]/75">
+            <p className="mt-1 text-xs text-[#eef4ff]/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">
               Dial the 8-digit combination to unlock what awaits inside
             </p>
 
@@ -218,7 +218,7 @@ export function LockScreen() {
               ))}
 
               {/* Outer Static Vault Bezel */}
-              <div className="absolute inset-2 rounded-full border-2 border-amber-300/35 bg-[radial-gradient(circle_at_50%_30%,#1a2744_0%,#0b1323_75%)] shadow-[inset_0_0_24px_rgba(0,0,0,0.85),0_12px_30px_rgba(0,0,0,0.6)]" />
+              <div className="absolute inset-2 rounded-full border-2 border-amber-300/45 bg-[#081122]/45 backdrop-blur-md shadow-[inset_0_0_24px_rgba(0,0,0,0.55),0_12px_36px_rgba(0,0,0,0.5)]" />
 
               {/* Rotating Dial Plate (every digit spins this smoothly so the number aligns to 12 o'clock) */}
               <motion.div
@@ -233,7 +233,7 @@ export function LockScreen() {
                         mass: 1.05,
                       }
                 }
-                className="relative h-[168px] w-[168px] rounded-full border border-amber-200/45 bg-[radial-gradient(circle_at_50%_50%,#17233b_0%,#0d1527_68%,#18243d_100%)] shadow-[0_0_24px_rgba(226,171,85,0.12)] sm:h-[212px] sm:w-[212px]"
+                className="relative h-[168px] w-[168px] rounded-full border border-amber-200/50 bg-[#0b1529]/55 backdrop-blur-md shadow-[0_0_24px_rgba(226,171,85,0.18)] sm:h-[212px] sm:w-[212px]"
               >
                 {/* 60 Watchmaker Tick Marks */}
                 <svg
@@ -306,7 +306,7 @@ export function LockScreen() {
                 aria-hidden="true"
                 className="pointer-events-none absolute h-20 w-20 rounded-full border border-dashed border-amber-300/45"
               />
-              <div className="pointer-events-none absolute flex h-16 w-16 flex-col items-center justify-center rounded-full border border-amber-200/45 bg-[radial-gradient(circle_at_30%_30%,#2c3b5e,#0f182c)] shadow-inner">
+              <div className="pointer-events-none absolute flex h-16 w-16 flex-col items-center justify-center rounded-full border border-amber-200/50 bg-[#0b1426]/70 backdrop-blur-md shadow-inner">
                 <span className="text-[9px] uppercase tracking-[0.18em] text-amber-200/65">
                   Dial
                 </span>
@@ -333,14 +333,14 @@ export function LockScreen() {
                         : { scale: 1 }
                     }
                     transition={{ duration: 0.25 }}
-                    className={`flex h-9 w-8 items-center justify-center rounded-xl border font-mono text-sm font-bold transition-colors ${
+                    className={`flex h-9 w-8 items-center justify-center rounded-xl border font-mono text-sm font-bold backdrop-blur-md transition-colors ${
                       status === "error"
-                        ? "border-rose-400/75 bg-rose-500/20 text-rose-200"
+                        ? "border-rose-400/80 bg-rose-500/30 text-rose-100"
                         : char
-                          ? "border-amber-300/80 bg-amber-300/18 text-[#fbf6ee] shadow-[0_0_12px_rgba(226,171,85,0.22)]"
+                          ? "border-amber-300/85 bg-amber-300/25 text-[#fbf6ee] shadow-[0_0_14px_rgba(226,171,85,0.3)]"
                           : isNext
-                            ? "border-amber-200/55 bg-white/8 text-amber-200/50"
-                            : "border-white/15 bg-white/5 text-white/25"
+                            ? "border-amber-200/65 bg-[#081122]/50 text-amber-200/75"
+                            : "border-white/25 bg-[#081122]/40 text-white/45"
                     }`}
                   >
                     {char || "✦"}
@@ -364,27 +364,27 @@ export function LockScreen() {
                 initial={reducedMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 role="note"
-                className="mt-1.5 w-full rounded-2xl border border-amber-300/45 bg-amber-300/12 px-4 py-2.5 text-xs leading-relaxed text-amber-100"
+                className="mt-1.5 w-full rounded-2xl border border-amber-300/50 bg-[#081122]/65 px-4 py-2.5 text-xs leading-relaxed text-amber-100 backdrop-blur-md shadow-lg"
               >
                 <p className="flex items-center justify-center gap-1.5 font-semibold text-amber-200">
                   <Heart className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Little Tip</span>
                 </p>
                 <p className="mt-1">{SITE_CONFIG.accessGate.hint}</p>
-                <p className="mt-0.5 text-[10px] tracking-widest text-amber-200/70 uppercase">
+                <p className="mt-0.5 text-[10px] tracking-widest text-amber-200/75 uppercase">
                   day · month · year
                 </p>
               </motion.div>
             )}
 
-            {/* Compact Touch-Friendly Vault Keypad */}
+            {/* Compact Touch-Friendly Frosted Glass Vault Keypad */}
             <div className="mt-3.5 grid w-full max-w-[270px] grid-cols-3 gap-2">
               {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
                 <button
                   key={num}
                   type="button"
                   onClick={() => pushDigit(num)}
-                  className="flex h-11 items-center justify-center rounded-xl border border-white/15 bg-white/7 text-base font-semibold text-[#fbf6ee] transition-all hover:border-amber-300/50 hover:bg-white/14 active:scale-95 cursor-pointer"
+                  className="flex h-11 items-center justify-center rounded-xl border border-amber-200/25 bg-[#081122]/45 text-base font-semibold text-[#fbf6ee] backdrop-blur-md shadow-sm transition-all hover:border-amber-300/60 hover:bg-[#0d1930]/65 active:scale-95 cursor-pointer"
                 >
                   {num}
                 </button>
@@ -393,7 +393,7 @@ export function LockScreen() {
               <button
                 type="button"
                 onClick={clearDigits}
-                className="flex h-11 items-center justify-center rounded-xl border border-white/12 bg-white/5 text-[11px] font-semibold uppercase tracking-wider text-[#dce6f5]/75 hover:bg-white/12 active:scale-95 cursor-pointer"
+                className="flex h-11 items-center justify-center rounded-xl border border-white/20 bg-[#081122]/40 text-[11px] font-semibold uppercase tracking-wider text-[#eef4ff]/85 backdrop-blur-md hover:bg-[#0d1930]/60 active:scale-95 cursor-pointer"
               >
                 Reset
               </button>
@@ -401,7 +401,7 @@ export function LockScreen() {
               <button
                 type="button"
                 onClick={() => pushDigit("0")}
-                className="flex h-11 items-center justify-center rounded-xl border border-white/15 bg-white/7 text-base font-semibold text-[#fbf6ee] transition-all hover:border-amber-300/50 hover:bg-white/14 active:scale-95 cursor-pointer"
+                className="flex h-11 items-center justify-center rounded-xl border border-amber-200/25 bg-[#081122]/45 text-base font-semibold text-[#fbf6ee] backdrop-blur-md shadow-sm transition-all hover:border-amber-300/60 hover:bg-[#0d1930]/65 active:scale-95 cursor-pointer"
               >
                 0
               </button>
@@ -410,7 +410,7 @@ export function LockScreen() {
                 type="button"
                 onClick={popDigit}
                 aria-label="Delete last digit"
-                className="flex h-11 items-center justify-center rounded-xl border border-white/12 bg-white/5 text-[#dce6f5]/80 hover:bg-white/12 active:scale-95 cursor-pointer"
+                className="flex h-11 items-center justify-center rounded-xl border border-white/20 bg-[#081122]/40 text-[#eef4ff]/85 backdrop-blur-md hover:bg-[#0d1930]/60 active:scale-95 cursor-pointer"
               >
                 <Delete className="h-4 w-4" aria-hidden="true" />
               </button>

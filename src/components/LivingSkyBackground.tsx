@@ -7,7 +7,7 @@ import { seededRandom } from "@/src/world/utils/proceduralTextures";
 
 interface LivingSkyBackgroundProps {
   imageOpacity?: number;
-  vignetteStrength?: "soft" | "medium" | "deep";
+  vignetteStrength?: "clear" | "soft" | "medium" | "deep";
 }
 
 export function LivingSkyBackground({
@@ -151,11 +151,13 @@ export function LivingSkyBackground({
   }, [isMobile, reducedMotion]);
 
   const vignetteClass =
-    vignetteStrength === "deep"
-      ? "bg-[radial-gradient(circle_at_50%_38%,rgba(11,18,34,0.35)_0%,rgba(5,9,18,0.88)_100%)]"
-      : vignetteStrength === "soft"
-        ? "bg-[radial-gradient(circle_at_50%_38%,rgba(11,18,34,0.2)_0%,rgba(6,10,20,0.75)_100%)]"
-        : "bg-[radial-gradient(circle_at_50%_38%,rgba(11,18,34,0.28)_0%,rgba(6,10,20,0.84)_100%)]";
+    vignetteStrength === "clear"
+      ? "bg-gradient-to-b from-[#050914]/42 via-transparent to-[#050914]/52"
+      : vignetteStrength === "deep"
+        ? "bg-[radial-gradient(circle_at_50%_38%,rgba(11,18,34,0.35)_0%,rgba(5,9,18,0.88)_100%)]"
+        : vignetteStrength === "soft"
+          ? "bg-[radial-gradient(circle_at_50%_38%,rgba(11,18,34,0.2)_0%,rgba(6,10,20,0.75)_100%)]"
+          : "bg-[radial-gradient(circle_at_50%_38%,rgba(11,18,34,0.28)_0%,rgba(6,10,20,0.84)_100%)]";
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
