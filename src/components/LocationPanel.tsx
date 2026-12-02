@@ -34,8 +34,22 @@ import { BidiText, LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 import { MemoryGallery } from "@/src/components/MemoryGallery";
 import { VideoPlayer } from "@/src/components/VideoPlayer";
 import { soundEngine } from "@/src/utils/soundEngine";
+import type { LocationId } from "@/src/types";
 
 export function LocationPanel() {
+  const { state } = useAppState();
+  if (!state.activeLocation) {
+    return null;
+  }
+  return (
+    <LocationPanelContent
+      key={state.activeLocation}
+      locationId={state.activeLocation}
+    />
+  );
+}
+
+function LocationPanelContent({ locationId }: { locationId: LocationId }) {
   const {
     state,
     allDiscovered,
@@ -54,43 +68,32 @@ export function LocationPanel() {
   const [mobileTextHidden, setMobileTextHidden] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  const locationId = state.activeLocation;
   const chapters = getLocalizedChapters(locale);
-  const chapter = locationId ? getLocalizedChapter(locationId, locale) : null;
-  const story = locationId ? getLocalizedStory(locationId, locale) : null;
+  const chapter = getLocalizedChapter(locationId, locale);
+  const story = getLocalizedStory(locationId, locale);
 
-  const photosCount = locationId
-    ? getPhotosByLocation(locationId, "original").length
-    : 0;
+  const photosCount = getPhotosByLocation(locationId, "original").length;
   const videos = useMemo(
     () =>
-      locationId
-        ? getVideosByLocation(locationId).map((v) =>
-            getLocalizedMediaAsset(v, locale)
-          )
-        : [],
+      getVideosByLocation(locationId).map((v) =>
+        getLocalizedMediaAsset(v, locale)
+      ),
     [locale, locationId]
   );
-  const optionalVideo = locationId
-    ? getOptionalLocationVideo(locationId)
+  const optionalVideo = getOptionalLocationVideo(locationId);
+
+  const activeHotspot = state.activeHotspotId
+    ? chapter.hotspots.find((h) => h.id === state.activeHotspotId) ?? null
     : null;
 
-  const activeHotspot =
-    chapter && state.activeHotspotId
-      ? chapter.hotspots.find((h) => h.id === state.activeHotspotId) ?? null
-      : null;
-
-  const storyBeats = useMemo(() => {
-    if (!story) return [];
-    return story.storyParagraphs.map((para) => ({
-      label: story.placeLabel,
-      text: para,
-    }));
-  }, [story]);
-
-  if (!chapter || !story) {
-    return null;
-  }
+  const storyBeats = useMemo(
+    () =>
+      story.storyParagraphs.map((para) => ({
+        label: story.placeLabel,
+        text: para,
+      })),
+    [story]
+  );
 
   const currentIdx = chapters.findIndex((l) => l.id === chapter.id);
   const nextChapter =
