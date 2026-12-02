@@ -19,11 +19,14 @@ export interface LocalizedSiteContent {
     unlockGreeting: string;
   };
   finalExperience: {
+    eyebrow: string;
     title: string;
     birthdayHeadline: string;
     openingMessage: string;
+    salutation: string;
     letterParagraphs: string[];
-    signatureLines: [string, string];
+    closingLine: string;
+    signature: string;
     videoTitle: string;
     videoDescription: string;
   };
@@ -42,17 +45,7 @@ export const SITE_CONTENT_BY_LOCALE: Record<Locale, LocalizedSiteContent> = {
       unlockGreeting: SITE_CONFIG.accessGate.unlockGreeting,
     },
     finalExperience: {
-      title: "Four Chapters. Countless Little Memories.",
-      birthdayHeadline: "Happy Birthday, Vampira",
-      openingMessage:
-        "Some memories live in photographs. Others have none at all, yet they remain present in our memories.",
-      letterParagraphs: [
-        "Some memories are captured in photographs. Others have no photographs at all, yet they remain present in our memories.",
-        "From our first meeting and first hug at Bab Saadoun, to our laughter and the little adventure of getting lost in Sfax, to your birthday surprise, and finally to that night beside the sea under the moon.",
-        "Every little detail has its own place in this little universe.",
-        "You call me Zombie, and I call you Vampira. Two little nicknames, but they have a special place in our memories.",
-      ],
-      signatureLines: ["Happy Birthday, Vampira.", "From Zombie."],
+      ...SITE_CONFIG.finalExperience,
       videoTitle: "Our Journey Together",
       videoDescription:
         "Our widescreen memory film — rotate your phone sideways for full cinema view.",
@@ -70,17 +63,20 @@ export const SITE_CONTENT_BY_LOCALE: Record<Locale, LocalizedSiteContent> = {
       unlockGreeting: "عيد ميلاد سعيد يا Vampira",
     },
     finalExperience: {
-      title: "أربع فصول، وذكريات صغيرة ما تتنساش.",
+      eyebrow: "لـعيد ميلادك",
+      title: "عيد ميلاد سعيد يا Vampira",
       birthdayHeadline: "عيد ميلاد سعيد يا Vampira",
       openingMessage:
-        "فمّا ذكريات تتوثّق بالتصاور، وفمّا لحظات ما عندها حتى تصويرة، أمّا تبقى حاضرة في الذاكرة.",
+        "بلاصة هادية تلمّ اللي عشناه مع بعضنا — التصاور اللي بقاو، واللحظات اللي ما احتاجتش حتى كاميرا.",
+      salutation: "يا Vampira،",
       letterParagraphs: [
-        "فمّا ذكريات تتوثّق بالتصاور، وفمّا لحظات ما عندها حتى تصويرة، أمّا تبقى حاضرة في الذاكرة.",
-        "من أوّل لقاء وأوّل عناق في باب سعدون، لضحكتنا والمشوار اللي تلفّينا فيه في صفاقس، لمفاجأة عيد ميلادك، لليلة اللي قعدنا فيها قدّام البحر تحت القمر.",
-        "كل تفصيلة عندها بلاصتها في العالم الصغير هذا.",
-        "إنتِ تعيّطلي Zombie، وأنا نعيّطلك Vampira. زوز ألقاب صغار، أما عندهم بلاصة خاصة في ذكرياتنا.",
+        "حبّيت نخلّيلك هنا حاجة صادقة لعيد ميلادك، بعيدة على الكلام الكبير، وأقرب للطريقة اللي مازالت عايشة بيها ذكرياتنا في بالي. مازلت نتفكّر نهار باب سعدون، وإنتِ ماشية قدّامي وأنا وراك، كي ناديتلك وتلفّتّي، وكيفاش حكينا شوية ومن نفس اللقاء هذاك كان أوّل عناق بيناتنا. ومازلت نتبسّم كل ما نتفكّر كيفاش في الأوّل ما حبّيتيش تاخذي الزلابية والمقروض اللي جبتهم من باجة، وبقيت نلحّ عليك لين قبلتيهم، وبعدها بعثتلي ميساج قلتلي فيه «عايشك» وحكيتلي اللي أمّك زادة عجبوها وما ذاقتهمش قبل.",
+        "أكثر حاجة بقات فيا ديما هي البساطة والدفء في التفاصيل الصغيرة. كيف نهار صفاقس، وقت اللي استنّيتني برشا خاطر كانو عندي برشا تكوينات ووصلت مأخّر لابس كوستيم، وأوّل ما شفتيني ترشّقتي بالضحك. مشينا في المدينة العربيّة وإنتِ تتفكّهي على لبستي، لين وقفت وسألت راجل قريب منّا شنوة رايو في الكوستيم، وكي عجبتو تحشّمتي برشا وضحكتنا زادت أكثر. وحتى كي تلفّينا وإحنا نلوّجو على دار العنبر وحلّينا Google Maps نجرّبو في الطرقات لين لقينا القهوة، النهار هذاك بقى من أحلى العشيّات في حياتي.",
+        "وفي عيد ميلادك، كي صحابك عيطولي بالسرّية ودعوني، ما خمّمتش مرّتين في طريق أربع سوايع لصفاقس وأربع سوايع أخرى في الرجوع. جبت معايا إشارب أحمر متاع Mikasa كادو ليك، وتقابلت مع صحابك حضّرنا الكيكة والديكور قبل ما تجي. ولحظة اللي دخلتي وشفتيني قدّامك وما صدّقتيش اللي أنا جيت، الفرحة اللي في وجهك نسّاتني تعب الطريق كلّو.",
+        "وبعدها في الليل، بعاد على الحسّ، قعدنا بحذا البحر في كازينو الكورنيش تحت القمر. القعدة هاذيكا ما فيها حتى تصويرة، أمّا مازالت محفورة في بالي كلمة بكلمة، وبالرسمي النهار هذاك كان أحسن نهار عشتو. إنتِ تعيّطلي Zombie، وأنا نعيّطلك Vampira؛ يمكن ألقاب صغار، أمّا وراهم ذكريات ديما تبقى عزيزة في بالي.",
       ],
-      signatureLines: ["عيد ميلاد سعيد يا Vampira.", "من Zombie."],
+      closingLine: "عيد ميلاد سعيد يا Vampira.",
+      signature: "من الـZombie متاعك.",
       videoTitle: "رحلتنا مع بعضنا",
       videoDescription:
         "فيديو الذكريات العريض — دوّر تلفونك بالعرض باش تتفرّج في الشاشة الكاملة.",
@@ -123,12 +119,12 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         primaryMessage:
           "You were returning from Sfax, heading towards Bizerte, while I was coming back from Béja. I remember you walking a little ahead of me while I was behind you. I called out to you, and you turned around. We stopped and talked for a little while. During that same meeting, we shared our first hug.",
         secondaryMessage:
-          "Before we went our separate ways, I gave you some Zlabia and Makroudh I had brought from Béja. Later, you messaged me saying 'عايشة' and told me your mother had liked them too.",
+          "Before we went our separate ways, I gave you some Zlabia and Makroudh I had brought from Béja. Later, you messaged me saying 'عايشك' and told me your mother had liked them too.",
         storyParagraphs: [
           "You were returning from Sfax, heading towards Bizerte, while I was coming back from Béja.",
           "I remember you walking a little ahead of me while I was behind you. I called out to you, and you turned around. We stopped and talked for a little while. During that same meeting, we shared our first hug.",
           "Before we went our separate ways, I gave you some Zlabia and Makroudh I had brought from Béja. You did not want to take them at first, so I kept insisting until you accepted.",
-          "Later, you messaged me saying 'عايشة' and told me your mother had liked them too. She said she had never tasted them before.",
+          "Later, you messaged me saying 'عايشك' and told me your mother had liked them too. She said she had never tasted them before.",
           "We do not have a photograph from that day, but I still remember the details: two separate journeys meeting at Bab Saadoun, our first conversation, and our first hug.",
         ],
         unphotographedNote:
@@ -136,7 +132,7 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         highlights: [
           "Returning from Sfax toward Bizerte, and arriving back from Béja",
           "Calling out while you walked ahead, turning around, and sharing our first hug",
-          "Zlabia and Makroudh from Béja, and your message afterward: 'عايشة'",
+          "Zlabia and Makroudh from Béja, and your message afterward: 'عايشك'",
           "Kept entirely in memory without a single photograph",
         ],
       },
@@ -151,7 +147,7 @@ const CHAPTER_TEXT_OVERRIDES: Record<
           label: "Zlabia & Makroudh",
           shortHint: "Brought from Béja",
           storyNote:
-            "I insisted until you accepted the Zlabia and Makroudh from Béja. Later you messaged me 'عايشة'—your mother loved them too and had never tasted them before.",
+            "I insisted until you accepted the Zlabia and Makroudh from Béja. Later you messaged me 'عايشك'—your mother loved them too and had never tasted them before.",
         },
         unphotographed: {
           label: "Kept Without Photos",
@@ -328,12 +324,12 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         primaryMessage:
           "كنتِ مروّحة من صفاقس وماشية لبنزرت، وأنا كنت مروّح من باجة. نتفكّرك كنتِ قدّامي تمشي وأنا وراك. كي كلمتك، تلفّتّي، ووقفنا نحكيو شوية. وفي نفس اللقاء هذاك صار أوّل عناق بيناتنا.",
         secondaryMessage:
-          "قبل ما كل واحد يكمّل طريقو، عطيتك زلابية ومخارق جبتهم معايا من باجة. بعد بعثتلي وقلتلي «عايشة»، وحكيتلي اللي أمّك زادة عجبوها.",
+          "قبل ما كل واحد يكمّل طريقو، عطيتك زلابية ومخارق جبتهم معايا من باجة. بعد بعثتلي وقلتلي «عايشك»، وحكيتلي اللي أمّك زادة عجبوها.",
         storyParagraphs: [
           "كنتِ مروّحة من صفاقس وماشية لبنزرت، وأنا كنت مروّح من باجة.",
           "نتفكّرك كنتِ قدّامي تمشي وأنا وراك. كي كلمتك، تلفّتّي، ووقفنا نحكيو شوية. وفي نفس اللقاء هذاك صار أوّل عناق بيناتنا.",
           "قبل ما كل واحد يكمّل طريقو، عطيتك زلابية ومخارق جبتهم معايا من باجة. في الأوّل ما حبيتيش تاخذيهم، وأنا بقيت نصرّ عليك باش تقبليهم.",
-          "بعد بعثتلي وقلتلي «عايشة»، وحكيتلي اللي أمّك زادة عجبوها، وقالتلك عمرها ما ذاقتهم قبل.",
+          "بعد بعثتلي وقلتلي «عايشك»، وحكيتلي اللي أمّك زادة عجبوها، وقالتلك عمرها ما ذاقتهم قبل.",
           "ما عنا حتى تصويرة من النهار هذاك، أمّا تفاصيلو مازالت في بالي: كيفاش زوز طرقات تقاطعوا في باب سعدون، وكيفاش كانت أوّل مقابلة وأوّل عناق.",
         ],
         unphotographedNote:
@@ -341,7 +337,7 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         highlights: [
           "إنتِ مروّحة من صفاقس لبنزرت، وأنا راجع من باجة",
           "ناديتك وإنتِ قدّامي، تلفّتّي، وصار أوّل حديث وأوّل عناق",
-          "زلابية ومخارق باجة، ورسالتك من بعد: «عايشة»",
+          "زلابية ومخارق باجة، ورسالتك من بعد: «عايشك»",
           "ذكرى محفوظة في البال بلا حتى تصويرة",
         ],
       },
@@ -356,7 +352,7 @@ const CHAPTER_TEXT_OVERRIDES: Record<
           label: "زلابية ومخارق باجة",
           shortHint: "كادو صغير من باجة",
           storyNote:
-            "بقيت نصرّ عليك لين قبلتي الزلابية والمخارق، ومن بعد بعثتلي «عايشة» وقلتلي اللي أمّك عجبوها برشا.",
+            "بقيت نصرّ عليك لين قبلتي الزلابية والمخارق، ومن بعد بعثتلي «عايشك» وقلتلي اللي أمّك عجبوها برشا.",
         },
         unphotographed: {
           label: "ذكرى بلا تصويرة",
@@ -548,16 +544,13 @@ export function getLocalizedChapters(locale: Locale): ChapterConfig[] {
 
 export function getLocalizedChapter(
   id: LocationId,
-  locale: Locale
+  locale: Locale,
 ): ChapterConfig {
   const all = getLocalizedChapters(locale);
   return all.find((l) => l.id === id) ?? all[0];
 }
 
-export function getLocalizedStory(
-  id: LocationId,
-  locale: Locale
-): MemoryStory {
+export function getLocalizedStory(id: LocationId, locale: Locale): MemoryStory {
   return CHAPTER_TEXT_OVERRIDES[locale][id].story;
 }
 
@@ -659,7 +652,7 @@ const MEDIA_TN_TRANSLATIONS: Record<
 
 export function getLocalizedMediaAsset(
   asset: MediaAsset,
-  locale: Locale
+  locale: Locale,
 ): MediaAsset {
   if (locale === "en") return asset;
   const tr = MEDIA_TN_TRANSLATIONS[asset.originalFilename];

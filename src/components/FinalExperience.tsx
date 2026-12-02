@@ -8,10 +8,8 @@ import {
   ChevronRight,
   Compass,
   Film,
-  Heart,
   Play,
   Smartphone,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -99,19 +97,18 @@ export function FinalExperience() {
   const activeKeepsake =
     selectedKeepsakeIdx !== null ? keepsakes[selectedKeepsakeIdx] ?? null : null;
 
-  const firstPara = site.finalExperience.letterParagraphs[0] ?? "";
-  const restParas = site.finalExperience.letterParagraphs.slice(1);
-  const firstLetterChar = firstPara.charAt(0);
-  const firstParaRest = firstPara.slice(1);
-
   return (
     <section
       aria-label={t.final.ariaLabel}
       className="relative flex min-h-dvh w-full flex-col overflow-x-hidden overflow-y-auto bg-[#060b16] text-[#f4efe6]"
     >
-      {/* Animated Twilight Sunset & Starry Sea Backdrop */}
+      {/* Animated Midnight Moonlight & Subtle Stars Backdrop */}
       <div className="fixed inset-0 z-0">
-        <LivingSkyBackground imageOpacity={0.72} vignetteStrength="soft" />
+        <LivingSkyBackground imageOpacity={0.5} vignetteStrength="medium" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_45%_at_50%_0%,rgba(220,230,245,0.09),transparent_65%)]"
+        />
       </div>
 
       {/* Floating Transparent Top Bar */}
@@ -136,44 +133,98 @@ export function FinalExperience() {
       </header>
 
       {/* Main Airy Editorial Container */}
-      <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 pt-1 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6">
+      <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 pt-2 pb-[max(2.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-4">
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="w-full space-y-6 sm:space-y-8"
+          transition={{ duration: 0.75, ease: "easeOut" }}
+          className="w-full space-y-7 sm:space-y-9"
         >
-          {/* Open-Sky Hero Title */}
-          <div className="space-y-3 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-[#091224]/60 px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200 backdrop-blur-md">
-              <Heart className="h-3 w-3 text-amber-300" aria-hidden="true" />
-              <span>
-                <BidiText text={site.finalExperience.birthdayHeadline} />
-              </span>
+          {/* Serene Open-Sky Letter Heading */}
+          <div className="space-y-3.5 px-1 text-center">
+            <div className="flex items-center justify-center gap-3 text-[11px] font-semibold text-amber-200/80 ltr:text-[10px] ltr:uppercase ltr:tracking-[0.24em] rtl:tracking-normal">
+              <span
+                className="h-px w-6 bg-amber-200/35 sm:w-10"
+                aria-hidden="true"
+              />
+              <span>{site.finalExperience.eyebrow}</span>
+              <span
+                className="h-px w-6 bg-amber-200/35 sm:w-10"
+                aria-hidden="true"
+              />
             </div>
 
-            <h1 className="font-display text-3xl font-semibold tracking-wide text-[#fbf6ee] drop-shadow-[0_3px_16px_rgba(0,0,0,0.85)] sm:text-5xl">
-              {site.finalExperience.title}
+            <h1 className="font-display text-[1.9rem] font-semibold leading-tight text-[#fbf6ee] drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-[2.75rem] ltr:tracking-wide rtl:tracking-normal">
+              <BidiText text={site.finalExperience.title} />
             </h1>
 
-            <p className="mx-auto max-w-lg text-sm leading-relaxed text-[#efe7d8]/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-base">
-              {site.finalExperience.openingMessage}
+            <p className="mx-auto max-w-md text-[13.5px] leading-relaxed text-[#dce6f5]/80 sm:text-[15px]">
+              <BidiText text={site.finalExperience.openingMessage} />
             </p>
-
-            <div
-              className="mx-auto h-px w-28 bg-gradient-to-r from-transparent via-amber-200/50 to-transparent"
-              aria-hidden="true"
-            />
           </div>
+
+          {/* Intimate Midnight Stationery Letter Surface */}
+          <article
+            aria-label={site.finalExperience.birthdayHeadline}
+            className="relative mx-auto w-full max-w-[38rem] overflow-hidden rounded-[22px] border border-amber-200/20 bg-gradient-to-b from-[#0d192f]/84 via-[#0a1426]/88 to-[#081020]/90 px-5 py-7 text-[#eef2f9] shadow-[0_24px_65px_rgba(2,6,16,0.68)] backdrop-blur-xl sm:rounded-[28px] sm:px-11 sm:py-11"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(226,171,85,0.08),transparent_55%)]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 rounded-[16px] border border-amber-100/[0.06] sm:inset-4 sm:rounded-[20px]"
+            />
+
+            <div className="relative">
+              <div
+                className="mb-5 h-px w-12 bg-gradient-to-r from-amber-300/50 to-transparent sm:mb-6 rtl:bg-gradient-to-l"
+                aria-hidden="true"
+              />
+
+              <p className="mb-5 font-display text-[1.4rem] italic leading-snug text-amber-200 sm:mb-6 sm:text-[1.65rem] rtl:not-italic rtl:font-semibold">
+                <BidiText text={site.finalExperience.salutation} />
+              </p>
+
+              <div className="space-y-5 text-[15px] leading-[1.9] text-[#e4ecf8]/95 sm:text-[16.5px] sm:leading-[1.95] rtl:text-[16px] rtl:leading-[2.05] sm:rtl:text-[17.5px]">
+                {site.finalExperience.letterParagraphs.map((para, idx) => (
+                  <p key={idx} className="text-pretty">
+                    <BidiText text={para} />
+                  </p>
+                ))}
+              </div>
+
+              <div
+                className="mt-8 mb-6 h-px w-24 bg-gradient-to-r from-amber-200/40 to-transparent rtl:bg-gradient-to-l"
+                aria-hidden="true"
+              />
+
+              <footer className="space-y-2.5 text-end">
+                <p className="text-[14px] font-medium text-[#dce6f5]/85 sm:text-[15px]">
+                  <BidiText text={site.finalExperience.closingLine} />
+                </p>
+                <motion.p
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.75, delay: 0.1, ease: "easeOut" }}
+                  className="font-display text-[1.45rem] italic leading-snug text-amber-200 sm:text-[1.75rem] rtl:not-italic rtl:font-semibold"
+                >
+                  <BidiText text={site.finalExperience.signature} />
+                </motion.p>
+              </footer>
+            </div>
+          </article>
 
           {/* Interactive Keepsake Strip */}
           {keepsakes.length > 0 && (
-            <div className="w-full">
-              <div className="mb-2 flex items-center justify-between px-1 sm:hidden">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200/80">
+            <div className="mx-auto w-full max-w-[38rem]">
+              <div className="mb-2.5 flex items-center justify-between px-1">
+                <p className="text-[10.5px] font-semibold text-amber-200/80 ltr:text-[10px] ltr:uppercase ltr:tracking-[0.18em] rtl:tracking-normal">
                   {t.final.keepsakesTitle}
                 </p>
-                <p className="text-[10px] text-[#dce6f5]/65">
+                <p className="text-[10px] text-[#dce6f5]/65 sm:hidden">
                   {t.final.swipeTapHint}
                 </p>
               </div>
@@ -197,7 +248,7 @@ export function FinalExperience() {
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050a14]/90 via-[#050a14]/35 to-transparent p-2.5 pt-8">
-                      <p className="line-clamp-2 font-display text-[11px] italic leading-tight text-[#fbf6ee]">
+                      <p className="line-clamp-2 font-display text-[11px] italic leading-tight text-[#fbf6ee] rtl:not-italic">
                         {photo.caption}
                       </p>
                     </div>
@@ -207,57 +258,9 @@ export function FinalExperience() {
             </div>
           )}
 
-          {/* Single-Surface Translucent Twilight Vellum Letter */}
-          <article className="relative overflow-hidden rounded-3xl border border-amber-200/24 bg-[#0b1528]/68 px-5 py-6 text-[#edf2fb] shadow-[0_24px_70px_rgba(0,0,0,0.58)] backdrop-blur-xl sm:px-9 sm:py-8">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_15%_0%,rgba(226,171,85,0.12),transparent_48%)]"
-            />
-            <div className="relative space-y-4 text-[15px] leading-[1.82] sm:text-base sm:leading-[1.86]">
-              {!isRtl && firstPara ? (
-                <p>
-                  <span className="float-start me-3 mt-1 font-display text-5xl font-semibold leading-[0.82] text-amber-300">
-                    {firstLetterChar}
-                  </span>
-                  <BidiText text={firstParaRest} />
-                </p>
-              ) : (
-                <p className="font-medium text-[#fbf6ee]">
-                  <BidiText text={firstPara} />
-                </p>
-              )}
-
-              {restParas.map((para, idx) => (
-                <p key={idx} className="text-[#dce6f5]/95">
-                  <BidiText text={para} />
-                </p>
-              ))}
-
-              <div
-                className="h-px w-full bg-gradient-to-r from-amber-200/30 via-amber-200/15 to-transparent"
-                aria-hidden="true"
-              />
-
-              <div className="space-y-1 pt-1">
-                <p className="font-display text-xl italic leading-snug text-amber-200 sm:text-2xl">
-                  <BidiText text={site.finalExperience.signatureLines[0]} />
-                </p>
-                <p className="flex items-center gap-2 text-xs font-medium tracking-wide text-amber-100/85">
-                  <Sparkles
-                    className="h-3.5 w-3.5 shrink-0 text-amber-300"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <BidiText text={site.finalExperience.signatureLines[1]} />
-                  </span>
-                </p>
-              </div>
-            </div>
-          </article>
-
           {/* Widescreen Final Film Cinema Invitation Card */}
           {hasFinalVideo ? (
-            <div className="relative overflow-hidden rounded-3xl border border-amber-200/28 bg-[#091224]/76 shadow-[0_22px_60px_rgba(0,0,0,0.62)] backdrop-blur-xl">
+            <div className="relative mx-auto w-full max-w-[38rem] overflow-hidden rounded-3xl border border-amber-200/28 bg-[#091224]/76 shadow-[0_22px_60px_rgba(0,0,0,0.62)] backdrop-blur-xl">
               <button
                 type="button"
                 onClick={() => setCinemaOpen(true)}
@@ -285,7 +288,7 @@ export function FinalExperience() {
                   />
                 </span>
 
-                <p className="relative flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300">
+                <p className="relative flex items-center gap-1.5 text-[10.5px] font-semibold text-amber-300 ltr:text-[10px] ltr:uppercase ltr:tracking-[0.18em] rtl:tracking-normal">
                   <Film className="h-3 w-3" aria-hidden="true" />
                   <span>{t.final.cinemaBadge}</span>
                 </p>
@@ -326,7 +329,7 @@ export function FinalExperience() {
 
           {/* Revisit Any Chapter */}
           <div className="space-y-3 pt-1 text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#dce6f5]/60">
+            <p className="text-[11px] font-semibold text-[#dce6f5]/60 ltr:text-[10px] ltr:uppercase ltr:tracking-[0.18em] rtl:tracking-normal">
               {t.final.revisitAnyChapter}
             </p>
             <div className="flex flex-wrap justify-center gap-2">

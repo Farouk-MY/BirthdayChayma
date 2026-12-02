@@ -63,28 +63,39 @@ export function LanguageSwitcher({
   );
 }
 
-const LATIN_BIDI_TOKEN_RE = /(Google Maps|Vampira|Zombie|Mikasa)/g;
+const BIDI_TOKEN_RE = /(Google Maps|Vampira|Zombie|Mikasa|عايشك)/g;
 
 /**
- * Isolates Latin brand tokens and nicknames cleanly inside RTL Arabic paragraphs
- * so punctuation stays properly ordered without breaking reading flow.
+ * Isolates embedded Latin brand tokens/nicknames in RTL Arabic prose and
+ * embedded Arabic expressions inside LTR English prose so quotation marks and
+ * punctuation stay properly ordered without breaking natural kerning.
  */
 export function BidiText({ text }: { text: string }) {
-  const parts = text.split(LATIN_BIDI_TOKEN_RE);
+  const parts = text.split(BIDI_TOKEN_RE);
   return (
     <>
-      {parts.map((part, idx) =>
-        part === "Google Maps" ||
-        part === "Vampira" ||
-        part === "Zombie" ||
-        part === "Mikasa" ? (
-          <bdi key={idx} dir="ltr" className="inline-block font-sans">
-            {part}
-          </bdi>
-        ) : (
-          <React.Fragment key={idx}>{part}</React.Fragment>
-        )
-      )}
+      {parts.map((part, idx) => {
+        if (
+          part === "Google Maps" ||
+          part === "Vampira" ||
+          part === "Zombie" ||
+          part === "Mikasa"
+        ) {
+          return (
+            <bdi key={idx} dir="ltr" className="font-sans">
+              {part}
+            </bdi>
+          );
+        }
+        if (part === "عايشك") {
+          return (
+            <bdi key={idx} dir="rtl">
+              {part}
+            </bdi>
+          );
+        }
+        return <React.Fragment key={idx}>{part}</React.Fragment>;
+      })}
     </>
   );
 }

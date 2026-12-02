@@ -125,9 +125,11 @@ export interface SiteConfig {
     unlockGreeting: string;
   };
   finalExperience: {
+    eyebrow: string;
     title: string;
     birthdayHeadline: string;
     openingMessage: string;
+    salutation: string;
     letterParagraphs: string[];
     closingLine: string;
     signature: string;

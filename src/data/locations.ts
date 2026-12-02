@@ -66,7 +66,7 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "story",
         storyNote:
-          "I insisted until you accepted the Zlabia and Makroudh from Béja. Later you messaged me 'عايشة'—your mother loved them too and had never tasted them before.",
+          "I insisted until you accepted the Zlabia and Makroudh from Béja. Later you messaged me 'عايشك'—your mother loved them too and had never tasted them before.",
       },
       {
         id: "unphotographed",
