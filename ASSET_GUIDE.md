@@ -67,7 +67,8 @@ To upgrade any diorama with a custom Blender `.glb` asset:
   - `/assets/videos/locations/dar-el-anbar.mp4`
   - `/assets/videos/locations/birthday-sfax.mp4`
   - `/assets/videos/locations/casino-night.mp4`
-  - `/assets/videos/final/birthday-montage.mp4`
+  - `/assets/videos/final/Our%20Journey%20Together.mp4` (original 1080p film)
+  - `/assets/derived/videos/our-journey-720p.mp4` (faststart 720p mobile streaming derivative)
 - Videos never autoplay with sound, lazy-load with `preload="none"`, and display a graceful placeholder if absent.
 
 ### Recommended MP4 Encoding
@@ -90,8 +91,9 @@ The sound engine automatically detects it on load and plays it softly in place o
 
 ---
 
-## 5. Editing Personal Messages & Future PIN Gate
+## 5. Editing Personal Messages, Translations & Vault Configuration
 
-- **App title, final birthday letter, DPR performance caps, and optional PIN gate**: edit `src/config/site.ts`.
-- **Chapter titles, stories, and unphotographed notes**: edit `src/data/memories.ts`.
-- **Hotspot labels, camera angles, and GLB paths**: edit `src/data/locations.ts`.
+- **UI translations & chapter stories (`en` & `tn`):** edit `src/i18n/translations.ts` and `src/i18n/content.ts`.
+- **App configuration, optional video slots, and DPR performance caps:** edit `src/config/site.ts`.
+- **Vault passcode & session secret:** set `VAULT_PASSCODE` and `VAULT_SESSION_SECRET` in `.env.local` (never put passcodes in client-side source files).
+- **Hotspot coordinates, camera angles, and GLB paths:** edit `src/data/locations.ts`.

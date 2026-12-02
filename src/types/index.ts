@@ -1,3 +1,5 @@
+export type Locale = "en" | "tn";
+
 export type LocationId =
   | "bab-saadoun"
   | "dar-el-anbar"
@@ -96,6 +98,7 @@ export interface MemoryStory {
   placeLabel: string;
   primaryMessage: string;
   secondaryMessage?: string;
+  storyParagraphs: string[];
   unphotographedNote?: string;
   mirrorPrompt?: string;
   highlights: string[];
@@ -103,6 +106,8 @@ export interface MemoryStory {
 
 export interface OptionalVideoSlot {
   src: string;
+  streamSrc?: string;
+  posterSrc?: string;
   title: string;
   description: string;
 }
@@ -114,7 +119,7 @@ export interface SiteConfig {
   enterCta: string;
   accessGate: {
     enabled: boolean;
-    passCode: string;
+    expectedLength: number;
     showHintAfterAttempts: number;
     hint: string;
     unlockGreeting: string;

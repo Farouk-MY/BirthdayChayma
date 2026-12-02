@@ -261,7 +261,9 @@ export function createGlowSpriteTexture(): THREE.CanvasTexture {
 export function createMedallionPlaqueTexture(
   chapterNumber: string,
   label: string,
-  visited: boolean
+  visited: boolean,
+  chapterPrefix = "CHAPTER",
+  isRtl = false
 ): THREE.CanvasTexture {
   const { canvas, ctx } = makeCanvas(512, 128);
   if (ctx) {
@@ -298,19 +300,19 @@ export function createMedallionPlaqueTexture(
     ctx.stroke();
 
     // Chapter numeral
+    ctx.direction = isRtl ? "rtl" : "ltr";
     ctx.fillStyle = "#e6b86a";
     ctx.font = "600 22px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(
-      visited ? `CHAPTER ${chapterNumber}  ·  ✓` : `CHAPTER ${chapterNumber}`,
-      256,
-      41
-    );
+    const eyebrow = visited
+      ? `${chapterPrefix} ${chapterNumber} · ✓`
+      : `${chapterPrefix} ${chapterNumber}`;
+    ctx.fillText(eyebrow, 256, 41);
 
     // Destination title
     ctx.fillStyle = "#fbf6ec";
-    ctx.font = "600 36px Georgia, serif";
+    ctx.font = isRtl ? "600 32px sans-serif" : "600 34px Georgia, serif";
     ctx.fillText(label, 256, 82);
   }
 

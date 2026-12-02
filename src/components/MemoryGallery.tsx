@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Camera, ImageOff, Maximize2, Sparkles } from "lucide-react";
 import { getPhotosByLocation } from "@/src/data/media";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
+import { useI18n } from "@/src/i18n/I18nContext";
+import { getLocalizedMediaAsset } from "@/src/i18n/content";
 import type { LocationId, MediaAsset } from "@/src/types";
 
 interface MemoryGalleryProps {
@@ -30,6 +32,8 @@ function EditorialPhotoCard({
   onSelect: (id: string) => void;
 }) {
   const [failed, setFailed] = useState(false);
+  const { t } = useI18n();
+  const displaySrc = asset.thumbnail ?? asset.src;
 
   return (
     <motion.button
@@ -43,8 +47,8 @@ function EditorialPhotoCard({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.35, delay: progressiveFade ? index * 0.06 : 0 }}
       whileHover={reducedMotion ? undefined : { y: -2, scale: 1.01 }}
-      aria-label={`Open photograph: ${asset.caption}`}
-      className={`group relative overflow-hidden rounded-2xl border border-amber-200/22 bg-[#0d172c] text-left shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-shadow hover:border-amber-200/45 hover:shadow-[0_16px_34px_rgba(226,171,85,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 cursor-pointer ${
+      aria-label={t.gallery.openPhotoAria(asset.caption)}
+      className={`group relative overflow-hidden rounded-2xl border border-amber-200/22 bg-[#0d172c] text-start shadow-[0_12px_28px_rgba(0,0,0,0.48)] transition-shadow hover:border-amber-200/45 hover:shadow-[0_16px_34px_rgba(226,171,85,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 cursor-pointer ${
         isFeaturedWide ? "col-span-2 aspect-[4/3]" : "aspect-[4/5]"
       }`}
     >
@@ -52,14 +56,13 @@ function EditorialPhotoCard({
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-[#dce6f5]/70">
           <ImageOff className="h-5 w-5 opacity-55" aria-hidden="true" />
           <span className="text-[11px] leading-snug opacity-75">
-            Photograph placeholder ({asset.originalFilename})
+            {t.gallery.placeholderText(asset.originalFilename)}
           </span>
         </div>
       ) : (
-        // Serve original untouched photo asset directly
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={asset.src}
+          src={displaySrc}
           alt={asset.caption}
           loading="lazy"
           onError={() => setFailed(true)}
@@ -67,10 +70,9 @@ function EditorialPhotoCard({
         />
       )}
 
-      {/* Subtle corner badge + gradient scrim caption */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#081020]/55 text-[#fbf6ee]/90 backdrop-blur-md transition-opacity group-hover:opacity-100 sm:opacity-80"
+        className="pointer-events-none absolute top-2.5 end-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#081020]/55 text-[#fbf6ee]/90 backdrop-blur-md transition-opacity group-hover:opacity-100 sm:opacity-80"
       >
         <Maximize2 className="h-3.5 w-3.5" />
       </span>
@@ -79,10 +81,17 @@ function EditorialPhotoCard({
         <p className="line-clamp-2 font-display text-xs font-medium italic leading-snug text-[#fbf6ee] sm:text-sm">
           {asset.caption}
         </p>
-        {asset.collection === "illustrated" && (
+
+        {asset.collection === "illustrated" ? (
           <span className="mt-1 inline-block rounded-full border border-[#d9825b]/50 bg-[#d9825b]/20 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-100">
-            Illustrated
+            {t.gallery.illustratedBadge}
           </span>
+        ) : (
+          asset.reviewStatus === "needs-review" && (
+            <span className="mt-1 inline-block rounded-full border border-sky-200/40 bg-[#0c1a33]/80 px-2 py-0.5 text-[9px] font-semibold text-sky-100">
+              {t.gallery.reviewLocationNote}
+            </span>
+          )
         )}
       </div>
     </motion.button>
@@ -95,9 +104,22 @@ export function MemoryGallery({
 }: MemoryGalleryProps) {
   const { state, setGalleryTab, openLightbox, revealMirror } = useAppState();
   const { reducedMotion } = useDeviceQuality();
+  const { locale, t } = useI18n();
 
-  const originalPhotos = getPhotosByLocation(locationId, "original");
-  const illustratedPhotos = getPhotosByLocation(locationId, "illustrated");
+  const originalPhotos = useMemo(
+    () =>
+      getPhotosByLocation(locationId, "original").map((a) =>
+        getLocalizedMediaAsset(a, locale)
+      ),
+    [locale, locationId]
+  );
+  const illustratedPhotos = useMemo(
+    () =>
+      getPhotosByLocation(locationId, "illustrated").map((a) =>
+        getLocalizedMediaAsset(a, locale)
+      ),
+    [locale, locationId]
+  );
   const hasIllustrated = illustratedPhotos.length > 0;
 
   const activePhotos =
@@ -110,9 +132,7 @@ export function MemoryGallery({
   if (originalPhotos.length === 0 && illustratedPhotos.length === 0) {
     return (
       <div className="rounded-2xl border border-sky-200/20 bg-[#172742]/50 p-4 text-xs leading-relaxed text-[#dce6f5]/85">
-        No photographs were added for this chapter. Add image files to{" "}
-        <code className="font-mono text-[11px]">public/assets/memories/</code>{" "}
-        and run <code className="font-mono text-[11px]">npm run catalog:memories</code>.
+        {t.gallery.emptyState}
       </div>
     );
   }
@@ -121,17 +141,16 @@ export function MemoryGallery({
 
   return (
     <div className="space-y-3.5">
-      {/* Compact Single Top Header + Original/Illustrated Switch */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200/85">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-200/85">
           <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{activePhotos.length} Memories</span>
+          <span>{t.gallery.memoriesCount(activePhotos.length)}</span>
         </div>
 
         {hasIllustrated && (
           <div
             role="tablist"
-            aria-label="Photograph collection"
+            aria-label={t.gallery.collectionAria}
             className="inline-flex rounded-full border border-white/15 bg-white/[0.06] p-0.5 text-[11px] backdrop-blur-md"
           >
             <button
@@ -145,7 +164,7 @@ export function MemoryGallery({
                   : "text-[#dce6f5]/75 hover:text-white"
               }`}
             >
-              Original ({originalPhotos.length})
+              {t.gallery.original} ({originalPhotos.length})
             </button>
             <button
               type="button"
@@ -158,7 +177,7 @@ export function MemoryGallery({
                   : "text-[#dce6f5]/75 hover:text-white"
               }`}
             >
-              Illustrated ({illustratedPhotos.length})
+              {t.gallery.illustrated} ({illustratedPhotos.length})
             </button>
           </div>
         )}
@@ -166,17 +185,14 @@ export function MemoryGallery({
 
       {isDarElAnbar && !state.mirrorRevealed && (
         <div className="flex flex-col gap-2 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-3.5 text-xs text-[#f7f1e5]">
-          <p className="leading-relaxed opacity-90">
-            {mirrorPrompt ??
-              "Tap the Mirror Alcove in the scene—or reveal below—to bring up our mirror photographs."}
-          </p>
+          <p className="leading-relaxed opacity-90">{mirrorPrompt}</p>
           <button
             type="button"
             onClick={revealMirror}
             className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-300 px-3.5 py-1.5 text-[11px] font-semibold text-[#14100d] hover:brightness-105 cursor-pointer"
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" />
-            <span>Reveal Mirror Memories</span>
+            <span>{t.gallery.revealMirrorBtn}</span>
           </button>
         </div>
       )}

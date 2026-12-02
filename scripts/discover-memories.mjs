@@ -265,6 +265,7 @@ function main() {
       ...(meta.durationSeconds ? { durationSeconds: meta.durationSeconds } : {}),
       format: meta.format,
       ...(override?.date ? { date: override.date } : {}),
+      ...(override?.thumbnail ? { thumbnail: override.thumbnail } : {}),
       ...(existingId ? { duplicateOfId: existingId } : {}),
       order: override?.order ?? fallbackOrder++,
     };
@@ -300,10 +301,10 @@ function main() {
     "",
     "| Location ID | Chapter | Original Photos | Illustrated Keepsakes | Videos | Notes |",
     "| --- | --- | ---: | ---: | ---: | --- |",
-    `| \`bab-saadoun\` | I · The First Hug | 0 | 0 | 0 | Intentionally unphotographed memory (3D storytelling only) |`,
-    `| \`dar-el-anbar\` | II · Our First Photos | ${assets.filter((a) => a.locationId === "dar-el-anbar" && a.type === "image" && a.collection === "original" && !a.duplicateOfId).length} (+${assets.filter((a) => a.locationId === "dar-el-anbar" && Boolean(a.duplicateOfId)).length} dup) | ${assets.filter((a) => a.locationId === "dar-el-anbar" && a.collection === "illustrated").length} | ${assets.filter((a) => a.locationId === "dar-el-anbar" && a.type === "video").length} | Mirror photos, outdoor Sfax frames, walking clip, and illustrated keepsakes |`,
-    `| \`birthday-sfax\` | III (Part 1) · The Birthday Table | ${assets.filter((a) => a.locationId === "birthday-sfax" && a.type === "image").length} | 0 | ${assets.filter((a) => a.locationId === "birthday-sfax" && a.type === "video").length} | Birthday cake & dusk-to-night café celebration in Sfax |`,
-    `| \`casino-corniche\` | III (Part 2) · Under the Same Moon | 0 | 0 | 0 | Intentionally unphotographed memory (separate from birthday photos) |`,
+    `| \`bab-saadoun\` | I · The First Meeting & The First Hug | 0 | 0 | 0 | Intentionally unphotographed memory (3D storytelling only) |`,
+    `| \`dar-el-anbar\` | II · The Day We Got Lost | ${assets.filter((a) => a.locationId === "dar-el-anbar" && a.type === "image" && a.collection === "original" && !a.duplicateOfId).length} (+${assets.filter((a) => a.locationId === "dar-el-anbar" && Boolean(a.duplicateOfId)).length} dup) | ${assets.filter((a) => a.locationId === "dar-el-anbar" && a.collection === "illustrated").length} | ${assets.filter((a) => a.locationId === "dar-el-anbar" && a.type === "video").length} | Mirror photos inside Dar El Anbar, outdoor Sfax frames, walking clip, and illustrated keepsakes |`,
+    `| \`birthday-sfax\` | III · The Birthday Surprise | ${assets.filter((a) => a.locationId === "birthday-sfax" && a.type === "image").length} | 0 | ${assets.filter((a) => a.locationId === "birthday-sfax" && a.type === "video").length} | Birthday cake & café celebration in Sfax |`,
+    `| \`casino-corniche\` | IV · Under the Same Moon | 0 | 0 | 0 | Intentionally unphotographed memory (separate from birthday photos) |`,
     "",
     "## Complete Asset Inventory",
     "",
@@ -340,7 +341,8 @@ function main() {
     "/assets/videos/locations/dar-el-anbar.mp4",
     "/assets/videos/locations/birthday-sfax.mp4",
     "/assets/videos/locations/casino-night.mp4",
-    "/assets/videos/final/Our%20Journey%20together.mp4",
+    "/assets/videos/final/Our%20Journey%20Together.mp4",
+    "/assets/derived/videos/our-journey-720p.mp4",
   ];
   const optionalVideoPresence = Object.fromEntries(
     optionalPaths.map((p) => [

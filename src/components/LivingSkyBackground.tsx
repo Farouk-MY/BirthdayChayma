@@ -183,8 +183,8 @@ export function LivingSkyBackground({
         <img
           src={
             isMobile
-              ? "/assets/scenes/mobile/hub-sky.png"
-              : "/assets/scenes/hub-sky.png"
+              ? "/assets/derived/scenes/mobile/hub-sky.webp"
+              : "/assets/derived/scenes/hub-sky.webp"
           }
           alt=""
           className="h-full w-full object-cover"

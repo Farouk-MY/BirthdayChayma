@@ -120,8 +120,8 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "role": "personal-memory",
     "collection": "original",
     "caption": "A playful pose by the painted ramparts",
-    "description": "Second mirror frame with movement and laughter in front of the medina mural.",
-    "visualDescription": "Mirror reflection of two people posing playfully in front of the painted medina archway and battlement mural, monochrome filter with subtle chromatic shift, and zellige tile strip at the base.",
+    "description": "Second mirror frame inside Dar El Anbar beside the painted medina ramparts mural.",
+    "visualDescription": "Mirror reflection of two people posing together in front of the painted medina archway and battlement mural, monochrome filter with subtle chromatic shift, and zellige tile strip at the base.",
     "suggestedMemory": "Dar El Anbar café visit in Sfax",
     "confidence": "high",
     "reviewStatus": "approved",
@@ -351,6 +351,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
+    "thumbnail": "/assets/derived/memories/cafe-anime-1.webp",
     "order": 13
   },
   {
@@ -371,6 +372,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
+    "thumbnail": "/assets/derived/memories/cafe-anime-2.webp",
     "order": 14
   },
   {
@@ -383,14 +385,15 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "role": "personal-memory",
     "collection": "illustrated",
     "caption": "Illustrated keepsake — Mirror joy",
-    "description": "User-provided anime-style illustration inspired by the playful mirror reflection.",
-    "visualDescription": "Playful illustrated variation of two people posing before sandstone medina walls and geometric Tunisian tiles.",
+    "description": "User-provided anime-style illustration inspired by the Dar El Anbar mirror frame.",
+    "visualDescription": "Illustrated variation of two people posing before sandstone medina walls and geometric Tunisian tiles.",
     "suggestedMemory": "Illustrated keepsake from Dar El Anbar visit",
     "confidence": "medium",
     "reviewStatus": "needs-review",
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
+    "thumbnail": "/assets/derived/memories/cafe-anime-3.webp",
     "order": 15
   },
   {
@@ -411,6 +414,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
+    "thumbnail": "/assets/derived/memories/cafe-anime-4.webp",
     "order": 16
   },
   {
@@ -431,6 +435,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
+    "thumbnail": "/assets/derived/memories/cafe-anime-5.webp",
     "order": 17
   }
 ] as const;
@@ -440,7 +445,8 @@ export const OPTIONAL_VIDEO_EXISTS: Record<string, boolean> = {
   "/assets/videos/locations/dar-el-anbar.mp4": false,
   "/assets/videos/locations/birthday-sfax.mp4": false,
   "/assets/videos/locations/casino-night.mp4": false,
-  "/assets/videos/final/Our%20Journey%20together.mp4": true
+  "/assets/videos/final/Our%20Journey%20Together.mp4": true,
+  "/assets/derived/videos/our-journey-720p.mp4": true
 };
 
 export const OPTIONAL_AUDIO_EXISTS: Record<string, boolean> = {

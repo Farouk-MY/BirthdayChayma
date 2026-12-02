@@ -12,10 +12,10 @@
 
 | Location ID | Chapter | Original Photos | Illustrated Keepsakes | Videos | Notes |
 | --- | --- | ---: | ---: | ---: | --- |
-| `bab-saadoun` | I · The First Hug | 0 | 0 | 0 | Intentionally unphotographed memory (3D storytelling only) |
-| `dar-el-anbar` | II · Our First Photos | 9 (+2 dup) | 5 | 1 | Mirror photos, outdoor Sfax frames, walking clip, and illustrated keepsakes |
-| `birthday-sfax` | III (Part 1) · The Birthday Table | 4 | 0 | 0 | Birthday cake & dusk-to-night café celebration in Sfax |
-| `casino-corniche` | III (Part 2) · Under the Same Moon | 0 | 0 | 0 | Intentionally unphotographed memory (separate from birthday photos) |
+| `bab-saadoun` | I · The First Meeting & The First Hug | 0 | 0 | 0 | Intentionally unphotographed memory (3D storytelling only) |
+| `dar-el-anbar` | II · The Day We Got Lost | 9 (+2 dup) | 5 | 1 | Mirror photos inside Dar El Anbar, outdoor Sfax frames, walking clip, and illustrated keepsakes |
+| `birthday-sfax` | III · The Birthday Surprise | 4 | 0 | 0 | Birthday cake & café celebration in Sfax |
+| `casino-corniche` | IV · Under the Same Moon | 0 | 0 | 0 | Intentionally unphotographed memory (separate from birthday photos) |
 
 ## Complete Asset Inventory
 
@@ -26,7 +26,7 @@
 | `mem-8cf3eda2` | `Birthday3.jpg` | JPEG · 480×640 | Two people seated at the wooden café table after dusk has deepened into night outside the timber windows; silver BIRTHDAY foil balloons hang above, slices of chocolate cake are served on plates beside a lemon-garnished drink. | Birthday celebration in Sfax | `birthday-sfax` | `personal-memory` (`original`) | high | approved |
 | `mem-e6e9a0a2` | `Birthday4.jpg` | JPEG · 480×640 | Two people seated together at the wooden café table in the evening with warm interior reflections in the glass behind them, silver BIRTHDAY balloons above, and sliced chocolate cake on plates. | Birthday celebration in Sfax | `birthday-sfax` | `personal-memory` (`original`) | high | approved |
 | `mem-548cedac` | `cafe1.jpg` | JPEG · 1080×1920 | Full-length mirror reflection of two people standing beside a painted Tunisian medina rampart and archway mural; stylized monochrome tint with chromatic edge accents, ornate zellige tiles along the ledge, and three white espresso cups in the foreground. | Dar El Anbar café visit in Sfax | `dar-el-anbar` | `personal-memory` (`original`) | high | approved |
-| `mem-6b6eb3d0` | `cafe2.jpg` | JPEG · 1080×1920 | Mirror reflection of two people posing playfully in front of the painted medina archway and battlement mural, monochrome filter with subtle chromatic shift, and zellige tile strip at the base. | Dar El Anbar café visit in Sfax | `dar-el-anbar` | `personal-memory` (`original`) | high | approved |
+| `mem-6b6eb3d0` | `cafe2.jpg` | JPEG · 1080×1920 | Mirror reflection of two people posing together in front of the painted medina archway and battlement mural, monochrome filter with subtle chromatic shift, and zellige tile strip at the base. | Dar El Anbar café visit in Sfax | `dar-el-anbar` | `personal-memory` (`original`) | high | approved |
 | `mem-f84a9d6c` | `cafe3.jpg` | JPEG · 1080×1920 | Warm full-color mirror reflection of two people in front of a painted terracotta Tunisian fortress wall, archways, and clouded blue sky; a bright turquoise-blue ledge and patterned blue-and-ochre zellige ceramic tiles sit below. | Dar El Anbar café visit in Sfax | `dar-el-anbar` | `personal-memory` (`original`) | high | approved |
 | `mem-4f018a80` | `cafe4.jpg` | JPEG · 1080×1920 | Warm full-color mirror reflection of two people standing close together against the painted terracotta medina ramparts and arched doorway mural, framed below by a bright blue ledge and traditional geometric tiles. | Dar El Anbar café visit in Sfax | `dar-el-anbar` | `personal-memory` (`original`) | high | approved |
 | `mem-86f08c22` | `cafe5.jpg` | JPEG · 1080×1920 | Angled full-color mirror reflection of two people with the medina ramparts mural, domed archway, bright cobalt-blue counter, and patterned zellige tiles along the bottom. | Dar El Anbar café visit in Sfax | `dar-el-anbar` | `personal-memory` (`original`) | high | approved |
@@ -39,7 +39,7 @@
 | `mem-9b274f05` | `cafevvid1.mp4` | MP4 (h264) · 368×656 · 6.18s | 6-second vertical handheld video (368x656) of two people walking together outdoors at golden hour past cream arched stone buildings and palm trees, in the same outfits as the Dar El Anbar photos. | Dar El Anbar café visit in Sfax | `dar-el-anbar` | `personal-video` (`original`) | high | approved |
 | `mem-bed9fc9d` | `cafe anime 1.webp` | WEBP (PNG-encoded) · 1024×1536 | Warm hand-drawn anime-style illustration depicting two people taking a selfie in front of cream Tunisian buildings and a palm tree. | Illustrated keepsake from Dar El Anbar visit | `dar-el-anbar` | `personal-memory` (`illustrated`) | medium | needs-review |
 | `mem-0d86fd97` | `cafe anime 2.webp` | WEBP (PNG-encoded) · 1024×1536 | Warm illustrated scene of two people standing in front of sandstone Tunisian arches and battlements above a border of colorful geometric zellige tiles. | Illustrated keepsake from Dar El Anbar visit | `dar-el-anbar` | `personal-memory` (`illustrated`) | medium | needs-review |
-| `mem-74ddd1b5` | `cafe anime 3.webp` | WEBP (PNG-encoded) · 1024×1536 | Playful illustrated variation of two people posing before sandstone medina walls and geometric Tunisian tiles. | Illustrated keepsake from Dar El Anbar visit | `dar-el-anbar` | `personal-memory` (`illustrated`) | medium | needs-review |
+| `mem-74ddd1b5` | `cafe anime 3.webp` | WEBP (PNG-encoded) · 1024×1536 | Illustrated variation of two people posing before sandstone medina walls and geometric Tunisian tiles. | Illustrated keepsake from Dar El Anbar visit | `dar-el-anbar` | `personal-memory` (`illustrated`) | medium | needs-review |
 | `mem-59e4f485` | `cafe anime 4.webp` | WEBP (PNG-encoded) · 1024×1536 | Illustrated keepsake showing two people standing side by side against sandstone arches above geometric tiles and ceramic espresso cups. | Illustrated keepsake from Dar El Anbar visit | `dar-el-anbar` | `personal-memory` (`illustrated`) | medium | needs-review |
 | `mem-cb9a31d0` | `cafe anime 5.webp` | WEBP (PNG-encoded) · 1024×1536 | Warm amber-toned illustrated keepsake of two people standing in front of sandstone medina arches above a row of blue-and-ochre zellige tiles. | Illustrated keepsake from Dar El Anbar visit | `dar-el-anbar` | `personal-memory` (`illustrated`) | medium | needs-review |
 

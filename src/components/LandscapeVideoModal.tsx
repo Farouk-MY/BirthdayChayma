@@ -4,12 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Maximize2, RotateCw, Smartphone, X } from "lucide-react";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
+import { useI18n } from "@/src/i18n/I18nContext";
+import { LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 import { soundEngine } from "@/src/utils/soundEngine";
 
 interface LandscapeVideoModalProps {
   open: boolean;
   onClose: () => void;
   src: string;
+  poster?: string;
   title: string;
   description?: string;
   requireLandscapeOnMobile?: boolean;
@@ -32,20 +35,20 @@ function checkPortraitPhone(
   requireLandscapeOnMobile: boolean
 ): boolean {
   return (
-    requireLandscapeOnMobile &&
-    v.h > v.w &&
-    Math.min(v.w, v.h) < 768
+    requireLandscapeOnMobile && v.h > v.w && Math.min(v.w, v.h) < 768
   );
 }
 
 function LandscapeVideoModalContent({
   onClose,
   src,
+  poster,
   title,
   description,
   requireLandscapeOnMobile = true,
 }: Omit<LandscapeVideoModalProps, "open">) {
   const { reducedMotion } = useDeviceQuality();
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -54,7 +57,7 @@ function LandscapeVideoModalContent({
   const [everLandscape, setEverLandscape] = useState(
     () => !checkPortraitPhone(getCurrentViewport(), requireLandscapeOnMobile)
   );
-  const [lockHint, setLockHint] = useState<string | null>(null);
+  const [lockAttempted, setLockAttempted] = useState(false);
 
   const isPortraitPhone = checkPortraitPhone(viewport, requireLandscapeOnMobile);
 
@@ -73,7 +76,7 @@ function LandscapeVideoModalContent({
         soundEngine.setDucked(false);
       } else {
         setEverLandscape(true);
-        setLockHint(null);
+        setLockAttempted(false);
         if (videoRef.current && videoRef.current.paused) {
           videoRef.current.play().catch(() => {});
         }
@@ -117,14 +120,14 @@ function LandscapeVideoModalContent({
   }, [onClose, requireLandscapeOnMobile]);
 
   const enterLandscapeFullscreen = async () => {
-    setLockHint(null);
+    setLockAttempted(false);
     try {
       const target = containerRef.current ?? document.documentElement;
       if (target.requestFullscreen && !document.fullscreenElement) {
         await target.requestFullscreen();
       }
     } catch {
-      // Fullscreen may be restricted; still attempt orientation lock below
+      // Fullscreen may be restricted; continue orientation lock attempt
     }
 
     try {
@@ -141,12 +144,10 @@ function LandscapeVideoModalContent({
         }
       }
     } catch {
-      // Browser/OS blocks programmatic orientation lock (e.g. iOS Safari or OS rotation lock)
+      // Orientation lock blocked by OS or portrait lock
     }
 
-    setLockHint(
-      "Turn off Portrait Orientation Lock in your phone settings and rotate sideways."
-    );
+    setLockAttempted(true);
   };
 
   return (
@@ -154,32 +155,41 @@ function LandscapeVideoModalContent({
       ref={containerRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Widescreen video player: ${title}`}
+      aria-label={t.landscapeModal.dialogAria(title)}
       className="fixed inset-0 z-50 flex flex-col bg-black text-[#fbf6ee]"
     >
-      {/* Video layer: never mounted or played until phone enters landscape at least once */}
+      {/* Video layer: never mounted or played until phone is landscape */}
       {everLandscape && (
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-black">
-          {/* Floating Cinema Top Bar */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-black/82 via-black/40 to-transparent px-[max(1rem,env(safe-area-inset-left))] py-3 pr-[max(1rem,env(safe-area-inset-right))]">
+        <div
+          dir="ltr"
+          className="relative flex flex-1 items-center justify-center overflow-hidden bg-black"
+        >
+          <div
+            dir={t.dir}
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-black/82 via-black/40 to-transparent px-[max(1rem,env(safe-area-inset-left))] py-3 pe-[max(1rem,env(safe-area-inset-right))]"
+          >
             <p className="min-w-0 truncate font-display text-base font-semibold text-[#fbf6ee] sm:text-lg">
               {title}
             </p>
 
-            <button
-              ref={!isPortraitPhone ? closeButtonRef : undefined}
-              type="button"
-              onClick={onClose}
-              aria-label="Close video playback"
-              className="pointer-events-auto inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:bg-white/20 cursor-pointer"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
+            <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+              <LanguageSwitcher compact />
+              <button
+                ref={!isPortraitPhone ? closeButtonRef : undefined}
+                type="button"
+                onClick={onClose}
+                aria-label={t.landscapeModal.closePlaybackAria}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/55 text-white backdrop-blur-md hover:bg-white/20 cursor-pointer"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <video
             ref={videoRef}
             src={src}
+            poster={poster}
             controls
             autoPlay
             playsInline
@@ -203,17 +213,19 @@ function LandscapeVideoModalContent({
       {/* Mandatory Portrait Blocking Gate */}
       {isPortraitPhone && (
         <div className="fixed inset-0 z-30 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#142340_0%,#070d1b_65%,#040811_100%)] px-6 py-10 text-center backdrop-blur-2xl">
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close cinema player"
-            className="absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 cursor-pointer"
-          >
-            <X className="h-5 w-5" aria-hidden="true" />
-          </button>
+          <div className="absolute top-[max(1rem,env(safe-area-inset-top))] end-4 flex items-center gap-2">
+            <LanguageSwitcher compact />
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label={t.landscapeModal.closeAria}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md hover:bg-white/20 cursor-pointer"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
-          {/* Animated Tilting Phone Diagram */}
           <div className="relative mb-7 flex h-36 w-36 items-center justify-center">
             <div
               aria-hidden="true"
@@ -245,16 +257,16 @@ function LandscapeVideoModalContent({
             />
           </div>
 
-          <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-amber-300/90">
-            Landscape Required
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">
+            {t.landscapeModal.landscapeRequired}
           </p>
           <h2 className="mt-2 font-display text-3xl font-semibold text-[#fbf6ee]">
-            Turn Your Phone Sideways
+            {t.landscapeModal.turnSideways}
           </h2>
           <p className="mt-2.5 max-w-xs text-sm leading-relaxed text-[#dce6f5]/85">
-            Rotate your phone into landscape —{" "}
-            <span className="font-medium text-amber-200">“{title}”</span> will
-            begin playing automatically in full widescreen cinema.
+            {t.landscapeModal.promptBefore}
+            <span className="font-medium text-amber-200">{title}</span>
+            {t.landscapeModal.promptAfter}
           </p>
           {description && (
             <p className="mt-1.5 max-w-xs text-xs text-[#dce6f5]/60">
@@ -269,12 +281,12 @@ function LandscapeVideoModalContent({
               className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-5 py-2.5 text-sm font-semibold text-[#17120e] shadow-[0_10px_30px_rgba(226,171,85,0.35)] active:scale-[0.98] cursor-pointer"
             >
               <Maximize2 className="h-4 w-4" aria-hidden="true" />
-              <span>Try Landscape Lock</span>
+              <span>{t.landscapeModal.tryLandscapeLock}</span>
             </button>
 
-            {lockHint && (
+            {lockAttempted && (
               <p className="rounded-2xl border border-amber-300/30 bg-amber-300/10 px-3.5 py-2 text-xs leading-relaxed text-amber-100">
-                {lockHint}
+                {t.landscapeModal.lockHint}
               </p>
             )}
           </div>

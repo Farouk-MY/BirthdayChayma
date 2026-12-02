@@ -3,12 +3,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Film, Maximize2, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { OPTIONAL_VIDEO_EXISTS } from "@/src/data/media";
+import { useI18n } from "@/src/i18n/I18nContext";
 import { soundEngine } from "@/src/utils/soundEngine";
 
 interface VideoPlayerProps {
   src: string;
   title: string;
   description?: string;
+  poster?: string;
   darkSurface?: boolean;
   optionalSlot?: boolean;
 }
@@ -17,9 +19,11 @@ export function VideoPlayer({
   src,
   title,
   description,
+  poster,
   darkSurface = false,
   optionalSlot = false,
 }: VideoPlayerProps) {
+  const { t } = useI18n();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [erroredSrc, setErroredSrc] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -85,8 +89,7 @@ export function VideoPlayer({
           <div>
             <p className="font-medium">{title}</p>
             <p className="text-[11px] opacity-80">
-              Optional video slot ready at{" "}
-              <code className="font-mono text-[10px]">{src}</code>
+              {t.video.optionalSlotLabel(src)}
             </p>
           </div>
         </div>
@@ -119,7 +122,8 @@ export function VideoPlayer({
         <video
           ref={videoRef}
           src={src}
-          preload="metadata"
+          poster={poster}
+          preload="none"
           playsInline
           onClick={togglePlay}
           onEnded={() => {
@@ -134,10 +138,10 @@ export function VideoPlayer({
           <button
             type="button"
             onClick={togglePlay}
-            aria-label={`Play ${title}`}
+            aria-label={t.video.playTitleAria(title)}
             className="absolute inset-0 m-auto inline-flex h-14 w-14 items-center justify-center rounded-full border border-amber-200/60 bg-gradient-to-br from-[#d9825b]/90 to-[#e2ab55]/90 text-[#17120e] shadow-[0_0_28px_rgba(226,171,85,0.45)] transition-transform hover:scale-105 cursor-pointer"
           >
-            <Play className="ml-0.5 h-6 w-6 fill-current" aria-hidden="true" />
+            <Play className="ms-0.5 h-6 w-6 fill-current" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -151,12 +155,12 @@ export function VideoPlayer({
           {playing ? (
             <>
               <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Pause Clip</span>
+              <span>{t.video.pause}</span>
             </>
           ) : (
             <>
               <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              <span>Play Memory Clip</span>
+              <span>{t.video.play}</span>
             </>
           )}
         </button>
@@ -165,7 +169,7 @@ export function VideoPlayer({
           <button
             type="button"
             onClick={toggleMute}
-            aria-label={muted ? "Unmute video" : "Mute video"}
+            aria-label={muted ? t.video.unmuteAria : t.video.muteAria}
             className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
               darkSurface
                 ? "border-white/20 hover:bg-white/10"
@@ -182,7 +186,7 @@ export function VideoPlayer({
           <button
             type="button"
             onClick={openFullscreen}
-            aria-label="Fullscreen video"
+            aria-label={t.video.fullscreenAria}
             className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
               darkSurface
                 ? "border-white/20 hover:bg-white/10"

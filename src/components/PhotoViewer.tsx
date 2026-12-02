@@ -4,18 +4,27 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, ImageOff, X } from "lucide-react";
 import { getPhotosByLocation } from "@/src/data/media";
 import { useAppState } from "@/src/app/AppState";
+import { useI18n } from "@/src/i18n/I18nContext";
+import { getLocalizedMediaAsset } from "@/src/i18n/content";
+import { LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 import { soundEngine } from "@/src/utils/soundEngine";
 
 export function PhotoViewer() {
   const { state, closeLightbox, openLightbox } = useAppState();
+  const { locale, isRtl, t } = useI18n();
   const [failedPhotoId, setFailedPhotoId] = useState<string | null>(null);
   const touchStartX = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const locationId = state.activeLocation;
   const photos = useMemo(
-    () => (locationId ? getPhotosByLocation(locationId, state.galleryTab) : []),
-    [locationId, state.galleryTab]
+    () =>
+      locationId
+        ? getPhotosByLocation(locationId, state.galleryTab).map((p) =>
+            getLocalizedMediaAsset(p, locale)
+          )
+        : [],
+    [locale, locationId, state.galleryTab]
   );
   const currentIndex = photos.findIndex((p) => p.id === state.lightboxPhotoId);
   const current = currentIndex >= 0 ? photos[currentIndex] : null;
@@ -43,15 +52,17 @@ export function PhotoViewer() {
       if (e.key === "Escape") {
         closeLightbox();
       } else if (e.key === "ArrowLeft") {
-        goPrev();
+        if (isRtl) goNext();
+        else goPrev();
       } else if (e.key === "ArrowRight") {
-        goNext();
+        if (isRtl) goPrev();
+        else goNext();
       }
     };
 
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [closeLightbox, current, goNext, goPrev]);
+  }, [closeLightbox, current, goNext, goPrev, isRtl]);
 
   if (!current) return null;
 
@@ -59,34 +70,41 @@ export function PhotoViewer() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`Photograph viewer: ${current.caption}`}
+      aria-label={t.photoViewer.dialogAria(current.caption)}
       className="fixed inset-0 z-50 flex flex-col bg-[#0b111c]/92 text-[#f5efe6] backdrop-blur-md"
       onClick={closeLightbox}
     >
       {/* Top Bar */}
       <div
-        className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6"
+        className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.16em] text-[#dce6f5]/70">
-            {currentIndex + 1} / {photos.length} · {current.originalFilename}
+          <p className="text-xs uppercase tracking-[0.14em] text-[#dce6f5]/75">
+            <span dir="ltr">
+              {currentIndex + 1} / {photos.length}
+            </span>{" "}
+            · <span dir="ltr">{current.originalFilename}</span>
           </p>
         </div>
 
-        <button
-          ref={closeButtonRef}
-          type="button"
-          onClick={closeLightbox}
-          aria-label="Close photograph viewer"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 cursor-pointer"
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <LanguageSwitcher compact />
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={closeLightbox}
+            aria-label={t.photoViewer.closeAria}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 cursor-pointer"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {/* Main Aspect-Preserving Image Area */}
       <div
+        dir="ltr"
         className="relative flex flex-1 items-center justify-center overflow-hidden px-3 py-2 sm:px-14"
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => {
@@ -98,16 +116,22 @@ export function PhotoViewer() {
           const delta = endX - touchStartX.current;
           touchStartX.current = null;
           if (Math.abs(delta) > 45) {
-            if (delta > 0) goPrev();
-            else goNext();
+            const nextOnSwipeLeft = !isRtl;
+            if (delta < 0) {
+              if (nextOnSwipeLeft) goNext();
+              else goPrev();
+            } else {
+              if (nextOnSwipeLeft) goPrev();
+              else goNext();
+            }
           }
         }}
       >
         {photos.length > 1 && (
           <button
             type="button"
-            onClick={goPrev}
-            aria-label="Previous photograph"
+            onClick={isRtl ? goNext : goPrev}
+            aria-label={isRtl ? t.photoViewer.nextAria : t.photoViewer.prevAria}
             className="hidden sm:inline-flex absolute left-4 z-10 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -118,7 +142,7 @@ export function PhotoViewer() {
           <div className="flex max-w-sm flex-col items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-8 text-center">
             <ImageOff className="h-8 w-8 opacity-60" aria-hidden="true" />
             <p className="text-sm font-medium">
-              Image file could not be loaded ({current.originalFilename}).
+              {t.photoViewer.loadError(current.originalFilename)}
             </p>
           </div>
         ) : (
@@ -135,8 +159,8 @@ export function PhotoViewer() {
         {photos.length > 1 && (
           <button
             type="button"
-            onClick={goNext}
-            aria-label="Next photograph"
+            onClick={isRtl ? goPrev : goNext}
+            aria-label={isRtl ? t.photoViewer.prevAria : t.photoViewer.nextAria}
             className="hidden sm:inline-flex absolute right-4 z-10 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -158,9 +182,11 @@ export function PhotoViewer() {
               {current.description}
             </p>
           )}
-          {current.date && (
-            <p className="mt-1 text-[11px] uppercase tracking-wider text-amber-300/80">
-              {current.date}
+          {current.reviewStatus === "needs-review" && (
+            <p className="mt-1.5 inline-block rounded-full border border-sky-200/30 bg-[#14223a]/80 px-3 py-0.5 text-[11px] text-sky-100">
+              {current.collection === "illustrated"
+                ? t.gallery.illustratedBadge
+                : t.photoViewer.needsReviewNotice}
             </p>
           )}
         </div>
@@ -172,16 +198,24 @@ export function PhotoViewer() {
               onClick={goPrev}
               className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-medium cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Previous</span>
+              {isRtl ? (
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{t.common.previous}</span>
             </button>
             <button
               type="button"
               onClick={goNext}
               className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-medium cursor-pointer"
             >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <span>{t.common.next}</span>
+              {isRtl ? (
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              )}
             </button>
           </div>
         )}

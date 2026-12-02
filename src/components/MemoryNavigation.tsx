@@ -2,9 +2,10 @@
 
 import React from "react";
 import { Check, Compass, Lock, Sparkles } from "lucide-react";
-import { LOCATIONS } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
+import { useI18n } from "@/src/i18n/I18nContext";
+import { getLocalizedChapters } from "@/src/i18n/content";
 
 const ROMAN_SHORT = ["I", "II", "III", "IV"];
 
@@ -19,10 +20,12 @@ export function MemoryNavigation() {
     openFinal,
   } = useAppState();
   const { isMobile } = useDeviceQuality();
+  const { locale, t } = useI18n();
+  const chapters = getLocalizedChapters(locale);
 
   return (
     <nav
-      aria-label="Memory chapters navigation"
+      aria-label={t.navigation.ariaLabel}
       className={
         isMobile
           ? "pointer-events-none absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))]"
@@ -41,7 +44,7 @@ export function MemoryNavigation() {
           type="button"
           onClick={returnToHub}
           aria-current={state.activeLocation === null ? "page" : undefined}
-          aria-label="Hub"
+          aria-label={t.navigation.hubAria}
           className={
             isMobile
               ? `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
@@ -56,12 +59,15 @@ export function MemoryNavigation() {
                 }`
           }
         >
-          <Compass className="h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
-          <span className="hidden sm:inline">Hub</span>
+          <Compass
+            className="h-3.5 w-3.5 shrink-0 text-amber-300"
+            aria-hidden="true"
+          />
+          {!isMobile && <span>{t.common.hub}</span>}
         </button>
 
-        {/* Chronological Chapters (compact Roman numerals on mobile, full names on desktop) */}
-        {LOCATIONS.map((loc, idx) => {
+        {/* Chronological Chapters */}
+        {chapters.map((loc, idx) => {
           const isActive = state.activeLocation === loc.id;
           const isVisited = state.visitedLocations.includes(loc.id);
 
@@ -71,7 +77,7 @@ export function MemoryNavigation() {
               type="button"
               onClick={() => selectLocation(loc.id, isMobile)}
               aria-current={isActive ? "page" : undefined}
-              aria-label={`Chapter ${loc.chapterNumber}: ${loc.hubLabel}`}
+              aria-label={t.navigation.chapterAria(loc.chapterNumber, loc.hubLabel)}
               className={
                 isMobile
                   ? `inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-full border px-1 text-xs font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-400 ${
@@ -92,9 +98,13 @@ export function MemoryNavigation() {
                     <span
                       className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full"
                       style={{ backgroundColor: loc.accentColor }}
-                      aria-label="Discovered"
+                      aria-label={t.navigation.discoveredAria}
                     >
-                      <Check className="h-2.5 w-2.5 text-[#14100d]" strokeWidth={3} aria-hidden="true" />
+                      <Check
+                        className="h-2.5 w-2.5 text-[#14100d]"
+                        strokeWidth={3}
+                        aria-hidden="true"
+                      />
                     </span>
                   ) : (
                     <span
@@ -103,7 +113,7 @@ export function MemoryNavigation() {
                       aria-hidden="true"
                     />
                   )}
-                  <span className="font-display text-[13px] font-semibold">
+                  <span className="font-display text-[13px] font-semibold" dir="ltr">
                     {ROMAN_SHORT[idx] ?? loc.order}
                   </span>
                 </>
@@ -120,7 +130,7 @@ export function MemoryNavigation() {
                   {isVisited && (
                     <Check
                       className="h-3.5 w-3.5 shrink-0 text-amber-300"
-                      aria-label="Discovered"
+                      aria-label={t.navigation.discoveredAria}
                     />
                   )}
                 </>
@@ -136,8 +146,8 @@ export function MemoryNavigation() {
           onClick={openFinal}
           title={
             allDiscovered
-              ? "Open birthday letter"
-              : `Discover all ${totalLocations} places to unlock (${visitedCount}/${totalLocations})`
+              ? t.navigation.openLetterTitle
+              : t.navigation.unlockTooltip(visitedCount, totalLocations)
           }
           className={`inline-flex ${
             isMobile ? "h-9 px-2.5" : "min-h-[42px] px-3.5 gap-1.5"
@@ -150,12 +160,14 @@ export function MemoryNavigation() {
           {allDiscovered ? (
             <>
               <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{isMobile ? "Letter" : "Birthday Letter"}</span>
+              <span>
+                {isMobile ? t.navigation.shortLetter : t.navigation.birthdayLetter}
+              </span>
             </>
           ) : (
             <>
               <Lock className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="text-[11px]">
+              <span className="text-[11px]" dir="ltr">
                 {visitedCount}/{totalLocations}
               </span>
             </>

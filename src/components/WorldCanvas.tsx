@@ -6,9 +6,10 @@ import * as THREE from "three";
 import {
   HUB_CAMERA,
   MOBILE_HUB_CAMERA,
-  getChapterConfig,
 } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
+import { useI18n } from "@/src/i18n/I18nContext";
+import { getLocalizedChapter } from "@/src/i18n/content";
 import { CameraController } from "@/src/world/components/CameraController";
 import { soundEngine } from "@/src/utils/soundEngine";
 import type {
@@ -76,8 +77,10 @@ export default function WorldCanvas({
     openLightbox,
   } = useAppState();
 
+  const { locale } = useI18n();
+
   const activeChapter = state.activeLocation
-    ? getChapterConfig(state.activeLocation)
+    ? getLocalizedChapter(state.activeLocation, locale)
     : null;
 
   const activeHotspot =
@@ -181,6 +184,7 @@ export default function WorldCanvas({
         <Suspense fallback={null}>
           {state.activeLocation === null && (
             <HubScene
+              locale={locale}
               visitedLocations={state.visitedLocations}
               onSelectLocation={(id) => {
                 onHoverChapter?.(null);
@@ -195,6 +199,7 @@ export default function WorldCanvas({
 
           {state.activeLocation === "bab-saadoun" && (
             <BabSaadounScene
+              locale={locale}
               activeHotspotId={state.activeHotspotId}
               onSelectHotspot={handleHotspotSelect}
               quality={quality}
@@ -203,6 +208,7 @@ export default function WorldCanvas({
 
           {state.activeLocation === "dar-el-anbar" && (
             <DarElAnbarScene
+              locale={locale}
               activeHotspotId={state.activeHotspotId}
               mirrorRevealed={state.mirrorRevealed}
               onSelectHotspot={handleHotspotSelect}
@@ -213,6 +219,7 @@ export default function WorldCanvas({
 
           {state.activeLocation === "birthday-sfax" && (
             <BirthdaySfaxScene
+              locale={locale}
               activeHotspotId={state.activeHotspotId}
               onSelectHotspot={handleHotspotSelect}
               onOpenPhoto={openLightbox}
@@ -222,6 +229,7 @@ export default function WorldCanvas({
 
           {state.activeLocation === "casino-corniche" && (
             <CasinoScene
+              locale={locale}
               activeHotspotId={state.activeHotspotId}
               onSelectHotspot={handleHotspotSelect}
               quality={quality}

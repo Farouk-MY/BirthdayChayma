@@ -3,12 +3,13 @@
 import React, { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { getChapterConfig } from "@/src/data/locations";
 import { getPhotosByLocation } from "@/src/data/media";
+import { getLocalizedChapter } from "@/src/i18n/content";
 import { CinematicStage } from "@/src/world/components/CinematicStage";
-import type { DeviceQuality } from "@/src/types";
+import type { DeviceQuality, Locale } from "@/src/types";
 
 interface DarElAnbarSceneProps {
+  locale: Locale;
   activeHotspotId: string | null;
   mirrorRevealed: boolean;
   onSelectHotspot: (id: string) => void;
@@ -17,18 +18,18 @@ interface DarElAnbarSceneProps {
 }
 
 export default function DarElAnbarScene({
+  locale,
   activeHotspotId,
   mirrorRevealed,
   onSelectHotspot,
   onOpenPhoto,
   quality,
 }: DarElAnbarSceneProps) {
-  const chapter = getChapterConfig("dar-el-anbar");
+  const chapter = getLocalizedChapter("dar-el-anbar", locale);
   const mirrorHaloRef = useRef<THREE.Mesh>(null);
 
   const featuredPhotos = useMemo(() => {
     const originals = getPhotosByLocation("dar-el-anbar", "original");
-    // Highlight the vivid mirror photos & outdoor keepsake right beside the stage
     return [originals[2], originals[3], originals[4], originals[0]].filter(
       Boolean
     );

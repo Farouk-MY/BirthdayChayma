@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { I18nProvider } from "@/src/i18n/I18nContext";
 import { AppStateProvider, useAppState } from "@/src/app/AppState";
 import { CinematicLoader } from "@/src/components/CinematicLoader";
 import { LockScreen } from "@/src/components/LockScreen";
@@ -28,8 +29,10 @@ function ScreenRouter() {
 
 export function App() {
   return (
-    <AppStateProvider>
-      <ScreenRouter />
-    </AppStateProvider>
+    <I18nProvider>
+      <AppStateProvider>
+        <ScreenRouter />
+      </AppStateProvider>
+    </I18nProvider>
   );
 }

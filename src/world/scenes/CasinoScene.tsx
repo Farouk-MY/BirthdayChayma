@@ -3,11 +3,12 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { getChapterConfig } from "@/src/data/locations";
+import { getLocalizedChapter } from "@/src/i18n/content";
 import { CinematicStage } from "@/src/world/components/CinematicStage";
-import type { DeviceQuality } from "@/src/types";
+import type { DeviceQuality, Locale } from "@/src/types";
 
 interface SceneProps {
+  locale: Locale;
   activeHotspotId: string | null;
   onSelectHotspot: (id: string) => void;
   quality: DeviceQuality;
@@ -52,11 +53,12 @@ const NIGHT_SEA_FRAG = `
 `;
 
 export default function CasinoScene({
+  locale,
   activeHotspotId,
   onSelectHotspot,
   quality,
 }: SceneProps) {
-  const chapter = getChapterConfig("casino-corniche");
+  const chapter = getLocalizedChapter("casino-corniche", locale);
   const waterMatRef = useRef<THREE.ShaderMaterial>(null);
 
   const uniforms = useMemo(
@@ -97,7 +99,6 @@ export default function CasinoScene({
         particleScale={quality.particleScale}
         particleColor="#dce8fa"
       >
-        {/* Shimmering nocturnal Mediterranean water reflection in foreground (desktop) */}
         {!quality.isMobile && (
           <mesh position={[0, -3.1, 1.0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[14, 5.5, 32, 20]} />

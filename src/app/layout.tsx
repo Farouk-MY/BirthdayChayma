@@ -1,37 +1,61 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
+const cormorant = localFont({
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  src: [
+    { path: "./fonts/cormorant-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/cormorant-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/cormorant-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/cormorant-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
+const plusJakarta = localFont({
   variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  src: "./fonts/jakarta-var.woff2",
+  weight: "400 700",
+  display: "swap",
+});
+
+const amiri = localFont({
+  variable: "--font-arabic-display",
+  src: [
+    { path: "./fonts/amiri-400-ar.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/amiri-700-ar.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
+});
+
+const cairo = localFont({
+  variable: "--font-arabic-sans",
+  src: [
+    { path: "./fonts/cairo-var-ar.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/cairo-var-lat.woff2", weight: "400 700", style: "normal" },
+  ],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Our Little Universe — Three Places. Three Chapters. One Story.",
+  title: "Our Little Universe — Four Chapters. Countless Little Memories.",
   description:
-    "An interactive miniature 3D memory storybook celebrating three real places across Tunis and Sfax.",
+    "A bilingual (English & Tunisian Derja) interactive 3D memory storybook celebrating four real memories across Tunis and Sfax.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f5efe6",
+  themeColor: "#081020",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${plusJakarta.variable} h-full antialiased`}
+      dir="ltr"
+      className={`${cormorant.variable} ${plusJakarta.variable} ${amiri.variable} ${cairo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col overflow-x-hidden bg-[var(--cream)] text-[var(--ink)]">
         {children}

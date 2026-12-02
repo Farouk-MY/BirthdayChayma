@@ -16,14 +16,14 @@ export const LOCATIONS: readonly ChapterConfig[] = [
   {
     id: "bab-saadoun",
     order: 1,
-    title: "THE FIRST HUG",
-    subtitle: "Where our story began.",
+    title: "THE FIRST MEETING & THE FIRST HUG",
+    subtitle: "Bab Saadoun, Tunis.",
     placeLabel: "Bab Saadoun · Tunis",
     chapterNumber: "I",
     themeTone: "daylight",
     accentColor: "#d9825b",
-    artworkSrc: "/assets/scenes/bab-saadoun.png",
-    mobileArtworkSrc: "/assets/scenes/mobile/bab-saadoun.png",
+    artworkSrc: "/assets/derived/scenes/bab-saadoun.webp",
+    mobileArtworkSrc: "/assets/derived/scenes/mobile/bab-saadoun.webp",
     moodGradient: "from-[#2d1e17] via-[#1c1614] to-[#0d111a]",
     hubPosition: [-4.2, 0.25, 0.6],
     hubLabel: "Bab Saadoun",
@@ -42,8 +42,8 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     hotspots: [
       {
         id: "meeting-point",
-        label: "The Meeting Point",
-        shortHint: "Where two paths met",
+        label: "The First Hug",
+        shortHint: "Two roads crossing",
         position: [0, -0.55, -1.35],
         camera: {
           position: [0.35, -0.1, 4.1],
@@ -52,12 +52,12 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "story",
         storyNote:
-          "Two separate roads—one returning from Sfax toward Bizerte, one arriving from Béja—crossed right here and turned into our first hug.",
+          "You were walking ahead on your way from Sfax to Bizerte while I arrived from Béja. I called out, you turned around, and we shared our first hug.",
       },
       {
-        id: "louage-bays",
-        label: "Louage Bays",
-        shortHint: "Sfax ↔ Bizerte & Béja",
+        id: "beja-sweets",
+        label: "Zlabia & Makroudh",
+        shortHint: "Brought from Béja",
         position: [-2.6, 0.05, -1.15],
         camera: {
           position: [-1.8, 0.35, 4.4],
@@ -66,12 +66,12 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "story",
         storyNote:
-          "White shared louages lined up beneath the warm arches of Tunis, carrying travelers between cities without knowing which arrival would become a beginning.",
+          "I insisted until you accepted the Zlabia and Makroudh from Béja. Later you messaged me 'عايشة'—your mother loved them too and had never tasted them before.",
       },
       {
         id: "unphotographed",
-        label: "Golden Hour Light",
-        shortHint: "Kept only in memory",
+        label: "Kept Without Photos",
+        shortHint: "Only in memory",
         position: [2.5, 0.35, -1.15],
         camera: {
           position: [1.9, 0.45, 4.5],
@@ -80,21 +80,21 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "story",
         storyNote:
-          "Not a single photo was taken that day. That is why this place lives as golden light, stone arches, and warmth rather than a frame.",
+          "Not a single photo was taken at Bab Saadoun, yet the details stay with us calmly in warm daylight.",
       },
     ],
   },
   {
     id: "dar-el-anbar",
     order: 2,
-    title: "OUR FIRST PHOTOS",
-    subtitle: "The place where we captured our memories.",
-    placeLabel: "Dar El Anbar · Sfax",
+    title: "THE DAY WE GOT LOST",
+    subtitle: "Walking the Medina & finding Dar El Anbar.",
+    placeLabel: "Dar El Anbar · Sfax Medina",
     chapterNumber: "II",
     themeTone: "warm-interior",
     accentColor: "#4f94c4",
-    artworkSrc: "/assets/scenes/dar-el-anbar.png",
-    mobileArtworkSrc: "/assets/scenes/mobile/dar-el-anbar.png",
+    artworkSrc: "/assets/derived/scenes/dar-el-anbar.webp",
+    mobileArtworkSrc: "/assets/derived/scenes/mobile/dar-el-anbar.webp",
     moodGradient: "from-[#1e293b] via-[#1b1817] to-[#0b1019]",
     hubPosition: [-1.45, 0.65, -0.35],
     hubLabel: "Dar El Anbar",
@@ -112,23 +112,9 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     glbModelPath: null,
     hotspots: [
       {
-        id: "mirror-alcove",
-        label: "The Mirror Alcove",
-        shortHint: "Reveal our first photos",
-        position: [0.1, 0.25, -1.35],
-        camera: {
-          position: [0.15, 0.2, 3.9],
-          target: [0.1, 0.15, -1.4],
-          fov: 38,
-        },
-        action: "gallery",
-        storyNote:
-          "In front of this mirror—with painted medina battlements behind us and blue Tunisian tiles below—we took our very first photographs together.",
-      },
-      {
-        id: "cafe-table",
-        label: "Brass Lanterns & Zellige",
-        shortHint: "Quiet afternoon pause",
+        id: "medina-suit",
+        label: "The Suit in the Medina",
+        shortHint: "Playful walk in Sfax",
         position: [-2.4, -0.25, -1.15],
         camera: {
           position: [-1.8, 0.1, 4.3],
@@ -137,12 +123,40 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "story",
         storyNote:
-          "White espresso cups beside turquoise Tunisian tiles beneath hanging brass lanterns—a warm shelter in Sfax between training hours.",
+          "After training sessions I arrived late wearing a suit. You teased me through the Medina until a stranger said he liked my outfit—and you were suddenly embarrassed.",
+      },
+      {
+        id: "google-maps",
+        label: "Google Maps Adventure",
+        shortHint: "Finding the café",
+        position: [2.2, 0.45, -1.15],
+        camera: {
+          position: [1.65, 0.35, 4.3],
+          target: [1.85, 0.2, -1.2],
+          fov: 40,
+        },
+        action: "story",
+        storyNote:
+          "Neither of us knew the exact street to Dar El Anbar, so we followed Google Maps along different turns in Sfax until we found it.",
+      },
+      {
+        id: "mirror-alcove",
+        label: "Mirror Photographs",
+        shortHint: "Open real photos",
+        position: [0.1, 0.25, -1.35],
+        camera: {
+          position: [0.15, 0.2, 3.9],
+          target: [0.1, 0.15, -1.4],
+          fov: 38,
+        },
+        action: "gallery",
+        storyNote:
+          "Inside Dar El Anbar we captured real photographs together in front of the mirror and beside the arched café doorway.",
       },
       {
         id: "sfax-walk",
-        label: "Golden Sfax Clip",
-        shortHint: "Photos & video memory",
+        label: "Sfax Walk Clip",
+        shortHint: "Watch the memory clip",
         position: [2.5, -0.15, -1.15],
         camera: {
           position: [1.9, 0.2, 4.4],
@@ -151,24 +165,24 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "video",
         storyNote:
-          "Stepping back out into the golden Sfax sunlight, past cream stone arches and palms, still smiling from the afternoon.",
+          "A short golden-hour clip from that afternoon walking past Sfax arches and palm trees before you headed home by taxi.",
       },
     ],
   },
   {
     id: "birthday-sfax",
     order: 3,
-    title: "THE BIRTHDAY TABLE",
-    subtitle: "Happy Birthday, Vampira — celebrating in Sfax.",
+    title: "THE BIRTHDAY SURPRISE",
+    subtitle: "Four hours to Sfax with a red Mikasa scarf.",
     placeLabel: "Sfax · Birthday Evening",
-    chapterNumber: "III · Part 1",
+    chapterNumber: "III",
     themeTone: "dusk",
     accentColor: "#e2ab55",
-    artworkSrc: "/assets/scenes/birthday-sfax.png",
-    mobileArtworkSrc: "/assets/scenes/mobile/birthday-sfax.png",
+    artworkSrc: "/assets/derived/scenes/birthday-sfax.webp",
+    mobileArtworkSrc: "/assets/derived/scenes/mobile/birthday-sfax.webp",
     moodGradient: "from-[#1a2238] via-[#181622] to-[#090d16]",
     hubPosition: [1.45, 0.65, -0.35],
-    hubLabel: "Birthday Table",
+    hubLabel: "Birthday Surprise",
     defaultCamera: {
       position: [0, 0.25, 7.1],
       target: [0, 0.1, -1.2],
@@ -183,8 +197,22 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     glbModelPath: null,
     hotspots: [
       {
+        id: "mikasa-scarf",
+        label: "8-Hour Journey & Mikasa Scarf",
+        shortHint: "Secret birthday gift",
+        position: [-2.2, 0.75, -1.15],
+        camera: {
+          position: [-1.5, 0.55, 4.5],
+          target: [-1.8, 0.55, -1.2],
+          fov: 40,
+        },
+        action: "story",
+        storyNote:
+          "Four hours to Sfax and four hours back—carrying a red Mikasa scarf while your friends and I prepared the table before your arrival.",
+      },
+      {
         id: "birthday-table",
-        label: "The Chocolate Cake",
+        label: "The Birthday Cake",
         shortHint: "View birthday photos",
         position: [0, -0.55, -1.35],
         camera: {
@@ -194,26 +222,12 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "gallery",
         storyNote:
-          "A square dark chocolate cake glowing with birthday candlelight, silver BIRTHDAY balloons overhead, and two drinks beside our plates.",
-      },
-      {
-        id: "twilight-window",
-        label: "Blue-Hour Windows",
-        shortHint: "From dusk into night",
-        position: [-2.2, 0.75, -1.15],
-        camera: {
-          position: [-1.5, 0.55, 4.5],
-          target: [-1.8, 0.55, -1.2],
-          fov: 40,
-        },
-        action: "story",
-        storyNote:
-          "Outside the warm timber window frames, the Sfax sky shifted from twilight blue to night while string lights glowed across the terrace.",
+          "Square chocolate cake, silver balloons overhead, and the warm café table captured in our real birthday photographs.",
       },
       {
         id: "next-corniche",
-        label: "Toward the Sea",
-        shortHint: "Continue to Casino Corniche",
+        label: "Head to Casino Sfax",
+        shortHint: "Continue to Chapter IV",
         position: [2.6, -0.35, -1.15],
         camera: {
           position: [2.0, 0.15, 4.4],
@@ -223,7 +237,7 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         action: "navigate",
         targetLocationId: "casino-corniche",
         storyNote:
-          "After the birthday celebration ended, we walked out into the night air toward the Sfax corniche.",
+          "After the celebration finished, we made our way together to Casino at the Sfax corniche.",
       },
     ],
   },
@@ -231,13 +245,13 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     id: "casino-corniche",
     order: 4,
     title: "UNDER THE SAME MOON",
-    subtitle: "A night without photographs, but full of memories.",
+    subtitle: "By the sea at the Sfax corniche.",
     placeLabel: "Casino · Sfax Corniche",
-    chapterNumber: "III · Part 2",
+    chapterNumber: "IV",
     themeTone: "night",
     accentColor: "#9dc2e6",
-    artworkSrc: "/assets/scenes/casino-corniche.png",
-    mobileArtworkSrc: "/assets/scenes/mobile/casino-corniche.png",
+    artworkSrc: "/assets/derived/scenes/casino-corniche.webp",
+    mobileArtworkSrc: "/assets/derived/scenes/mobile/casino-corniche.webp",
     moodGradient: "from-[#0a162b] via-[#071020] to-[#040914]",
     hubPosition: [4.2, 0.25, 0.6],
     hubLabel: "Casino Corniche",
@@ -256,8 +270,8 @@ export const LOCATIONS: readonly ChapterConfig[] = [
     hotspots: [
       {
         id: "waterfront-moon",
-        label: "Moonlight Over the Sea",
-        shortHint: "Watch the silver reflection",
+        label: "Under the Same Moon",
+        shortHint: "Beside the sea",
         position: [0.35, 0.85, -1.35],
         camera: {
           position: [0.25, 0.65, 4.3],
@@ -266,12 +280,12 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "story",
         storyNote:
-          "A silver column of moonlight trembled across the dark blue Mediterranean while distant harbor lights hummed softly along the bay.",
+          "Moonlight resting over dark water while we sat beside the sea at Casino and talked unhurriedly.",
       },
       {
         id: "corniche-bench",
-        label: "Quiet Waterfront Bench",
-        shortHint: "Where time disappeared",
+        label: "Best Day Lived",
+        shortHint: "No photographs needed",
         position: [-1.5, -0.65, -1.2],
         camera: {
           position: [-1.1, -0.2, 4.1],
@@ -280,7 +294,7 @@ export const LOCATIONS: readonly ChapterConfig[] = [
         },
         action: "story",
         storyNote:
-          "We sat side by side at the stone edge of the corniche, watching the water and talking for hours—with no camera needed at all.",
+          "Zero photographs were taken that night. Afterwards we ate something together, I saw you safely home, and headed back.",
       },
     ],
   },

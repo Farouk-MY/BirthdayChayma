@@ -226,7 +226,7 @@ function FloatingPhotoFrame({
   reducedMotion: boolean;
   onOpen: (id: string) => void;
 }) {
-  const tex = useSceneTexture(asset.src);
+  const tex = useSceneTexture(asset.thumbnail ?? asset.src);
   const groupRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 

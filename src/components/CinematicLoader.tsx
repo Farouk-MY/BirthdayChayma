@@ -6,27 +6,27 @@ import { Moon, Sparkles } from "lucide-react";
 import { LOCATIONS } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
+import { useI18n } from "@/src/i18n/I18nContext";
 import { LivingSkyBackground } from "@/src/components/LivingSkyBackground";
-
-const PHRASES = [
-  "Gathering three real places...",
-  "Lighting the moon over Sfax...",
-  "Preparing a secret universe for Vampira...",
-];
+import { BidiText, LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 
 export function CinematicLoader() {
   const { finishLoading } = useAppState();
   const { isMobile, reducedMotion } = useDeviceQuality();
+  const { t } = useI18n();
   const [progress, setProgress] = useState(0);
   const [phraseIdx, setPhraseIdx] = useState(0);
 
   useEffect(() => {
     const urls = isMobile
       ? [
-          "/assets/scenes/mobile/hub-sky.png",
+          "/assets/derived/scenes/mobile/hub-sky.webp",
           ...LOCATIONS.map((l) => l.mobileArtworkSrc),
         ]
-      : ["/assets/scenes/hub-sky.png", ...LOCATIONS.map((l) => l.artworkSrc)];
+      : [
+          "/assets/derived/scenes/hub-sky.webp",
+          ...LOCATIONS.map((l) => l.artworkSrc),
+        ];
     urls.forEach((src) => {
       const img = new Image();
       img.src = src;
@@ -57,10 +57,14 @@ export function CinematicLoader() {
 
   return (
     <section
-      aria-label="Loading Our Little Universe"
+      aria-label={t.loader.ariaLabel}
       className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#060b16] px-6 text-[#f6efe4]"
     >
       <LivingSkyBackground imageOpacity={0.45} vignetteStrength="deep" />
+
+      <div className="absolute top-[max(1rem,env(safe-area-inset-top))] end-4 z-20">
+        <LanguageSwitcher compact />
+      </div>
 
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
@@ -84,17 +88,17 @@ export function CinematicLoader() {
           <Moon className="h-7 w-7 text-amber-200" aria-hidden="true" />
         </div>
 
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.26em] text-amber-200/85">
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/85">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
-          <span>Our Little Universe</span>
+          <span>{t.loader.eyebrow}</span>
         </p>
 
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-wide text-[#fbf6ee]">
-          For Vampira
+          <BidiText text={t.loader.forRecipient} />
         </h1>
 
         <p className="mt-3 min-h-[20px] text-xs italic text-[#dce6f5]/85">
-          {PHRASES[phraseIdx]}
+          <BidiText text={t.loader.phrases[phraseIdx]} />
         </p>
 
         <div className="mt-6 w-full max-w-[240px] space-y-2">
@@ -104,7 +108,7 @@ export function CinematicLoader() {
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="text-[11px] font-mono tracking-widest text-amber-200/75">
+          <p className="text-[11px] font-mono tracking-widest text-amber-200/75" dir="ltr">
             {progress}%
           </p>
         </div>

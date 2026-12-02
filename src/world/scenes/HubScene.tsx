@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { LOCATIONS } from "@/src/data/locations";
+import { getLocalizedChapters } from "@/src/i18n/content";
+import { TRANSLATIONS } from "@/src/i18n/translations";
 import {
   FloatingStardust,
   LivingPaintedMesh,
@@ -14,9 +16,15 @@ import {
   createMedallionPlaqueTexture,
   seededRandom,
 } from "@/src/world/utils/proceduralTextures";
-import type { ChapterConfig, DeviceQuality, LocationId } from "@/src/types";
+import type {
+  ChapterConfig,
+  DeviceQuality,
+  Locale,
+  LocationId,
+} from "@/src/types";
 
 interface HubSceneProps {
+  locale: Locale;
   visitedLocations: LocationId[];
   onSelectLocation: (id: LocationId) => void;
   onHoverChapter?: (chapter: ChapterConfig | null) => void;
@@ -58,6 +66,7 @@ function getMobileCarouselPose(
 
 function MemoryPortal({
   chapter,
+  locale,
   chapterIndex,
   visited,
   glowSprite,
@@ -69,6 +78,7 @@ function MemoryPortal({
   reducedMotion,
 }: {
   chapter: ChapterConfig;
+  locale: Locale;
   chapterIndex: number;
   visited: boolean;
   glowSprite: THREE.Texture;
@@ -101,14 +111,19 @@ function MemoryPortal({
     return geo;
   }, [isMobile]);
 
+  const chapterPrefix = TRANSLATIONS[locale].hub.plaqueChapterPrefix;
+  const isRtl = locale === "tn";
+
   const plaqueTex = useMemo(
     () =>
       createMedallionPlaqueTexture(
         chapter.chapterNumber,
         chapter.hubLabel,
-        visited
+        visited,
+        chapterPrefix,
+        isRtl
       ),
-    [chapter.chapterNumber, chapter.hubLabel, visited]
+    [chapter.chapterNumber, chapter.hubLabel, chapterPrefix, isRtl, visited]
   );
 
   useEffect(() => {
@@ -278,6 +293,7 @@ function MemoryPortal({
 }
 
 export default function HubScene({
+  locale,
   visitedLocations,
   onSelectLocation,
   onHoverChapter,
@@ -285,10 +301,11 @@ export default function HubScene({
   onChangeMobileIndex,
   quality,
 }: HubSceneProps) {
+  const chapters = useMemo(() => getLocalizedChapters(locale), [locale]);
   const skyTex = useSceneTexture(
     quality.isMobile
-      ? "/assets/scenes/mobile/hub-sky.png"
-      : "/assets/scenes/hub-sky.png"
+      ? "/assets/derived/scenes/mobile/hub-sky.webp"
+      : "/assets/derived/scenes/hub-sky.webp"
   );
   const pearlRef = useRef<THREE.Sprite>(null);
   const glowSprite = useMemo(() => createGlowSpriteTexture(), []);
@@ -389,10 +406,11 @@ export default function HubScene({
       )}
 
       {/* Four Sculpted Memory Medallions (Carousel on Mobile, Curved Gallery on Desktop) */}
-      {LOCATIONS.map((chapter, idx) => (
+      {chapters.map((chapter, idx) => (
         <MemoryPortal
           key={chapter.id}
           chapter={chapter}
+          locale={locale}
           chapterIndex={idx}
           visited={visitedLocations.includes(chapter.id)}
           glowSprite={glowSprite}

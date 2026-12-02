@@ -16,8 +16,6 @@ import {
   Stamp,
   X,
 } from "lucide-react";
-import { LOCATIONS, getChapterConfig } from "@/src/data/locations";
-import { MEMORY_STORIES } from "@/src/data/memories";
 import {
   getOptionalLocationVideo,
   getPhotosByLocation,
@@ -25,6 +23,14 @@ import {
 } from "@/src/data/media";
 import { useAppState, type JournalTab } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
+import { useI18n } from "@/src/i18n/I18nContext";
+import {
+  getLocalizedChapter,
+  getLocalizedChapters,
+  getLocalizedMediaAsset,
+  getLocalizedStory,
+} from "@/src/i18n/content";
+import { BidiText, LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 import { MemoryGallery } from "@/src/components/MemoryGallery";
 import { VideoPlayer } from "@/src/components/VideoPlayer";
 import { soundEngine } from "@/src/utils/soundEngine";
@@ -42,20 +48,28 @@ export function LocationPanel() {
     openFinal,
   } = useAppState();
   const { isMobile, reducedMotion } = useDeviceQuality();
+  const { locale, isRtl, t } = useI18n();
 
   const [beatIndex, setBeatIndex] = useState(0);
   const [mobileTextHidden, setMobileTextHidden] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   const locationId = state.activeLocation;
-  const chapter = locationId ? getChapterConfig(locationId) : null;
-  const story = locationId ? MEMORY_STORIES[locationId] : null;
+  const chapters = getLocalizedChapters(locale);
+  const chapter = locationId ? getLocalizedChapter(locationId, locale) : null;
+  const story = locationId ? getLocalizedStory(locationId, locale) : null;
+
   const photosCount = locationId
     ? getPhotosByLocation(locationId, "original").length
     : 0;
   const videos = useMemo(
-    () => (locationId ? getVideosByLocation(locationId) : []),
-    [locationId]
+    () =>
+      locationId
+        ? getVideosByLocation(locationId).map((v) =>
+            getLocalizedMediaAsset(v, locale)
+          )
+        : [],
+    [locale, locationId]
   );
   const optionalVideo = locationId
     ? getOptionalLocationVideo(locationId)
@@ -68,23 +82,20 @@ export function LocationPanel() {
 
   const storyBeats = useMemo(() => {
     if (!story) return [];
-    const beats: Array<{ label: string; text: string }> = [
-      { label: story.placeLabel, text: story.primaryMessage },
-    ];
-    if (story.secondaryMessage) {
-      beats.push({ label: "Memory Note", text: story.secondaryMessage });
-    }
-    return beats;
+    return story.storyParagraphs.map((para) => ({
+      label: story.placeLabel,
+      text: para,
+    }));
   }, [story]);
 
   if (!chapter || !story) {
     return null;
   }
 
-  const currentIdx = LOCATIONS.findIndex((l) => l.id === chapter.id);
+  const currentIdx = chapters.findIndex((l) => l.id === chapter.id);
   const nextChapter =
-    currentIdx >= 0 && currentIdx < LOCATIONS.length - 1
-      ? LOCATIONS[currentIdx + 1]
+    currentIdx >= 0 && currentIdx < chapters.length - 1
+      ? chapters[currentIdx + 1]
       : null;
 
   const safeBeatIndex = beatIndex % Math.max(1, storyBeats.length);
@@ -142,28 +153,40 @@ export function LocationPanel() {
   };
 
   const tabs: Array<{ id: JournalTab; label: string }> = [
-    { id: "story", label: isMobile ? "Story" : "The Story" },
+    {
+      id: "story",
+      label: isMobile ? t.panel.storyTabMobile : t.panel.storyTabDesktop,
+    },
     ...(chapter.hasRealPhotos
       ? [
           {
             id: "photos" as const,
-            label: isMobile ? `Photos (${photosCount})` : `Photographs (${photosCount})`,
+            label: isMobile
+              ? t.panel.photosTabMobile(photosCount)
+              : t.panel.photosTabDesktop(photosCount),
           },
         ]
       : []),
     ...(videos.length > 0
-      ? [{ id: "video" as const, label: isMobile ? "Film" : "Film Clip" }]
+      ? [
+          {
+            id: "video" as const,
+            label: isMobile ? t.panel.filmTabMobile : t.panel.filmTabDesktop,
+          },
+        ]
       : []),
   ];
 
-  const openingChar = story.primaryMessage.charAt(0);
-  const openingRest = story.primaryMessage.slice(1);
+  const firstPara = story.storyParagraphs[0] ?? story.primaryMessage;
+  const restParas = story.storyParagraphs.slice(1);
+  const openingChar = firstPara.charAt(0);
+  const openingRest = firstPara.slice(1);
 
   return (
     <>
       {/* 1. Floating Editorial Masthead (desktop only; mobile uses transparent header) */}
       {!isMobile && (
-        <div className="pointer-events-none absolute top-5 left-6 z-10 max-w-md">
+        <div className="pointer-events-none absolute top-5 start-6 z-10 max-w-md">
           <motion.div
             key={chapter.id}
             initial={reducedMotion ? false : { opacity: 0, y: -8 }}
@@ -171,13 +194,15 @@ export function LocationPanel() {
             transition={{ duration: 0.55 }}
             className="inline-block rounded-2xl border border-amber-200/15 bg-[#081020]/62 px-4 py-2.5 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.4)]"
           >
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200/90">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-200/90">
               <span
                 className="inline-block h-2 w-2 rounded-full"
                 style={{ backgroundColor: chapter.accentColor }}
                 aria-hidden="true"
               />
-              <span>Chapter {chapter.chapterNumber}</span>
+              <span>
+                {t.common.chapter} {chapter.chapterNumber}
+              </span>
               <span>·</span>
               <span>{story.placeLabel}</span>
             </div>
@@ -199,7 +224,7 @@ export function LocationPanel() {
               <button
                 type="button"
                 onClick={() => setMobileTextHidden(false)}
-                aria-label="Show story subtitles"
+                aria-label={t.panel.showSubtitlesAria}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#091224]/60 text-amber-200 backdrop-blur-md cursor-pointer"
               >
                 <Eye className="h-4 w-4" aria-hidden="true" />
@@ -219,24 +244,37 @@ export function LocationPanel() {
                   const delta = endX - touchStartX.current;
                   touchStartX.current = null;
                   if (Math.abs(delta) > 36) {
-                    cycleBeat(delta < 0 ? 1 : -1);
+                    const rtlFactor = isRtl ? -1 : 1;
+                    cycleBeat(((delta < 0 ? 1 : -1) * rtlFactor) as -1 | 1);
                   }
                 }}
               >
-                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
-                  {displayedBeat?.label}
-                </p>
+                <div className="flex items-center justify-center gap-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+                    <BidiText text={displayedBeat?.label ?? ""} />
+                  </p>
+                  {!activeHotspot && storyBeats.length > 1 && (
+                    <span
+                      dir="ltr"
+                      className="text-[10px] font-mono text-amber-200/70"
+                    >
+                      {safeBeatIndex + 1}/{storyBeats.length}
+                    </span>
+                  )}
+                </div>
 
                 <AnimatePresence mode="wait">
                   <motion.p
-                    key={`${chapter.id}-${activeHotspot?.id ?? safeBeatIndex}`}
+                    key={`${chapter.id}-${locale}-${activeHotspot?.id ?? safeBeatIndex}`}
                     initial={reducedMotion ? false : { opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
                     transition={{ duration: 0.25 }}
-                    className="mt-1 font-display text-[15px] leading-snug text-[#fbf6ee] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+                    className="mt-1 font-display text-[15px] leading-relaxed text-[#fbf6ee] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
                   >
-                    “{displayedBeat?.text}”
+                    {locale === "tn" ? "«" : "“"}
+                    <BidiText text={displayedBeat?.text ?? ""} />
+                    {locale === "tn" ? "»" : "”"}
                   </motion.p>
                 </AnimatePresence>
               </div>
@@ -248,8 +286,11 @@ export function LocationPanel() {
                   onClick={() => openJournal("story")}
                   className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-white/20 bg-[#091224]/58 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] backdrop-blur-md cursor-pointer"
                 >
-                  <BookOpenText className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                  <span>Journal</span>
+                  <BookOpenText
+                    className="h-3.5 w-3.5 text-amber-300"
+                    aria-hidden="true"
+                  />
+                  <span>{t.panel.journal}</span>
                 </button>
 
                 {chapter.hasRealPhotos ? (
@@ -259,7 +300,7 @@ export function LocationPanel() {
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-amber-300 px-3 py-1 text-[11px] font-semibold text-[#14100d] shadow-md cursor-pointer"
                   >
                     <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Photos ({photosCount})</span>
+                    <span>{t.panel.photosBtn(photosCount)}</span>
                   </button>
                 ) : (
                   <button
@@ -271,8 +312,13 @@ export function LocationPanel() {
                         : "border-white/20 bg-[#091224]/58 text-[#dce6f5]"
                     }`}
                   >
-                    <MapPin className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                    <span>{activeHotspot ? "Next Focus" : "Focus"}</span>
+                    <MapPin
+                      className="h-3.5 w-3.5 text-amber-300"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {activeHotspot ? t.panel.nextFocus : t.panel.focus}
+                    </span>
                   </button>
                 )}
 
@@ -283,7 +329,7 @@ export function LocationPanel() {
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-amber-300/45 bg-amber-300/15 px-2.5 py-1 text-[11px] font-semibold text-amber-100 backdrop-blur-md cursor-pointer"
                   >
                     <Film className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Clip</span>
+                    <span>{t.panel.clipBtn}</span>
                   </button>
                 )}
 
@@ -293,8 +339,11 @@ export function LocationPanel() {
                     onClick={() => selectLocation(nextChapter.id, true)}
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-white/20 bg-[#091224]/58 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] backdrop-blur-md cursor-pointer"
                   >
-                    <span>Next</span>
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    <span>{t.panel.next}</span>
+                    <ArrowRight
+                      className="h-3 w-3 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </button>
                 ) : (
                   allDiscovered && (
@@ -304,7 +353,7 @@ export function LocationPanel() {
                       className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-3 py-1 text-[11px] font-semibold text-[#14100d] shadow-md cursor-pointer"
                     >
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Letter</span>
+                      <span>{t.panel.letter}</span>
                     </button>
                   )
                 )}
@@ -312,7 +361,7 @@ export function LocationPanel() {
                 <button
                   type="button"
                   onClick={() => setMobileTextHidden(true)}
-                  aria-label="Hide subtitles to admire artwork"
+                  aria-label={t.panel.hideSubtitlesAria}
                   className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-full border border-white/20 bg-[#091224]/58 text-[#dce6f5]/80 backdrop-blur-md cursor-pointer"
                 >
                   <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -332,28 +381,44 @@ export function LocationPanel() {
                 <button
                   type="button"
                   onClick={() => cycleBeat(-1)}
-                  aria-label="Previous story line"
+                  aria-label={t.panel.prevStoryLineAria}
                   className="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-amber-200 hover:bg-white/12 cursor-pointer"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isRtl ? (
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                 </button>
               )}
 
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300/90">
-                  {displayedBeat?.label}
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300/90">
+                    <BidiText text={displayedBeat?.label ?? ""} />
+                  </p>
+                  {!activeHotspot && storyBeats.length > 1 && (
+                    <span
+                      dir="ltr"
+                      className="text-[10px] font-mono text-amber-200/65"
+                    >
+                      {safeBeatIndex + 1}/{storyBeats.length}
+                    </span>
+                  )}
+                </div>
 
                 <AnimatePresence mode="wait">
                   <motion.p
-                    key={`${chapter.id}-${activeHotspot?.id ?? safeBeatIndex}`}
+                    key={`${chapter.id}-${locale}-${activeHotspot?.id ?? safeBeatIndex}`}
                     initial={reducedMotion ? false : { opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
                     transition={{ duration: 0.25 }}
-                    className="mt-1 font-display text-lg leading-snug text-[#fbf6ee]"
+                    className="mt-1 font-display text-lg leading-relaxed text-[#fbf6ee]"
                   >
-                    “{displayedBeat?.text}”
+                    {locale === "tn" ? "«" : "“"}
+                    <BidiText text={displayedBeat?.text ?? ""} />
+                    {locale === "tn" ? "»" : "”"}
                   </motion.p>
                 </AnimatePresence>
               </div>
@@ -362,10 +427,14 @@ export function LocationPanel() {
                 <button
                   type="button"
                   onClick={() => cycleBeat(1)}
-                  aria-label="Next story line"
+                  aria-label={t.panel.nextStoryLineAria}
                   className="mt-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-amber-200 hover:bg-white/12 cursor-pointer"
                 >
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  {isRtl ? (
+                    <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                 </button>
               )}
             </div>
@@ -387,8 +456,13 @@ export function LocationPanel() {
                           : "border-white/15 bg-white/6 text-[#dce6f5]/85 hover:border-amber-200/50"
                       }`}
                     >
-                      <MapPin className="h-3 w-3 text-amber-300" aria-hidden="true" />
-                      <span>{spot.label}</span>
+                      <MapPin
+                        className="h-3 w-3 text-amber-300"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <BidiText text={spot.label} />
+                      </span>
                     </button>
                   );
                 })}
@@ -400,8 +474,11 @@ export function LocationPanel() {
                   onClick={() => openJournal("story")}
                   className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-amber-200/35 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] hover:bg-white/18 cursor-pointer"
                 >
-                  <BookOpenText className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                  <span>Journal</span>
+                  <BookOpenText
+                    className="h-3.5 w-3.5 text-amber-300"
+                    aria-hidden="true"
+                  />
+                  <span>{t.panel.journal}</span>
                 </button>
 
                 {chapter.hasRealPhotos && (
@@ -411,7 +488,7 @@ export function LocationPanel() {
                     className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-amber-300 px-3 py-1 text-[11px] font-semibold text-[#14100d] hover:brightness-105 cursor-pointer"
                   >
                     <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Photos ({photosCount})</span>
+                    <span>{t.panel.photosBtn(photosCount)}</span>
                   </button>
                 )}
 
@@ -422,7 +499,7 @@ export function LocationPanel() {
                     className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-amber-300/45 bg-amber-300/15 px-3 py-1 text-[11px] font-semibold text-amber-100 hover:bg-amber-300/25 cursor-pointer"
                   >
                     <Film className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Clip</span>
+                    <span>{t.panel.clipBtn}</span>
                   </button>
                 )}
 
@@ -432,8 +509,11 @@ export function LocationPanel() {
                     onClick={() => selectLocation(nextChapter.id, false)}
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-white/20 bg-white/8 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] hover:bg-white/16 cursor-pointer"
                   >
-                    <span>Next</span>
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    <span>{t.panel.next}</span>
+                    <ArrowRight
+                      className="h-3 w-3 rtl:rotate-180"
+                      aria-hidden="true"
+                    />
                   </button>
                 ) : (
                   allDiscovered && (
@@ -443,7 +523,7 @@ export function LocationPanel() {
                       className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-3.5 py-1 text-[11px] font-semibold text-[#14100d] cursor-pointer"
                     >
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Letter</span>
+                      <span>{t.panel.letter}</span>
                     </button>
                   )
                 )}
@@ -453,7 +533,7 @@ export function LocationPanel() {
         </div>
       )}
 
-      {/* 3. Tabbed Editorial "Keepsake Journal" Overlay (Bottom Sheet on Mobile, Modal on Desktop) */}
+      {/* 3. Tabbed Editorial "Keepsake Journal" Overlay */}
       <AnimatePresence>
         {state.journalOpen && (
           <motion.div
@@ -468,7 +548,7 @@ export function LocationPanel() {
             <motion.aside
               role="dialog"
               aria-modal="true"
-              aria-label={`${story.chapterTitle} Keepsake Journal`}
+              aria-label={`${story.chapterTitle} — ${t.panel.journal}`}
               initial={
                 reducedMotion
                   ? false
@@ -492,7 +572,7 @@ export function LocationPanel() {
                   : "max-h-[82dvh] rounded-3xl border border-amber-200/28 bg-[#0b1324]/95 shadow-[0_30px_90px_rgba(0,0,0,0.8)]"
               }`}
             >
-              {/* Subtle accent radial wash along top */}
+              {/* Subtle accent radial wash */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-25"
@@ -512,9 +592,9 @@ export function LocationPanel() {
               )}
 
               <div className="relative flex items-start justify-between gap-3 border-b border-white/10 px-5 pt-3 pb-3.5 sm:px-6 sm:pt-4 sm:pb-4">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-300/90">
-                    Chapter {chapter.chapterNumber} · {story.placeLabel}
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300/90">
+                    {t.common.chapter} {chapter.chapterNumber} · {story.placeLabel}
                   </p>
                   <h3 className="mt-0.5 font-display text-2xl font-semibold text-[#fbf6ee] sm:text-3xl">
                     {story.chapterTitle}
@@ -524,21 +604,24 @@ export function LocationPanel() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={closeJournal}
-                  aria-label="Close journal"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/8 text-white hover:bg-white/16 cursor-pointer"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <LanguageSwitcher compact />
+                  <button
+                    type="button"
+                    onClick={closeJournal}
+                    aria-label={t.panel.closeJournalAria}
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/8 text-white hover:bg-white/16 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
 
               {tabs.length > 1 && (
                 <div className="relative border-b border-white/10 px-4 py-2.5 sm:px-6">
                   <div
                     role="tablist"
-                    aria-label="Journal sections"
+                    aria-label={t.panel.tabsAria}
                     className="inline-flex w-full items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] p-1 sm:w-auto"
                   >
                     {tabs.map((tab) => (
@@ -564,22 +647,31 @@ export function LocationPanel() {
               <div className="universe-scroll flex-1 space-y-5 overflow-y-auto px-5 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
                 {state.journalTab === "story" && (
                   <>
-                    <div className="space-y-3 text-[15px] leading-relaxed text-[#eef3fb] sm:text-base">
-                      <p>
-                        <span className="float-left mr-2.5 mt-1 font-display text-5xl font-semibold leading-[0.82] text-amber-300">
-                          {openingChar}
-                        </span>
-                        {openingRest}
-                      </p>
-                      {story.secondaryMessage && (
-                        <p className="text-[#dce6f5]/85">{story.secondaryMessage}</p>
+                    <div className="space-y-3.5 text-[15px] leading-[1.82] text-[#eef3fb] sm:text-base">
+                      {!isRtl && firstPara ? (
+                        <p>
+                          <span className="float-start me-2.5 mt-1 font-display text-5xl font-semibold leading-[0.82] text-amber-300">
+                            {openingChar}
+                          </span>
+                          <BidiText text={openingRest} />
+                        </p>
+                      ) : (
+                        <p className="font-medium text-[#fbf6ee]">
+                          <BidiText text={firstPara} />
+                        </p>
                       )}
+
+                      {restParas.map((para, idx) => (
+                        <p key={idx} className="text-[#dce6f5]/92">
+                          <BidiText text={para} />
+                        </p>
+                      ))}
                     </div>
 
-                    <ul className="space-y-2.5 border-l-2 border-amber-300/35 pl-3.5 text-xs leading-relaxed text-[#dce6f5]/90 sm:text-sm">
+                    <ul className="space-y-2.5 border-s-2 border-amber-300/35 ps-3.5 text-xs leading-relaxed text-[#dce6f5]/90 sm:text-sm">
                       {story.highlights.map((item, idx) => (
-                        <li key={idx} className="relative">
-                          {item}
+                        <li key={idx}>
+                          <BidiText text={item} />
                         </li>
                       ))}
                     </ul>
@@ -587,16 +679,18 @@ export function LocationPanel() {
                     {!chapter.hasRealPhotos && story.unphotographedNote && (
                       <div className="relative overflow-hidden rounded-2xl border border-amber-200/30 bg-[linear-gradient(135deg,rgba(28,39,64,0.88),rgba(14,22,38,0.92))] p-4 shadow-inner">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-200">
                             <Stamp className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Unphotographed Keepsake</span>
+                            <span>{t.panel.unphotographedBadge}</span>
                           </span>
                           <span className="rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
-                            Kept in Heart
+                            {t.panel.keptInHeart}
                           </span>
                         </div>
                         <p className="mt-2 font-display text-base italic leading-relaxed text-[#fbf6ee]">
-                          “{story.unphotographedNote}”
+                          {locale === "tn" ? "«" : "“"}
+                          <BidiText text={story.unphotographedNote} />
+                          {locale === "tn" ? "»" : "”"}
                         </p>
                       </div>
                     )}
@@ -639,7 +733,7 @@ export function LocationPanel() {
                     onClick={closeJournal}
                     className="inline-flex min-h-[38px] items-center rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-medium text-[#dce6f5] hover:bg-white/12 cursor-pointer"
                   >
-                    Back to Scene
+                    {t.common.backToScene}
                   </button>
 
                   {nextChapter ? (
@@ -648,8 +742,13 @@ export function LocationPanel() {
                       onClick={() => selectLocation(nextChapter.id, isMobile)}
                       className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-1.5 text-xs font-semibold text-[#17120e] shadow-md hover:brightness-105 cursor-pointer"
                     >
-                      <span>Next: {nextChapter.hubLabel}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {t.panel.nextChapterPrefix}: {nextChapter.hubLabel}
+                      </span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 rtl:rotate-180"
+                        aria-hidden="true"
+                      />
                     </button>
                   ) : (
                     allDiscovered && (
@@ -659,7 +758,7 @@ export function LocationPanel() {
                         className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-4 py-1.5 text-xs font-semibold text-[#17120e] shadow-md hover:brightness-105 cursor-pointer"
                       >
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Open Birthday Letter</span>
+                        <span>{t.panel.openBirthdayLetter}</span>
                       </button>
                     )
                   )}

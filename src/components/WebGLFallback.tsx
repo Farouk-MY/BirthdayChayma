@@ -2,14 +2,22 @@
 
 import React from "react";
 import { ArrowRight, Check, Compass, MapPin, Sparkles } from "lucide-react";
-import { LOCATIONS, getChapterConfig } from "@/src/data/locations";
-import { MEMORY_STORIES } from "@/src/data/memories";
 import { getVideosByLocation } from "@/src/data/media";
 import { useAppState } from "@/src/app/AppState";
+import { useI18n } from "@/src/i18n/I18nContext";
+import {
+  getLocalizedChapter,
+  getLocalizedChapters,
+  getLocalizedMediaAsset,
+  getLocalizedSiteContent,
+  getLocalizedStory,
+} from "@/src/i18n/content";
+import { BidiText, LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 import { MemoryGallery } from "@/src/components/MemoryGallery";
 import { VideoPlayer } from "@/src/components/VideoPlayer";
 import { MemoryNavigation } from "@/src/components/MemoryNavigation";
 import { PhotoViewer } from "@/src/components/PhotoViewer";
+import { SoundToggle } from "@/src/components/SoundToggle";
 
 export function WebGLFallback({
   reason = "2d-mode",
@@ -28,42 +36,52 @@ export function WebGLFallback({
     openFinal,
     setForce2D,
   } = useAppState();
+  const { locale, t } = useI18n();
+  const site = getLocalizedSiteContent(locale);
+  const chapters = getLocalizedChapters(locale);
 
   const activeChapter = state.activeLocation
-    ? getChapterConfig(state.activeLocation)
+    ? getLocalizedChapter(state.activeLocation, locale)
     : null;
   const activeStory = state.activeLocation
-    ? MEMORY_STORIES[state.activeLocation]
+    ? getLocalizedStory(state.activeLocation, locale)
     : null;
   const activeVideos = state.activeLocation
-    ? getVideosByLocation(state.activeLocation)
+    ? getVideosByLocation(state.activeLocation).map((v) =>
+        getLocalizedMediaAsset(v, locale)
+      )
     : [];
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#081020] text-[#f7f1e5]">
-      <header className="flex items-center justify-between gap-3 border-b border-amber-200/15 bg-[#091224]/90 px-4 py-3 backdrop-blur-md sm:px-6">
+      <header className="flex items-center justify-between gap-2 border-b border-amber-200/15 bg-[#091224]/90 px-4 py-3 backdrop-blur-md sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <Compass className="h-5 w-5 shrink-0 text-amber-300" aria-hidden="true" />
+          <Compass
+            className="h-5 w-5 shrink-0 text-amber-300"
+            aria-hidden="true"
+          />
           <div className="min-w-0">
             <p className="truncate font-display text-lg font-semibold sm:text-xl">
-              OUR LITTLE UNIVERSE
+              {site.title}
             </p>
             <p className="text-[11px] text-[#dce6f5]/70">
               {reason === "unsupported"
-                ? "2D Illustrated Storybook (WebGL unavailable)"
-                : "2D Illustrated Storybook Mode"}
+                ? t.fallback.unsupportedSubtitle
+                : t.fallback.mode2dSubtitle}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <LanguageSwitcher compact />
+          <SoundToggle />
           {state.activeLocation && (
             <button
               type="button"
               onClick={returnToHub}
               className="min-h-[38px] rounded-full border border-white/20 bg-white/8 px-3 text-xs font-medium hover:bg-white/15 cursor-pointer"
             >
-              All Chapters
+              {t.fallback.allChapters}
             </button>
           )}
           {canReturnTo3D && (
@@ -72,37 +90,40 @@ export function WebGLFallback({
               onClick={() => setForce2D(false)}
               className="min-h-[38px] rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-3.5 text-xs font-semibold text-[#17120e] cursor-pointer"
             >
-              Switch to 3D
+              {t.fallback.switchTo3D}
             </button>
           )}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 pb-20 sm:px-6 sm:py-8">
         {!activeChapter || !activeStory ? (
           <div className="space-y-6">
             <div className="rounded-3xl border border-amber-200/20 bg-[#0d172b] p-6 text-center shadow-lg">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-200">
-                Happy Birthday, Vampira · {visitedCount}/{totalLocations} Discovered
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+                <BidiText text={t.intro.badge} /> ·{" "}
+                <span dir="ltr">
+                  {visitedCount}/{totalLocations}
+                </span>
               </p>
               <h1 className="mt-2 font-display text-3xl font-semibold sm:text-4xl">
-                Three Places. Three Chapters. One Story.
+                {site.headline}
               </h1>
               <p className="mx-auto mt-2 max-w-xl text-sm text-[#dce6f5]/80">
-                Select any destination below to view its illustrated scene, story, and real photographs.
+                {t.fallback.heroPrompt}
               </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              {LOCATIONS.map((loc) => {
-                const story = MEMORY_STORIES[loc.id];
+              {chapters.map((loc) => {
+                const story = getLocalizedStory(loc.id, locale);
                 const isVisited = state.visitedLocations.includes(loc.id);
                 return (
                   <button
                     key={loc.id}
                     type="button"
                     onClick={() => selectLocation(loc.id, false)}
-                    className="group flex flex-col overflow-hidden rounded-3xl border border-amber-200/20 bg-[#0d172b] text-left shadow-md transition-all hover:border-amber-300/60 cursor-pointer"
+                    className="group flex flex-col overflow-hidden rounded-3xl border border-amber-200/20 bg-[#0d172b] text-start shadow-md transition-all hover:border-amber-300/60 cursor-pointer"
                   >
                     <div className="aspect-video w-full overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -114,19 +135,19 @@ export function WebGLFallback({
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-5">
                       <div>
-                        <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#dce6f5]/70">
+                        <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#dce6f5]/70">
                           <span className="inline-flex items-center gap-1.5">
                             <span
                               className="h-2.5 w-2.5 rounded-full"
                               style={{ backgroundColor: loc.accentColor }}
                               aria-hidden="true"
                             />
-                            Chapter {loc.chapterNumber}
+                            {t.common.chapter} {loc.chapterNumber}
                           </span>
                           {isVisited && (
                             <span className="inline-flex items-center gap-1 text-amber-300">
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              Visited
+                              {t.fallback.visited}
                             </span>
                           )}
                         </div>
@@ -137,13 +158,16 @@ export function WebGLFallback({
                           {story.placeLabel}
                         </p>
                         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#dce6f5]/80">
-                          {story.primaryMessage}
+                          <BidiText text={story.primaryMessage} />
                         </p>
                       </div>
 
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 group-hover:translate-x-0.5 transition-transform">
-                        <span>Open Chapter</span>
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform">
+                        <span>{t.fallback.openChapter}</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 rtl:rotate-180"
+                          aria-hidden="true"
+                        />
                       </span>
                     </div>
                   </button>
@@ -159,7 +183,7 @@ export function WebGLFallback({
                   className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-6 py-2.5 text-sm font-semibold text-[#17120e] shadow-md cursor-pointer"
                 >
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>Open Birthday Letter for Vampira</span>
+                  <span>{t.fallback.openBirthdayLetterCta}</span>
                 </button>
               </div>
             )}
@@ -177,8 +201,9 @@ export function WebGLFallback({
 
             <div className="space-y-6 p-5 sm:p-8">
               <div className="border-b border-white/10 pb-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
-                  Chapter {activeChapter.chapterNumber} · {activeStory.placeLabel}
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-amber-200">
+                  {t.common.chapter} {activeChapter.chapterNumber} ·{" "}
+                  {activeStory.placeLabel}
                 </p>
                 <h1 className="mt-1 font-display text-3xl font-semibold text-[#fbf6ee] sm:text-4xl">
                   {activeStory.chapterTitle}
@@ -189,10 +214,11 @@ export function WebGLFallback({
               </div>
 
               <div className="space-y-3 text-sm leading-relaxed text-[#eef3fb] sm:text-base">
-                <p>{activeStory.primaryMessage}</p>
-                {activeStory.secondaryMessage && (
-                  <p className="text-[#dce6f5]/80">{activeStory.secondaryMessage}</p>
-                )}
+                {activeStory.storyParagraphs.map((para, idx) => (
+                  <p key={idx}>
+                    <BidiText text={para} />
+                  </p>
+                ))}
               </div>
 
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -203,9 +229,13 @@ export function WebGLFallback({
                   >
                     <p className="flex items-center gap-1.5 font-semibold text-amber-200">
                       <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{spot.label}</span>
+                      <span>
+                        <BidiText text={spot.label} />
+                      </span>
                     </p>
-                    <p className="mt-1 text-[#dce6f5]/85">{spot.storyNote}</p>
+                    <p className="mt-1 text-[#dce6f5]/85">
+                      <BidiText text={spot.storyNote} />
+                    </p>
                   </div>
                 ))}
               </div>
@@ -219,7 +249,7 @@ export function WebGLFallback({
               ) : (
                 activeStory.unphotographedNote && (
                   <div className="rounded-2xl border border-sky-200/20 bg-[#14223a] p-4 text-xs leading-relaxed text-[#dce6f5]">
-                    {activeStory.unphotographedNote}
+                    <BidiText text={activeStory.unphotographedNote} />
                   </div>
                 )
               )}

@@ -3,26 +3,34 @@
 import React from "react";
 import { motion } from "motion/react";
 import { ArrowRight, Compass, Sparkles } from "lucide-react";
-import { SITE_CONFIG } from "@/src/config/site";
-import { LOCATIONS } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
+import { useI18n } from "@/src/i18n/I18nContext";
+import {
+  getLocalizedChapters,
+  getLocalizedSiteContent,
+} from "@/src/i18n/content";
 import { LivingSkyBackground } from "@/src/components/LivingSkyBackground";
+import { BidiText, LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 import { SoundToggle } from "@/src/components/SoundToggle";
 import { soundEngine } from "@/src/utils/soundEngine";
 
 export function IntroScreen() {
   const { enterWorld } = useAppState();
   const { reducedMotion } = useDeviceQuality();
+  const { locale, t } = useI18n();
+  const site = getLocalizedSiteContent(locale);
+  const chapters = getLocalizedChapters(locale);
 
   return (
     <section
-      aria-label="Introduction"
-      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#081020] px-4 py-10 text-[#f7f1e5]"
+      aria-label={t.intro.ariaLabel}
+      className="relative flex min-h-dvh w-full flex-col items-center justify-center overflow-hidden bg-[#081020] px-4 py-12 text-[#f7f1e5]"
     >
       <LivingSkyBackground imageOpacity={0.72} vignetteStrength="soft" />
 
-      <div className="absolute top-4 right-4 z-20">
+      <div className="absolute top-[max(1rem,env(safe-area-inset-top))] end-4 z-20 flex items-center gap-2">
+        <LanguageSwitcher compact />
         <SoundToggle />
       </div>
 
@@ -31,33 +39,35 @@ export function IntroScreen() {
         initial={reducedMotion ? false : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, ease: "easeOut" }}
-        className="relative z-10 flex w-full max-w-2xl flex-col items-center rounded-3xl border border-amber-200/25 bg-[#0b1426]/74 px-6 py-9 text-center shadow-[0_28px_80px_rgba(0,0,0,0.62)] backdrop-blur-xl sm:px-12 sm:py-12"
+        className="relative z-10 mt-6 flex w-full max-w-2xl flex-col items-center rounded-3xl border border-amber-200/25 bg-[#0b1426]/74 px-6 py-8 text-center shadow-[0_28px_80px_rgba(0,0,0,0.62)] backdrop-blur-xl sm:mt-0 sm:px-12 sm:py-11"
       >
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/12 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-200">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-300/12 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Happy Birthday, Vampira</span>
+          <span>
+            <BidiText text={t.intro.badge} />
+          </span>
         </div>
 
-        <h1 className="font-display text-4xl font-semibold tracking-[0.06em] text-[#fbf6ee] sm:text-6xl">
-          {SITE_CONFIG.title}
+        <h1 className="font-display text-4xl font-semibold tracking-[0.04em] text-[#fbf6ee] sm:text-6xl">
+          {site.title}
         </h1>
 
         <p className="mt-3 font-display text-xl italic text-amber-200/90 sm:text-2xl">
-          {SITE_CONFIG.subtitle}
+          {site.subtitle}
         </p>
 
         <div className="my-5 h-px w-24 bg-amber-200/30" aria-hidden="true" />
 
         <p className="max-w-lg text-sm leading-relaxed text-[#dce6f5]/90 sm:text-base">
-          {SITE_CONFIG.introDescription}
+          {site.introDescription}
         </p>
 
         {/* Chapter Artwork Previews (2x2 on small phones, 4x1 on desktop) */}
         <div
-          aria-label="Chapters in this story"
+          aria-label={t.intro.chaptersAria}
           className="mt-6 grid w-full max-w-lg grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
         >
-          {LOCATIONS.map((loc) => (
+          {chapters.map((loc) => (
             <div
               key={loc.id}
               className="group overflow-hidden rounded-xl border border-amber-200/20 bg-black/30"
@@ -70,7 +80,7 @@ export function IntroScreen() {
                   className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
-              <p className="truncate px-1.5 py-1 text-[10px] font-medium text-[#e8effa]/85">
+              <p className="truncate px-1.5 py-1.5 text-[11px] font-medium text-[#e8effa]/90">
                 {loc.hubLabel}
               </p>
             </div>
@@ -90,14 +100,14 @@ export function IntroScreen() {
               className="h-4 w-4 transition-transform group-hover:rotate-45"
               aria-hidden="true"
             />
-            <span>{SITE_CONFIG.enterCta}</span>
+            <span>{site.enterCta}</span>
             <ArrowRight
-              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
               aria-hidden="true"
             />
           </button>
-          <p className="text-[11px] text-[#dce6f5]/65">
-            Explore each chapter in 3D, open real memories, and unlock your birthday letter
+          <p className="text-[11px] text-[#dce6f5]/70">
+            {t.intro.footerHint}
           </p>
         </div>
       </motion.div>

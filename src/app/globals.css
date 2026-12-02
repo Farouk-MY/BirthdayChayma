@@ -48,6 +48,28 @@ body {
   font-family: var(--font-display), Georgia, serif;
 }
 
+/* Native Arabic/Tunisian Derja typography pairing */
+html[lang="ar-TN"],
+html[lang="ar-TN"] body {
+  font-family:
+    var(--font-arabic-sans), var(--font-sans), system-ui, -apple-system,
+    sans-serif;
+}
+
+html[lang="ar-TN"] .font-display {
+  font-family:
+    var(--font-arabic-display), var(--font-display), Georgia, serif;
+  letter-spacing: normal;
+  font-style: normal;
+}
+
+/* Protect 3D canvas, videos, photos, and numeric vault keypad from directional mirroring */
+canvas,
+video,
+img {
+  direction: ltr;
+}
+
 /* Subtle custom scrollbars for memory drawers */
 .universe-scroll {
   scrollbar-width: thin;
