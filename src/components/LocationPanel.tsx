@@ -67,6 +67,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
   const [beatIndex, setBeatIndex] = useState(0);
   const [mobileTextHidden, setMobileTextHidden] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const justSwipedRef = useRef(false);
 
   const chapters = getLocalizedChapters(locale);
   const chapter = getLocalizedChapter(locationId, locale);
@@ -247,6 +248,10 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                   const delta = endX - touchStartX.current;
                   touchStartX.current = null;
                   if (Math.abs(delta) > 36) {
+                    justSwipedRef.current = true;
+                    window.setTimeout(() => {
+                      justSwipedRef.current = false;
+                    }, 250);
                     const rtlFactor = isRtl ? -1 : 1;
                     cycleBeat(((delta < 0 ? 1 : -1) * rtlFactor) as -1 | 1);
                   }
@@ -256,38 +261,116 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
                     <BidiText text={displayedBeat?.label ?? ""} />
                   </p>
-                  {!activeHotspot && storyBeats.length > 1 && (
+                  {storyBeats.length > 1 && (
                     <span
                       dir="ltr"
-                      className="text-[10px] font-mono text-amber-200/70"
+                      className="rounded-full border border-amber-200/25 bg-[#091224]/70 px-2 py-0.5 text-[10px] font-mono text-amber-200/90"
                     >
-                      {safeBeatIndex + 1}/{storyBeats.length}
+                      {activeHotspot
+                        ? "✦"
+                        : `${safeBeatIndex + 1}/${storyBeats.length}`}
                     </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setMobileTextHidden(true);
+                    }}
+                    aria-label={t.panel.hideSubtitlesAria}
+                    className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/20 bg-[#091224]/65 text-[#dce6f5]/80 backdrop-blur-md transition-colors hover:text-white cursor-pointer"
+                  >
+                    <EyeOff className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  {storyBeats.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => cycleBeat(-1)}
+                      aria-label={t.panel.prevStoryLineAria}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-200/30 bg-[#091224]/75 text-amber-200 backdrop-blur-md transition-colors hover:bg-white/15 active:scale-95 cursor-pointer"
+                    >
+                      {isRtl ? (
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  )}
+
+                  <div
+                    role="presentation"
+                    onClick={() => {
+                      if (justSwipedRef.current) return;
+                      if (storyBeats.length > 1) cycleBeat(1);
+                    }}
+                    className="min-w-0 flex-1 rounded-xl px-1 py-0.5 text-center transition-opacity active:opacity-80 cursor-pointer"
+                  >
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={`${chapter.id}-${locale}-${activeHotspot?.id ?? safeBeatIndex}`}
+                        initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+                        transition={{ duration: 0.25 }}
+                        className="font-display text-[15px] leading-relaxed text-[#fbf6ee] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
+                      >
+                        {locale === "tn" ? "«" : "“"}
+                        <BidiText text={displayedBeat?.text ?? ""} />
+                        {locale === "tn" ? "»" : "”"}
+                      </motion.p>
+                    </AnimatePresence>
+                  </div>
+
+                  {storyBeats.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => cycleBeat(1)}
+                      aria-label={t.panel.nextStoryLineAria}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-amber-300/60 bg-amber-300/18 text-amber-100 backdrop-blur-md shadow-[0_0_12px_rgba(226,171,85,0.22)] transition-colors hover:bg-amber-300/30 active:scale-95 cursor-pointer"
+                    >
+                      {isRtl ? (
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
                   )}
                 </div>
 
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={`${chapter.id}-${locale}-${activeHotspot?.id ?? safeBeatIndex}`}
-                    initial={reducedMotion ? false : { opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.25 }}
-                    className="mt-1 font-display text-[15px] leading-relaxed text-[#fbf6ee] drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]"
-                  >
-                    {locale === "tn" ? "«" : "“"}
-                    <BidiText text={displayedBeat?.text ?? ""} />
-                    {locale === "tn" ? "»" : "”"}
-                  </motion.p>
-                </AnimatePresence>
+                {storyBeats.length > 1 && (
+                  <div className="mt-2 flex items-center justify-center gap-1.5">
+                    {storyBeats.map((_, idx) => {
+                      const active = !activeHotspot && idx === safeBeatIndex;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => {
+                            if (activeHotspot) selectHotspot(null);
+                            setBeatIndex(idx);
+                          }}
+                          aria-label={`${idx + 1}/${storyBeats.length}`}
+                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                            active
+                              ? "w-5 bg-amber-300"
+                              : "w-1.5 bg-white/35 hover:bg-white/60"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Single sleek floating action row */}
-              <div className="pointer-events-auto mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              <div className="pointer-events-auto mt-2.5 flex flex-wrap items-center justify-center gap-1">
                 <button
                   type="button"
                   onClick={() => openJournal("story")}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-white/20 bg-[#091224]/58 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] backdrop-blur-md cursor-pointer"
+                  className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-white/20 bg-[#091224]/58 px-2.5 py-1 text-[11px] font-semibold text-[#fbf6ee] backdrop-blur-md cursor-pointer"
                 >
                   <BookOpenText
                     className="h-3.5 w-3.5 text-amber-300"
@@ -300,7 +383,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                   <button
                     type="button"
                     onClick={() => openJournal("photos")}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-amber-300 px-3 py-1 text-[11px] font-semibold text-[#14100d] shadow-md cursor-pointer"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-semibold text-[#14100d] shadow-md cursor-pointer"
                   >
                     <Camera className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t.panel.photosBtn(photosCount)}</span>
@@ -309,7 +392,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                   <button
                     type="button"
                     onClick={cycleMobileFocus}
-                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur-md cursor-pointer ${
+                    className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur-md cursor-pointer ${
                       activeHotspot
                         ? "border-amber-300 bg-amber-300/20 text-[#fbf6ee]"
                         : "border-white/20 bg-[#091224]/58 text-[#dce6f5]"
@@ -329,7 +412,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                   <button
                     type="button"
                     onClick={() => openJournal("video")}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-amber-300/45 bg-amber-300/15 px-2.5 py-1 text-[11px] font-semibold text-amber-100 backdrop-blur-md cursor-pointer"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-amber-300/45 bg-amber-300/15 px-2.5 py-1 text-[11px] font-semibold text-amber-100 backdrop-blur-md cursor-pointer"
                   >
                     <Film className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t.panel.clipBtn}</span>
@@ -340,9 +423,11 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                   <button
                     type="button"
                     onClick={() => selectLocation(nextChapter.id, true)}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-white/20 bg-[#091224]/58 px-3 py-1 text-[11px] font-semibold text-[#fbf6ee] backdrop-blur-md cursor-pointer"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-white/20 bg-[#091224]/58 px-2.5 py-1 text-[11px] font-semibold text-[#fbf6ee] backdrop-blur-md cursor-pointer"
                   >
-                    <span>{t.panel.next}</span>
+                    <span>
+                      {t.common.chapter} {nextChapter.chapterNumber}
+                    </span>
                     <ArrowRight
                       className="h-3 w-3 rtl:rotate-180"
                       aria-hidden="true"
@@ -361,14 +446,6 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                   )
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => setMobileTextHidden(true)}
-                  aria-label={t.panel.hideSubtitlesAria}
-                  className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-full border border-white/20 bg-[#091224]/58 text-[#dce6f5]/80 backdrop-blur-md cursor-pointer"
-                >
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
               </div>
             </div>
           )}
@@ -586,7 +663,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
 
               {/* Mobile Drag Handle */}
               {isMobile && (
-                <div className="relative flex justify-center pt-2.5 pb-1">
+                <div className="relative flex shrink-0 justify-center pt-2.5 pb-1">
                   <span
                     aria-hidden="true"
                     className="h-1 w-10 rounded-full bg-white/25"
@@ -594,7 +671,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                 </div>
               )}
 
-              <div className="relative flex items-start justify-between gap-3 border-b border-white/10 px-5 pt-3 pb-3.5 sm:px-6 sm:pt-4 sm:pb-4">
+              <div className="relative flex shrink-0 items-start justify-between gap-3 border-b border-white/10 px-5 pt-3 pb-3.5 sm:px-6 sm:pt-4 sm:pb-4">
                 <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-300/90">
                     {t.common.chapter} {chapter.chapterNumber} · {story.placeLabel}
@@ -621,7 +698,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
               </div>
 
               {tabs.length > 1 && (
-                <div className="relative border-b border-white/10 px-4 py-2.5 sm:px-6">
+                <div className="relative shrink-0 border-b border-white/10 px-4 py-2.5 sm:px-6">
                   <div
                     role="tablist"
                     aria-label={t.panel.tabsAria}
@@ -647,7 +724,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                 </div>
               )}
 
-              <div className="universe-scroll flex-1 space-y-5 overflow-y-auto px-5 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+              <div className="universe-scroll min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain touch-pan-y px-5 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
                 {state.journalTab === "story" && (
                   <>
                     <div className="space-y-3.5 text-[15px] leading-[1.82] text-[#eef3fb] sm:text-base">
@@ -723,6 +800,7 @@ function LocationPanelContent({ locationId }: { locationId: LocationId }) {
                     <VideoPlayer
                       key={vid.id}
                       src={vid.src}
+                      poster={vid.poster}
                       title={vid.caption}
                       description={vid.description}
                       darkSurface

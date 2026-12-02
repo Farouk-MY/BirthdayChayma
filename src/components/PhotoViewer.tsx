@@ -13,8 +13,11 @@ export function PhotoViewer() {
   const { state, closeLightbox, openLightbox } = useAppState();
   const { locale, isRtl, t } = useI18n();
   const [failedPhotoId, setFailedPhotoId] = useState<string | null>(null);
+  const [loadedFullSrc, setLoadedFullSrc] = useState<string | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const locationId = state.activeLocation;
   const photos = useMemo(
@@ -29,6 +32,10 @@ export function PhotoViewer() {
   const currentIndex = photos.findIndex((p) => p.id === state.lightboxPhotoId);
   const current = currentIndex >= 0 ? photos[currentIndex] : null;
   const imgError = current ? failedPhotoId === current.id : false;
+
+  const previewThumbSrc = current?.thumbnail ?? null;
+  const highResSrc = current ? current.previewSrc ?? current.src : null;
+  const isFullLoaded = Boolean(highResSrc && loadedFullSrc === highResSrc);
 
   const goPrev = useCallback(() => {
     if (photos.length <= 1 || currentIndex < 0) return;
@@ -46,6 +53,7 @@ export function PhotoViewer() {
 
   useEffect(() => {
     if (!current) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
 
     const handleKey = (e: KeyboardEvent) => {
@@ -57,35 +65,64 @@ export function PhotoViewer() {
       } else if (e.key === "ArrowRight") {
         if (isRtl) goPrev();
         else goNext();
+      } else if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      previousFocusRef.current?.focus?.();
+    };
   }, [closeLightbox, current, goNext, goPrev, isRtl]);
 
-  if (!current) return null;
+  if (!current || !highResSrc) return null;
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={t.photoViewer.dialogAria(current.caption)}
-      className="fixed inset-0 z-50 flex flex-col bg-[#0b111c]/92 text-[#f5efe6] backdrop-blur-md"
+      className="fixed inset-0 z-50 flex flex-col bg-[#080e1a]/94 text-[#f5efe6] backdrop-blur-lg"
       onClick={closeLightbox}
     >
       {/* Top Bar */}
       <div
-        className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6"
+        className="flex items-center justify-between gap-3 px-4 pt-[max(0.8rem,env(safe-area-inset-top))] pb-3 sm:px-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="min-w-0">
-          <p className="text-xs uppercase tracking-[0.14em] text-[#dce6f5]/75">
+        <div className="flex min-w-0 items-center gap-2">
+          <p className="text-xs text-[#dce6f5]/80 ltr:uppercase ltr:tracking-[0.14em]">
             <span dir="ltr">
               {currentIndex + 1} / {photos.length}
             </span>{" "}
             · <span dir="ltr">{current.originalFilename}</span>
           </p>
+          <span
+            className={`hidden sm:inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
+              current.collection === "illustrated"
+                ? "border-[#d9825b]/50 bg-[#d9825b]/15 text-amber-100"
+                : "border-amber-200/35 bg-amber-200/10 text-amber-100"
+            }`}
+          >
+            {current.collection === "illustrated"
+              ? t.gallery.illustratedBadge
+              : t.gallery.originalBadge}
+          </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -102,10 +139,10 @@ export function PhotoViewer() {
         </div>
       </div>
 
-      {/* Main Aspect-Preserving Image Area */}
+      {/* Main Two-Stage Aspect-Preserving Image Aperture */}
       <div
         dir="ltr"
-        className="relative flex flex-1 items-center justify-center overflow-hidden px-3 py-2 sm:px-14"
+        className="relative flex flex-1 items-center justify-center overflow-hidden px-3 py-2 sm:px-16"
         onClick={(e) => e.stopPropagation()}
         onTouchStart={(e) => {
           touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -132,7 +169,7 @@ export function PhotoViewer() {
             type="button"
             onClick={isRtl ? goNext : goPrev}
             aria-label={isRtl ? t.photoViewer.nextAria : t.photoViewer.prevAria}
-            className="hidden sm:inline-flex absolute left-4 z-10 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
+            className="hidden sm:inline-flex absolute left-4 z-10 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -146,14 +183,39 @@ export function PhotoViewer() {
             </p>
           </div>
         ) : (
-          // Preserve original untouched photo file without Next.js resampling
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={current.src}
-            alt={current.caption}
-            onError={() => setFailedPhotoId(current.id)}
-            className="max-h-[70dvh] max-w-full rounded-xl object-contain shadow-2xl"
-          />
+          <div className="relative flex items-center justify-center rounded-2xl border border-amber-200/20 bg-[#0d172c] p-1.5 shadow-[0_24px_70px_rgba(0,0,0,0.72)] sm:p-2">
+            {/* Stage 1: Instant Lightweight Cached Preview */}
+            {previewThumbSrc && previewThumbSrc !== highResSrc && !isFullLoaded && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={previewThumbSrc}
+                alt=""
+                aria-hidden="true"
+                width={current.width}
+                height={current.height}
+                decoding="async"
+                className="max-h-[68dvh] max-w-full rounded-xl object-contain blur-[2px] brightness-95"
+              />
+            )}
+
+            {/* Stage 2: Authorized High-Quality Image */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={highResSrc}
+              src={highResSrc}
+              alt={current.caption}
+              width={current.width}
+              height={current.height}
+              decoding="async"
+              onLoad={() => setLoadedFullSrc(highResSrc)}
+              onError={() => setFailedPhotoId(current.id)}
+              className={`${
+                previewThumbSrc && previewThumbSrc !== highResSrc && !isFullLoaded
+                  ? "absolute inset-1.5 sm:inset-2 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] sm:h-[calc(100%-1rem)] sm:w-[calc(100%-1rem)] opacity-0"
+                  : "relative opacity-100"
+              } max-h-[68dvh] max-w-full rounded-xl object-contain transition-opacity duration-300`}
+            />
+          </div>
         )}
 
         {photos.length > 1 && (
@@ -161,7 +223,7 @@ export function PhotoViewer() {
             type="button"
             onClick={isRtl ? goPrev : goNext}
             aria-label={isRtl ? t.photoViewer.prevAria : t.photoViewer.nextAria}
-            className="hidden sm:inline-flex absolute right-4 z-10 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
+            className="hidden sm:inline-flex absolute right-4 z-10 h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -170,11 +232,11 @@ export function PhotoViewer() {
 
       {/* Caption & Mobile Prev/Next Footer */}
       <div
-        className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-5 pt-2 text-center sm:px-6"
+        className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 text-center sm:px-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div>
-          <p className="font-display text-xl font-medium text-[#fbf6ee] sm:text-2xl">
+          <p className="font-display text-xl font-medium text-[#fbf6ee] sm:text-2xl rtl:not-italic">
             {current.caption}
           </p>
           {current.description && (
@@ -196,7 +258,7 @@ export function PhotoViewer() {
             <button
               type="button"
               onClick={goPrev}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-medium cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-medium focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
             >
               {isRtl ? (
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -208,7 +270,7 @@ export function PhotoViewer() {
             <button
               type="button"
               onClick={goNext}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-medium cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 text-xs font-medium focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
             >
               <span>{t.common.next}</span>
               {isRtl ? (

@@ -1,4 +1,4 @@
-# OUR LITTLE UNIVERSE (`عالمنا الصغير`)
+# A Birthday Written in the Stars (`عيد ميلاد مكتوب بين النجوم`)
 
 > **Four Chapters. Countless Little Memories.**  
 > **أربع فصول، وذكريات صغيرة ما تتنساش.**
@@ -10,7 +10,7 @@ A personal, bilingual (English & Tunisian Arabic / Derja) interactive 3D memory 
 ## Chapters
 
 1. **Chapter I — Bab Saadoun (`باب سعدون · تونس`)**  
-   Returning from Sfax toward Bizerte and coming back from Béja — walking ahead, calling out, sharing our first hug, and bringing Zlabia and Makroudh from Béja. Intentionally unphotographed.
+   Returning from Sfax toward Bizerte and coming back from Béja — walking ahead, calling out, sharing our first hug, and bringing Zlabia and Mkhareq from Béja (`عايشة`). Intentionally unphotographed.
 2. **Chapter II — Dar El Anbar (`دار العنبر · صفاقس`)**  
    Arriving late in a suit after training sessions, teasing through Sfax Medina, asking a nearby stranger how the outfit looked, using `Google Maps` to find Dar El Anbar, and capturing real photographs inside before taking a taxi home.
 3. **Chapter III — Birthday Surprise in Sfax (`مفاجأة عيد ميلادك`)**  
@@ -26,7 +26,7 @@ A personal, bilingual (English & Tunisian Arabic / Derja) interactive 3D memory 
 - **UI & Typography:** React `19.3`, TypeScript, Tailwind CSS v4, Motion (`motion`), Lucide React
 - **Fonts (`next/font/google`):** `Cormorant Garamond` + `Plus Jakarta Sans` (English / LTR) paired with `Amiri` + `Cairo` (Tunisian Derja `ar-TN` / RTL)
 - **3D Diorama Engine:** Three.js, React Three Fiber v9 (`@react-three/fiber`), `@react-three/drei`, custom GLSL water/light/starlight shaders (`src/world/shaders/livingStageShader.ts`)
-- **Audio:** Procedural Web Audio API soundtrack & soft foley in `src/utils/soundEngine.ts` (optional MP3 override)
+- **Audio:** Procedural Web Audio API felt-piano soundtrack & soft foley in `src/utils/soundEngine.ts` with volume persistence & fade transitions. To supply a licensed/original track, place it at `public/assets/audio/background-music.mp3` (or `private-media/audio/background-music.mp3`) and run `npm run catalog:memories`.
 
 ---
 
@@ -70,24 +70,16 @@ npm run catalog:memories # Scan public/assets/memories/ -> docs/ASSET_CATALOG.md
 
 ## Media Catalog & Derivatives
 
-- All **original** user photos and clips live untouched in `public/assets/memories/`, and the original 1080p film lives at `public/assets/videos/final/Our Journey Together.mp4`.
-- Non-destructive web-optimized derivatives live under `public/assets/derived/` (WebP scene artwork, lightweight illustrated gallery thumbnails, `+faststart` 720p mobile stream `our-journey-720p.mp4`, and `our-journey-poster.jpg`).
-- Exact duplicates (`cafe6.jpg`, `cafe outside2.jpg`) are automatically excluded from user galleries, while medium-confidence or illustrated items retain explicit `needs-review` badges. See [ASSET_GUIDE.md](ASSET_GUIDE.md) and [docs/ASSET_CATALOG.md](docs/ASSET_CATALOG.md).
+- Original personal photographs, clips, chapter illustrations, and videos live outside `public/` in gitignored `private-media/` (`PRIVATE_MEDIA_ROOT` / `PRIVATE_MEDIA_STORAGE_URL`) and require an authenticated vault cookie via `/api/media/[...path]`.
+- Web-optimized derivatives live under `private-media/derived/` (`21–52 KB` WebP thumbnails, `+faststart` 720p mobile stream `our-journey-720p.mp4`, and `our-journey-poster.jpg`), keeping originals untouched.
+- Exact duplicates (`cafe6.jpg`, `cafe outside2.jpg`) are automatically excluded from user galleries, while medium-confidence or illustrated items retain explicit `needs-review` badges. See [ASSET_GUIDE.md](ASSET_GUIDE.md), [docs/ASSET_CATALOG.md](docs/ASSET_CATALOG.md), and [docs/SECURITY_MEDIA_REPORT.md](docs/SECURITY_MEDIA_REPORT.md).
 
 ---
 
 ## Security & Privacy Notice
 
-1. **Public Static Folder Risk:** Any asset currently placed in `public/assets/memories/` or `public/assets/videos/` is served as a public static file on web deployments, and files committed to a public GitHub repository remain accessible in Git history even after deletion unless history is rewritten or the repository is made private.
-2. **Server-Side Vault Auth:** Plaintext passcodes have been removed from client-side code (`src/config/site.ts`). Passcode validation is handled server-side in [`src/lib/vaultAuth.ts`](src/lib/vaultAuth.ts) and Route Handlers under [`src/app/api/vault/`](src/app/api/vault/):
-   - `POST /api/vault/unlock` validates `VAULT_PASSCODE` using SHA-256 + `crypto.timingSafeEqual`, enforces sliding-window rate limiting, and sets an `HttpOnly; SameSite=Lax` HMAC-SHA256 session cookie signed with `VAULT_SESSION_SECRET`.
-   - `GET /api/vault/session` reports configuration and authentication state.
-   - `GET /api/media/[...path]` validates the session cookie and serves protected files with HTTP `206 Partial Content` range support from `PRIVATE_MEDIA_ROOT` outside `public/`.
-
-### Required Deployment Configuration for Full Privacy
-
-To lock down personal media completely before hosting:
-
-1. Set `VAULT_PASSCODE`, `VAULT_SESSION_SECRET` (32+ random characters), and `PRIVATE_MEDIA_ROOT` in your hosting environment variables (Vercel / Node server) — note this requires server runtime support (`next start` / serverless Node functions), **not** static-only `output: "export"` hosting like GitHub Pages.
-2. Move original files out of `public/assets/memories/` and `public/assets/videos/final/` into `PRIVATE_MEDIA_ROOT` (or an authenticated private S3 / R2 / Vercel Blob bucket using signed URLs).
-3. Make the GitHub repository private and scrub or recreate commit history if public deployment privacy is required.
+1. **Private Media Delivery & Git History:** Personal files are no longer served from `public/assets/memories/` or `public/assets/videos/` in the latest tree. However, **earlier commits in Git history still contain those blobs**. See [docs/SECURITY_MEDIA_REPORT.md](docs/SECURITY_MEDIA_REPORT.md) for owner instructions on setting the repository private and scrubbing history before sharing publicly.
+2. **Server-Side Vault Auth & Fail-Closed Delivery:**
+   - `POST /api/vault/unlock` validates `VAULT_PASSCODE` using SHA-256 + `crypto.timingSafeEqual`, enforces sliding-window rate limiting, and sets an `HttpOnly; SameSite=Lax` HMAC-SHA256 media cookie signed with `VAULT_SESSION_SECRET`.
+   - `POST /api/vault/logout` clears the media cookie cleanly on lock, reload, and fresh page load so reopening always returns to the Lock Screen.
+   - `GET /api/media/[...path]` verifies the session cookie, supports bounded `2 MB` HTTP `206 Partial Content` range requests, and reads from `PRIVATE_MEDIA_ROOT`, local `./private-media`, or private remote storage (`PRIVATE_MEDIA_STORAGE_URL` + `PRIVATE_MEDIA_STORAGE_TOKEN`), failing closed with `503` if unconfigured.

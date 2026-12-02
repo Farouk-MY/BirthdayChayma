@@ -33,7 +33,7 @@ import { soundEngine } from "@/src/utils/soundEngine";
 
 export function FinalExperience() {
   const { backFromFinal, selectLocation } = useAppState();
-  const { reducedMotion, isMobile } = useDeviceQuality();
+  const { reducedMotion, isMobile, preferLiteVideo } = useDeviceQuality();
   const { locale, isRtl, t } = useI18n();
   const site = getLocalizedSiteContent(locale);
   const chapters = getLocalizedChapters(locale);
@@ -46,17 +46,28 @@ export function FinalExperience() {
   const hasFinalVideo = hasOriginalVideo || hasStreamVideo;
 
   const activeVideoSrc =
-    isMobile && hasStreamVideo && finalVideo.streamSrc
+    (isMobile || preferLiteVideo) && hasStreamVideo && finalVideo.streamSrc
       ? finalVideo.streamSrc
       : hasOriginalVideo
         ? finalVideo.src
         : (finalVideo.streamSrc ?? finalVideo.src);
 
   const [cinemaOpen, setCinemaOpen] = useState(false);
+  const [letterOpened, setLetterOpened] = useState(false);
   const [selectedKeepsakeIdx, setSelectedKeepsakeIdx] = useState<number | null>(
     null
   );
   const lightboxTouchX = useRef<number | null>(null);
+  const salutationRef = useRef<HTMLParagraphElement>(null);
+
+  const openSealedLetter = () => {
+    soundEngine.unlockFromGesture();
+    soundEngine.playBirthdayChord();
+    setLetterOpened(true);
+    setTimeout(() => {
+      salutationRef.current?.focus();
+    }, 120);
+  };
 
   useEffect(() => {
     soundEngine.setAmbientMood("night");
@@ -163,59 +174,164 @@ export function FinalExperience() {
             </p>
           </div>
 
-          {/* Intimate Midnight Stationery Letter Surface */}
-          <article
-            aria-label={site.finalExperience.birthdayHeadline}
-            className="relative mx-auto w-full max-w-[38rem] overflow-hidden rounded-[22px] border border-amber-200/20 bg-gradient-to-b from-[#0d192f]/84 via-[#0a1426]/88 to-[#081020]/90 px-5 py-7 text-[#eef2f9] shadow-[0_24px_65px_rgba(2,6,16,0.68)] backdrop-blur-xl sm:rounded-[28px] sm:px-11 sm:py-11"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(226,171,85,0.08),transparent_55%)]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-2.5 rounded-[16px] border border-amber-100/[0.06] sm:inset-4 sm:rounded-[20px]"
-            />
-
-            <div className="relative">
-              <div
-                className="mb-5 h-px w-12 bg-gradient-to-r from-amber-300/50 to-transparent sm:mb-6 rtl:bg-gradient-to-l"
-                aria-hidden="true"
-              />
-
-              <p className="mb-5 font-display text-[1.4rem] italic leading-snug text-amber-200 sm:mb-6 sm:text-[1.65rem] rtl:not-italic rtl:font-semibold">
-                <BidiText text={site.finalExperience.salutation} />
-              </p>
-
-              <div className="space-y-5 text-[15px] leading-[1.9] text-[#e4ecf8]/95 sm:text-[16.5px] sm:leading-[1.95] rtl:text-[16px] rtl:leading-[2.05] sm:rtl:text-[17.5px]">
-                {site.finalExperience.letterParagraphs.map((para, idx) => (
-                  <p key={idx} className="text-pretty">
-                    <BidiText text={para} />
-                  </p>
-                ))}
-              </div>
-
-              <div
-                className="mt-8 mb-6 h-px w-24 bg-gradient-to-r from-amber-200/40 to-transparent rtl:bg-gradient-to-l"
-                aria-hidden="true"
-              />
-
-              <footer className="space-y-2.5 text-end">
-                <p className="text-[14px] font-medium text-[#dce6f5]/85 sm:text-[15px]">
-                  <BidiText text={site.finalExperience.closingLine} />
-                </p>
-                <motion.p
-                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.75, delay: 0.1, ease: "easeOut" }}
-                  className="font-display text-[1.45rem] italic leading-snug text-amber-200 sm:text-[1.75rem] rtl:not-italic rtl:font-semibold"
+          {/* Sealed Birthday Envelope -> Smooth Animated Letter Reveal */}
+          <div className="mx-auto w-full max-w-[38rem]">
+            <AnimatePresence mode="wait" initial={false}>
+              {!letterOpened ? (
+                <motion.div
+                  key="sealed-envelope"
+                  initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={
+                    reducedMotion
+                      ? undefined
+                      : { opacity: 0, y: -10, scale: 0.985, transition: { duration: 0.3 } }
+                  }
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                  className="relative overflow-hidden rounded-[24px] border border-amber-200/26 bg-gradient-to-b from-[#0e1b33]/92 via-[#0a1426]/95 to-[#081020]/96 px-6 py-10 text-center shadow-[0_26px_70px_rgba(2,6,16,0.72)] backdrop-blur-xl sm:rounded-[28px] sm:px-10 sm:py-12"
                 >
-                  <BidiText text={site.finalExperience.signature} />
-                </motion.p>
-              </footer>
-            </div>
-          </article>
+                  {/* Subtle envelope seam flap geometry */}
+                  <svg
+                    viewBox="0 0 600 180"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-28 w-full opacity-55 sm:h-32"
+                  >
+                    <path
+                      d="M 0 0 L 300 132 L 600 0"
+                      fill="none"
+                      stroke="rgba(226, 171, 85, 0.35)"
+                      strokeWidth="1.5"
+                    />
+                    <path
+                      d="M 0 0 L 300 132 L 600 0 Z"
+                      fill="rgba(226, 171, 85, 0.04)"
+                    />
+                  </svg>
+
+                  <div className="relative z-10 mt-6 flex flex-col items-center space-y-5">
+                    {/* Sculpted Gold Wax Crest Seal */}
+                    <button
+                      type="button"
+                      onClick={openSealedLetter}
+                      aria-expanded={letterOpened}
+                      aria-label={t.final.envelopeSealAria}
+                      className="group relative inline-flex h-20 w-20 items-center justify-center rounded-full border-2 border-amber-200/75 bg-[radial-gradient(circle_at_35%_30%,#f4cc7b,#c48836_68%,#8f5d1a)] text-[#1a1209] shadow-[0_10px_32px_rgba(226,171,85,0.42)] transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 cursor-pointer"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-1.5 rounded-full border border-amber-100/45"
+                      />
+                      <span
+                        dir="ltr"
+                        className="relative font-display text-lg font-bold tracking-[0.14em]"
+                      >
+                        V · Z
+                      </span>
+                    </button>
+
+                    <div className="space-y-1.5">
+                      <p className="text-[11px] font-semibold text-amber-200/85 ltr:uppercase ltr:tracking-[0.22em] rtl:tracking-normal">
+                        {t.final.envelopeSealedBadge}
+                      </p>
+                      <h2 className="font-display text-2xl font-semibold text-[#fbf6ee] sm:text-3xl">
+                        <BidiText text={t.final.envelopePromptTitle} />
+                      </h2>
+                      <p className="mx-auto max-w-sm text-xs leading-relaxed text-[#dce6f5]/80 sm:text-sm">
+                        <BidiText text={t.final.envelopePromptSubtitle} />
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={openSealedLetter}
+                      aria-expanded={letterOpened}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-[#d9825b] to-[#e2ab55] px-7 py-2.5 text-sm font-semibold text-[#17120e] shadow-[0_10px_28px_rgba(226,171,85,0.38)] transition-transform hover:brightness-105 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 cursor-pointer"
+                    >
+                      {t.final.openEnvelopeBtn}
+                    </button>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.article
+                  key="revealed-letter"
+                  initial={
+                    reducedMotion
+                      ? false
+                      : { opacity: 0, y: 18, scale: 0.985 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.65, ease: "easeOut" }}
+                  aria-label={site.finalExperience.birthdayHeadline}
+                  className="relative w-full overflow-hidden rounded-[22px] border border-amber-200/20 bg-gradient-to-b from-[#0d192f]/84 via-[#0a1426]/88 to-[#081020]/90 px-5 py-7 text-[#eef2f9] shadow-[0_24px_65px_rgba(2,6,16,0.68)] backdrop-blur-xl sm:rounded-[28px] sm:px-11 sm:py-11"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(226,171,85,0.08),transparent_55%)]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-2.5 rounded-[16px] border border-amber-100/[0.06] sm:inset-4 sm:rounded-[20px]"
+                  />
+
+                  <div className="relative">
+                    <div
+                      className="mb-5 h-px w-12 bg-gradient-to-r from-amber-300/50 to-transparent sm:mb-6 rtl:bg-gradient-to-l"
+                      aria-hidden="true"
+                    />
+
+                    <p
+                      ref={salutationRef}
+                      tabIndex={-1}
+                      className="mb-5 font-display text-[1.4rem] italic leading-snug text-amber-200 outline-none sm:mb-6 sm:text-[1.65rem] rtl:not-italic rtl:font-semibold"
+                    >
+                      <BidiText text={site.finalExperience.salutation} />
+                    </p>
+
+                    <div className="space-y-5 text-[15px] leading-[1.9] text-[#e4ecf8]/95 sm:text-[16.5px] sm:leading-[1.95] rtl:text-[16px] rtl:leading-[2.05] sm:rtl:text-[17.5px]">
+                      {site.finalExperience.letterParagraphs.map((para, idx) => (
+                        <p key={idx} className="text-pretty">
+                          <BidiText text={para} />
+                        </p>
+                      ))}
+                    </div>
+
+                    <div
+                      className="mt-8 mb-6 h-px w-24 bg-gradient-to-r from-amber-200/40 to-transparent rtl:bg-gradient-to-l"
+                      aria-hidden="true"
+                    />
+
+                    <footer className="space-y-2.5 text-end">
+                      <p className="text-[14px] font-medium text-[#dce6f5]/85 sm:text-[15px]">
+                        <BidiText text={site.finalExperience.closingLine} />
+                      </p>
+                      <motion.p
+                        initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.4 }}
+                        transition={{ duration: 0.75, delay: 0.1, ease: "easeOut" }}
+                        className="font-display text-[1.45rem] italic leading-snug text-amber-200 sm:text-[1.75rem] rtl:not-italic rtl:font-semibold"
+                      >
+                        <BidiText text={site.finalExperience.signature} />
+                      </motion.p>
+                    </footer>
+                  </div>
+                </motion.article>
+              )}
+            </AnimatePresence>
+
+            {/* Keep letter text accessible to screen readers even before unsealing */}
+            {!letterOpened && (
+              <div className="sr-only" aria-label={site.finalExperience.birthdayHeadline}>
+                <p>{site.finalExperience.salutation}</p>
+                {site.finalExperience.letterParagraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+                <p>{site.finalExperience.closingLine}</p>
+                <p>{site.finalExperience.signature}</p>
+              </div>
+            )}
+          </div>
 
           {/* Interactive Keepsake Strip */}
           {keepsakes.length > 0 && (
@@ -245,6 +361,10 @@ export function FinalExperience() {
                     <img
                       src={photo.thumbnail ?? photo.src}
                       alt={photo.caption}
+                      width={photo.width}
+                      height={photo.height}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#050a14]/90 via-[#050a14]/35 to-transparent p-2.5 pt-8">
@@ -401,8 +521,11 @@ export function FinalExperience() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={activeKeepsake.src}
+                src={activeKeepsake.previewSrc ?? activeKeepsake.src}
                 alt={activeKeepsake.caption}
+                width={activeKeepsake.width}
+                height={activeKeepsake.height}
+                decoding="async"
                 className="max-h-[72dvh] max-w-full rounded-2xl border border-amber-200/25 object-contain shadow-2xl"
               />
               <p className="font-display text-base italic text-amber-100">

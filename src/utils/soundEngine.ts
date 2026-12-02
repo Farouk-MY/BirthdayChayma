@@ -36,6 +36,8 @@ const CHORD_PROGRESSIONS: Record<Exclude<AmbientMood, "none">, number[][]> = {
   ],
 };
 
+const AUDIO_PREFS_KEY = "olu_audio_prefs_v1";
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
@@ -50,10 +52,108 @@ class SoundEngine {
   private customAudio: HTMLAudioElement | null = null;
   private customAudioChecked = false;
   private customAudioAvailable = false;
+  private customFadeRaf = 0;
 
   private currentMood: AmbientMood = "none";
   private enabled = true;
+  private volume = 0.78;
   private ducked = false;
+  private prefsLoaded = false;
+
+  private loadPrefs(): void {
+    if (this.prefsLoaded || typeof window === "undefined") return;
+    this.prefsLoaded = true;
+    try {
+      const raw = window.localStorage.getItem(AUDIO_PREFS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { enabled?: unknown; volume?: unknown };
+      if (typeof parsed.enabled === "boolean") {
+        this.enabled = parsed.enabled;
+      }
+      if (typeof parsed.volume === "number" && Number.isFinite(parsed.volume)) {
+        this.volume = Math.min(1, Math.max(0, parsed.volume));
+      }
+    } catch {
+      // Ignore unavailable or malformed localStorage
+    }
+  }
+
+  private savePrefs(): void {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(
+        AUDIO_PREFS_KEY,
+        JSON.stringify({ enabled: this.enabled, volume: this.volume })
+      );
+    } catch {
+      // Ignore storage quota / private mode failures
+    }
+  }
+
+  private getCustomTargetVolume(): number {
+    if (!this.enabled) return 0;
+    const base = 0.44 * this.volume;
+    return this.ducked ? base * 0.2 : base;
+  }
+
+  private fadeCustomVolume(
+    targetVol: number,
+    durationMs = 450,
+    onDone?: () => void
+  ): void {
+    if (typeof window === "undefined" || !this.customAudio) {
+      onDone?.();
+      return;
+    }
+    if (this.customFadeRaf) {
+      cancelAnimationFrame(this.customFadeRaf);
+      this.customFadeRaf = 0;
+    }
+    const audio = this.customAudio;
+    const startVol = audio.volume;
+    const start = performance.now();
+    const clampedTarget = Math.min(1, Math.max(0, targetVol));
+
+    const step = (now: number) => {
+      const t = durationMs <= 0 ? 1 : Math.min(1, (now - start) / durationMs);
+      audio.volume = startVol + (clampedTarget - startVol) * t;
+      if (t < 1) {
+        this.customFadeRaf = requestAnimationFrame(step);
+      } else {
+        this.customFadeRaf = 0;
+        onDone?.();
+      }
+    };
+    this.customFadeRaf = requestAnimationFrame(step);
+  }
+
+  public hydratePrefs(): { enabled: boolean; volume: number } {
+    this.loadPrefs();
+    return { enabled: this.enabled, volume: this.volume };
+  }
+
+  public getVolume(): number {
+    this.loadPrefs();
+    return this.volume;
+  }
+
+  public setVolume(nextVol: number): void {
+    this.loadPrefs();
+    this.volume = Math.min(1, Math.max(0, nextVol));
+    this.savePrefs();
+
+    if (this.ctx && this.masterGain) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.setTargetAtTime(
+        this.enabled ? 0.9 * this.volume : 0,
+        now,
+        0.08
+      );
+    }
+    if (this.customAudio && this.enabled) {
+      this.fadeCustomVolume(this.getCustomTargetVolume(), 180);
+    }
+  }
 
   private createHallImpulse(ctx: AudioContext): AudioBuffer {
     const length = Math.floor(ctx.sampleRate * 2.2);
@@ -70,6 +170,7 @@ class SoundEngine {
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
+    this.loadPrefs();
     if (!this.enabled) return null;
 
     if (!this.ctx) {
@@ -81,7 +182,11 @@ class SoundEngine {
 
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 0.9;
+      this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+      this.masterGain.gain.linearRampToValueAtTime(
+        0.9 * this.volume,
+        this.ctx.currentTime + 0.45
+      );
       this.masterGain.connect(this.ctx.destination);
 
       this.musicBus = this.ctx.createGain();
@@ -113,9 +218,14 @@ class SoundEngine {
   private maybeProbeCustomTrack(): void {
     if (typeof window === "undefined" || this.customAudioChecked) return;
     this.customAudioChecked = true;
+    this.loadPrefs();
 
-    const src = "/assets/audio/background-music.mp3";
-    if (!OPTIONAL_AUDIO_EXISTS[src]) {
+    const candidates = [
+      "/api/media/audio/background-music.mp3",
+      "/assets/audio/background-music.mp3",
+    ];
+    const src = candidates.find((p) => Boolean(OPTIONAL_AUDIO_EXISTS[p]));
+    if (!src) {
       this.customAudioAvailable = false;
       return;
     }
@@ -123,25 +233,50 @@ class SoundEngine {
     this.customAudioAvailable = true;
     const audio = new Audio(src);
     audio.loop = true;
-    audio.volume = this.ducked ? 0.08 : 0.35;
+    audio.preload = "none";
+    audio.volume = 0;
     this.customAudio = audio;
     if (this.enabled && this.currentMood !== "none") {
       this.stopProceduralMusic();
-      void audio.play().catch(() => {});
+      void audio
+        .play()
+        .then(() => {
+          this.fadeCustomVolume(this.getCustomTargetVolume(), 900);
+        })
+        .catch(() => {});
     }
   }
 
+  public isCustomTrackAvailable(): boolean {
+    return Boolean(
+      OPTIONAL_AUDIO_EXISTS["/api/media/audio/background-music.mp3"] ||
+        OPTIONAL_AUDIO_EXISTS["/assets/audio/background-music.mp3"]
+    );
+  }
+
   public isEnabled(): boolean {
+    this.loadPrefs();
     return this.enabled;
   }
 
   public setEnabled(enabled: boolean): void {
+    this.loadPrefs();
     this.enabled = enabled;
+    this.savePrefs();
+
     if (this.customAudio) {
       if (enabled && this.currentMood !== "none") {
-        void this.customAudio.play().catch(() => {});
+        void this.customAudio
+          .play()
+          .then(() => {
+            this.fadeCustomVolume(this.getCustomTargetVolume(), 600);
+          })
+          .catch(() => {});
       } else {
-        this.customAudio.pause();
+        const audioRef = this.customAudio;
+        this.fadeCustomVolume(0, 320, () => {
+          if (!this.enabled) audioRef.pause();
+        });
       }
     }
 
@@ -150,7 +285,11 @@ class SoundEngine {
     }
 
     const now = this.ctx.currentTime;
-    this.masterGain.gain.setTargetAtTime(enabled ? 0.9 : 0.0, now, 0.06);
+    this.masterGain.gain.setTargetAtTime(
+      enabled ? 0.9 * this.volume : 0.0,
+      now,
+      0.12
+    );
     if (!enabled) {
       this.stopProceduralMusic();
       this.stopNightSurf();
@@ -162,8 +301,8 @@ class SoundEngine {
 
   public setDucked(ducked: boolean): void {
     this.ducked = ducked;
-    if (this.customAudio) {
-      this.customAudio.volume = ducked ? 0.07 : 0.35;
+    if (this.customAudio && this.enabled) {
+      this.fadeCustomVolume(this.getCustomTargetVolume(), 360);
     }
     if (!this.ctx || !this.musicBus || !this.enabled) return;
     const now = this.ctx.currentTime;

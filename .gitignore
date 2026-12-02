@@ -34,6 +34,13 @@ yarn-error.log*
 .env*
 !.env.example
 
+# private personal media stored outside public/
+/private-media/
+
+# playwright test reports
+/playwright-report/
+/test-results/
+
 # vercel
 .vercel
 

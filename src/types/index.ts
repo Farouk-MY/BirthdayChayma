@@ -45,6 +45,8 @@ export interface MediaAsset {
   format: string;
   date?: string;
   thumbnail?: string;
+  previewSrc?: string;
+  poster?: string;
   duplicateOfId?: string;
   order: number;
 }
@@ -153,6 +155,7 @@ export interface DeviceQuality {
   shadows: boolean;
   particleScale: number;
   simplifiedWater: boolean;
+  preferLiteVideo?: boolean;
 }
 
 export type AppScreen = "loading" | "lock" | "intro" | "world" | "final";

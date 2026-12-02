@@ -15,6 +15,7 @@ const DEFAULT_QUALITY: DeviceQuality = {
   shadows: true,
   particleScale: 0.85,
   simplifiedWater: false,
+  preferLiteVideo: false,
 };
 
 function detectWebGL(): boolean {
@@ -46,6 +47,17 @@ export function useDeviceQuality(): DeviceQuality {
 
       const webglSupported = detectWebGL();
       const isLowTier = cores <= 2 || (isMobile && rawDpr < 1.5);
+      const navConn = (
+        navigator as Navigator & {
+          connection?: { saveData?: boolean; effectiveType?: string };
+        }
+      ).connection;
+      const slowNet = Boolean(
+        navConn?.saveData ||
+          navConn?.effectiveType === "slow-2g" ||
+          navConn?.effectiveType === "2g" ||
+          navConn?.effectiveType === "3g"
+      );
       const tier: DeviceQuality["tier"] = isLowTier
         ? "low"
         : isMobile
@@ -71,6 +83,7 @@ export function useDeviceQuality(): DeviceQuality {
         shadows: !isLowTier && !isMobile,
         particleScale: reducedMotion ? 0 : isLowTier ? 0.35 : isMobile ? 0.55 : 1,
         simplifiedWater: isMobile || isLowTier,
+        preferLiteVideo: isMobile || isLowTier || slowNet,
       });
     };
 

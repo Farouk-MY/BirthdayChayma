@@ -1,8 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import * as THREE from "three";
+import React, { useMemo } from "react";
 import { getPhotosByLocation } from "@/src/data/media";
 import { getLocalizedChapter } from "@/src/i18n/content";
 import { CinematicStage } from "@/src/world/components/CinematicStage";
@@ -26,7 +24,6 @@ export default function DarElAnbarScene({
   quality,
 }: DarElAnbarSceneProps) {
   const chapter = getLocalizedChapter("dar-el-anbar", locale);
-  const mirrorHaloRef = useRef<THREE.Mesh>(null);
 
   const featuredPhotos = useMemo(() => {
     const originals = getPhotosByLocation("dar-el-anbar", "original");
@@ -34,14 +31,6 @@ export default function DarElAnbarScene({
       Boolean
     );
   }, []);
-
-  useFrame((state) => {
-    if (quality.reducedMotion || !mirrorHaloRef.current) return;
-    const mat = mirrorHaloRef.current.material as THREE.MeshBasicMaterial;
-    mat.opacity =
-      (mirrorRevealed ? 0.18 : 0.08) +
-      Math.sin(state.clock.elapsedTime * 1.9) * 0.04;
-  });
 
   return (
     <>
@@ -62,19 +51,7 @@ export default function DarElAnbarScene({
         floatingPhotos={featuredPhotos}
         photosRevealed={mirrorRevealed}
         onOpenPhoto={onOpenPhoto}
-      >
-        {!quality.isMobile && (
-          <mesh ref={mirrorHaloRef} position={[0.1, 0.25, -1.42]}>
-            <circleGeometry args={[1.25, 32]} />
-            <meshBasicMaterial
-              color="#ffe5a3"
-              transparent
-              opacity={0.12}
-              depthWrite={false}
-            />
-          </mesh>
-        )}
-      </CinematicStage>
+      />
     </>
   );
 }

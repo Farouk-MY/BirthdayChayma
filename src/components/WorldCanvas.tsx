@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, lazy, useMemo } from "react";
+import React, { Component, Suspense, lazy, useEffect, useMemo, useRef } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -31,6 +31,28 @@ const BirthdaySfaxScene = lazy(
 );
 const CasinoScene = lazy(() => import("@/src/world/scenes/CasinoScene"));
 
+let consoleHookInstalled = false;
+function ensureThreeClockDeprecationSilenced() {
+  if (consoleHookInstalled || typeof window === "undefined") return;
+  consoleHookInstalled = true;
+  const prevHandler = THREE.getConsoleFunction?.();
+  THREE.setConsoleFunction((type, message, ...params) => {
+    if (
+      type === "warn" &&
+      typeof message === "string" &&
+      message.includes("Clock: This module has been deprecated")
+    ) {
+      return;
+    }
+    if (prevHandler) {
+      prevHandler(type, message, ...params);
+      return;
+    }
+    const fn = console[type] ?? console.warn;
+    fn(message, ...params);
+  });
+}
+
 function SceneBackdrop({ locationId }: { locationId: LocationId | null }) {
   const palette = useMemo(() => {
     switch (locationId) {
@@ -55,19 +77,74 @@ function SceneBackdrop({ locationId }: { locationId: LocationId | null }) {
   );
 }
 
+class CanvasErrorBoundary extends Component<
+  { onError: () => void; children: React.ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+    return this.props.children;
+  }
+}
+
+export interface PlaqueScreenCoord {
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
 export default function WorldCanvas({
   quality,
   onWebGLContextLost,
   onHoverChapter,
+  hoveredChapterId = null,
+  onProjectPlaques,
   mobileHubIndex = 0,
   onChangeMobileIndex,
 }: {
   quality: DeviceQuality;
   onWebGLContextLost: () => void;
   onHoverChapter?: (chapter: ChapterConfig | null) => void;
+  hoveredChapterId?: LocationId | null;
+  onProjectPlaques?: (
+    coords: Partial<Record<LocationId, PlaqueScreenCoord>>
+  ) => void;
   mobileHubIndex?: number;
   onChangeMobileIndex?: (index: number) => void;
 }) {
+  ensureThreeClockDeprecationSilenced();
+  const timerRef = useRef<THREE.Timer | null>(null);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+  const unmountedRef = useRef(false);
+  const contextLostHandlerRef = useRef<((e: Event) => void) | null>(null);
+
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      if (canvasElRef.current && contextLostHandlerRef.current) {
+        canvasElRef.current.removeEventListener(
+          "webglcontextlost",
+          contextLostHandlerRef.current
+        );
+      }
+      timerRef.current?.disconnect();
+      timerRef.current?.dispose();
+      timerRef.current = null;
+    };
+  }, []);
   const {
     state,
     selectLocation,
@@ -143,40 +220,88 @@ export default function WorldCanvas({
 
   return (
     <div className="relative h-full w-full touch-none select-none">
-      <Canvas
-        dpr={quality.dpr}
-        shadows={quality.shadows}
-        gl={{
-          antialias: quality.tier !== "low",
-          powerPreference: "high-performance",
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.05,
-        }}
-        camera={{
-          position: quality.isMobile
-            ? MOBILE_HUB_CAMERA.position
-            : HUB_CAMERA.position,
-          fov: quality.isMobile ? MOBILE_HUB_CAMERA.fov : HUB_CAMERA.fov,
-          near: 0.1,
-          far: 100,
-        }}
-        onCreated={({ gl }) => {
-          gl.domElement.addEventListener(
-            "webglcontextlost",
-            (event) => {
+      <CanvasErrorBoundary onError={onWebGLContextLost}>
+        <Canvas
+          dpr={quality.dpr}
+          shadows={quality.shadows}
+          gl={{
+            antialias: quality.tier !== "low",
+            powerPreference: "high-performance",
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.05,
+          }}
+          camera={{
+            position: quality.isMobile
+              ? MOBILE_HUB_CAMERA.position
+              : HUB_CAMERA.position,
+            fov: quality.isMobile ? MOBILE_HUB_CAMERA.fov : HUB_CAMERA.fov,
+            near: 0.1,
+            far: 100,
+          }}
+          onCreated={(rootState) => {
+            // Replace R3F's internal deprecated THREE.Clock with THREE.Timer for frame & elapsed tracking
+            const timer = new THREE.Timer();
+            if (typeof document !== "undefined") {
+              timer.connect(document);
+            }
+            timerRef.current?.disconnect();
+            timerRef.current?.dispose();
+            timerRef.current = timer;
+
+            const timerClock = {
+              autoStart: true,
+              startTime: 0,
+              oldTime: 0,
+              running: true,
+              get elapsedTime() {
+                return timer.getElapsed();
+              },
+              set elapsedTime(_val: number) {
+                timer.reset();
+              },
+              start() {
+                this.running = true;
+                if (typeof document !== "undefined") timer.connect(document);
+              },
+              stop() {
+                this.running = false;
+                timer.disconnect();
+              },
+              getElapsedTime() {
+                return timer.getElapsed();
+              },
+              getDelta() {
+                timer.update();
+                return timer.getDelta();
+              },
+            };
+            rootState.set({ clock: timerClock as unknown as THREE.Clock });
+
+            const el = rootState.gl.domElement;
+            if (canvasElRef.current && contextLostHandlerRef.current) {
+              canvasElRef.current.removeEventListener(
+                "webglcontextlost",
+                contextLostHandlerRef.current
+              );
+            }
+            const onLost = (event: Event) => {
               event.preventDefault();
-              onWebGLContextLost();
-            },
-            false
-          );
-        }}
-      >
+              if (!unmountedRef.current) {
+                onWebGLContextLost();
+              }
+            };
+            canvasElRef.current = el;
+            contextLostHandlerRef.current = onLost;
+            el.addEventListener("webglcontextlost", onLost, false);
+          }}
+        >
         <SceneBackdrop locationId={state.activeLocation} />
         <CameraController
           pose={activePose}
           reducedMotion={quality.reducedMotion}
           isMobile={quality.isMobile}
           isHub={state.activeLocation === null}
+          calmMode={state.activeLocation === "casino-corniche"}
           minDistance={state.activeLocation ? 2.6 : 5.2}
           maxDistance={state.activeLocation ? 12.5 : 15.5}
         />
@@ -191,6 +316,8 @@ export default function WorldCanvas({
                 selectLocation(id, quality.isMobile);
               }}
               onHoverChapter={onHoverChapter}
+              hoveredChapterId={hoveredChapterId}
+              onProjectPlaques={onProjectPlaques}
               mobileHubIndex={mobileHubIndex}
               onChangeMobileIndex={onChangeMobileIndex}
               quality={quality}
@@ -237,6 +364,7 @@ export default function WorldCanvas({
           )}
         </Suspense>
       </Canvas>
+      </CanvasErrorBoundary>
 
       {/* Subtle top & bottom dark atmospheric blend on mobile portrait panoramas */}
       <div

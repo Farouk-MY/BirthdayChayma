@@ -52,12 +52,12 @@ export const SITE_CONTENT_BY_LOCALE: Record<Locale, LocalizedSiteContent> = {
     },
   },
   tn: {
-    title: "عالمنا الصغير",
+    title: "عيد ميلاد مكتوب بين النجوم",
     subtitle: "أربع فصول، وذكريات صغيرة ما تتنساش.",
     headline: "أربع فصول، وذكريات صغيرة ما تتنساش.",
     introDescription:
       "فمّا ذكريات تتوثّق بالتصاور، وفمّا لحظات تبقى معانا من غير حتى تصويرة.",
-    enterCta: "ادخل للعالم الصغير",
+    enterCta: "ادخل لعالمنا",
     accessGate: {
       hint: "تاريخ ميلاد أحلى وألطف Vampira في الدنيا.",
       unlockGreeting: "عيد ميلاد سعيد يا Vampira",
@@ -70,7 +70,7 @@ export const SITE_CONTENT_BY_LOCALE: Record<Locale, LocalizedSiteContent> = {
         "بلاصة هادية تلمّ اللي عشناه مع بعضنا — التصاور اللي بقاو، واللحظات اللي ما احتاجتش حتى كاميرا.",
       salutation: "يا Vampira،",
       letterParagraphs: [
-        "حبّيت نخلّيلك هنا حاجة صادقة لعيد ميلادك، بعيدة على الكلام الكبير، وأقرب للطريقة اللي مازالت عايشة بيها ذكرياتنا في بالي. مازلت نتفكّر نهار باب سعدون، وإنتِ ماشية قدّامي وأنا وراك، كي ناديتلك وتلفّتّي، وكيفاش حكينا شوية ومن نفس اللقاء هذاك كان أوّل عناق بيناتنا. ومازلت نتبسّم كل ما نتفكّر كيفاش في الأوّل ما حبّيتيش تاخذي الزلابية والمقروض اللي جبتهم من باجة، وبقيت نلحّ عليك لين قبلتيهم، وبعدها بعثتلي ميساج قلتلي فيه «عايشك» وحكيتلي اللي أمّك زادة عجبوها وما ذاقتهمش قبل.",
+        "حبّيت نخلّيلك هنا حاجة صادقة لعيد ميلادك، بعيدة على الكلام الكبير، وأقرب للطريقة اللي مازالت عايشة بيها ذكرياتنا في بالي. مازلت نتفكّر نهار باب سعدون، وإنتِ ماشية قدّامي وأنا وراك، كي ناديتلك وتلفّتّي، وكيفاش حكينا شوية ومن نفس اللقاء هذاك كان أوّل عناق بيناتنا. ومازلت نتبسّم كل ما نتفكّر كيفاش في الأوّل ما حبّيتيش تاخذي الزلابية والمخارق اللي جبتهم من باجة، وبقيت نلحّ عليك لين قبلتيهم، وبعدها بعثتلي ميساج قلتلي فيه «عايشة» وحكيتلي اللي أمّك زادة عجبوها وما ذاقتهمش قبل.",
         "أكثر حاجة بقات فيا ديما هي البساطة والدفء في التفاصيل الصغيرة. كيف نهار صفاقس، وقت اللي استنّيتني برشا خاطر كانو عندي برشا تكوينات ووصلت مأخّر لابس كوستيم، وأوّل ما شفتيني ترشّقتي بالضحك. مشينا في المدينة العربيّة وإنتِ تتفكّهي على لبستي، لين وقفت وسألت راجل قريب منّا شنوة رايو في الكوستيم، وكي عجبتو تحشّمتي برشا وضحكتنا زادت أكثر. وحتى كي تلفّينا وإحنا نلوّجو على دار العنبر وحلّينا Google Maps نجرّبو في الطرقات لين لقينا القهوة، النهار هذاك بقى من أحلى العشيّات في حياتي.",
         "وفي عيد ميلادك، كي صحابك عيطولي بالسرّية ودعوني، ما خمّمتش مرّتين في طريق أربع سوايع لصفاقس وأربع سوايع أخرى في الرجوع. جبت معايا إشارب أحمر متاع Mikasa كادو ليك، وتقابلت مع صحابك حضّرنا الكيكة والديكور قبل ما تجي. ولحظة اللي دخلتي وشفتيني قدّامك وما صدّقتيش اللي أنا جيت، الفرحة اللي في وجهك نسّاتني تعب الطريق كلّو.",
         "وبعدها في الليل، بعاد على الحسّ، قعدنا بحذا البحر في كازينو الكورنيش تحت القمر. القعدة هاذيكا ما فيها حتى تصويرة، أمّا مازالت محفورة في بالي كلمة بكلمة، وبالرسمي النهار هذاك كان أحسن نهار عشتو. إنتِ تعيّطلي Zombie، وأنا نعيّطلك Vampira؛ يمكن ألقاب صغار، أمّا وراهم ذكريات ديما تبقى عزيزة في بالي.",
@@ -119,20 +119,20 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         primaryMessage:
           "You were returning from Sfax, heading towards Bizerte, while I was coming back from Béja. I remember you walking a little ahead of me while I was behind you. I called out to you, and you turned around. We stopped and talked for a little while. During that same meeting, we shared our first hug.",
         secondaryMessage:
-          "Before we went our separate ways, I gave you some Zlabia and Makroudh I had brought from Béja. Later, you messaged me saying 'عايشك' and told me your mother had liked them too.",
+          "Before we went our separate ways, I gave you some Zlabia and Mkhareq I had brought from Béja. Later, you messaged me saying 'عايشة' and told me your mother had liked them too.",
         storyParagraphs: [
           "You were returning from Sfax, heading towards Bizerte, while I was coming back from Béja.",
           "I remember you walking a little ahead of me while I was behind you. I called out to you, and you turned around. We stopped and talked for a little while. During that same meeting, we shared our first hug.",
-          "Before we went our separate ways, I gave you some Zlabia and Makroudh I had brought from Béja. You did not want to take them at first, so I kept insisting until you accepted.",
-          "Later, you messaged me saying 'عايشك' and told me your mother had liked them too. She said she had never tasted them before.",
+          "Before we went our separate ways, I gave you some Zlabia and Mkhareq I had brought from Béja. You did not want to take them at first, so I kept insisting until you accepted.",
+          "Later, you messaged me saying 'عايشة' and told me your mother had liked them too. She said she had never tasted them before.",
           "We do not have a photograph from that day, but I still remember the details: two separate journeys meeting at Bab Saadoun, our first conversation, and our first hug.",
         ],
         unphotographedNote:
-          "We do not have a photograph from that day, but every detail—two journeys crossing at Bab Saadoun, the Zlabia and Makroudh from Béja, and our first hug—remains clear.",
+          "We do not have a photograph from that day, but every detail—two journeys crossing at Bab Saadoun, the Zlabia and Mkhareq from Béja, and our first hug—remains clear.",
         highlights: [
           "Returning from Sfax toward Bizerte, and arriving back from Béja",
           "Calling out while you walked ahead, turning around, and sharing our first hug",
-          "Zlabia and Makroudh from Béja, and your message afterward: 'عايشك'",
+          "Zlabia and Mkhareq from Béja, and your message afterward: 'عايشة'",
           "Kept entirely in memory without a single photograph",
         ],
       },
@@ -144,10 +144,10 @@ const CHAPTER_TEXT_OVERRIDES: Record<
             "You were walking ahead on your way from Sfax to Bizerte while I arrived from Béja. I called out, you turned around, and we shared our first hug.",
         },
         "beja-sweets": {
-          label: "Zlabia & Makroudh",
+          label: "Zlabia & Mkhareq",
           shortHint: "Brought from Béja",
           storyNote:
-            "I insisted until you accepted the Zlabia and Makroudh from Béja. Later you messaged me 'عايشك'—your mother loved them too and had never tasted them before.",
+            "I insisted until you accepted the Zlabia and Mkhareq from Béja. Later you messaged me 'عايشة'—your mother loved them too and had never tasted them before.",
         },
         unphotographed: {
           label: "Kept Without Photos",
@@ -324,12 +324,12 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         primaryMessage:
           "كنتِ مروّحة من صفاقس وماشية لبنزرت، وأنا كنت مروّح من باجة. نتفكّرك كنتِ قدّامي تمشي وأنا وراك. كي كلمتك، تلفّتّي، ووقفنا نحكيو شوية. وفي نفس اللقاء هذاك صار أوّل عناق بيناتنا.",
         secondaryMessage:
-          "قبل ما كل واحد يكمّل طريقو، عطيتك زلابية ومخارق جبتهم معايا من باجة. بعد بعثتلي وقلتلي «عايشك»، وحكيتلي اللي أمّك زادة عجبوها.",
+          "قبل ما كل واحد يكمّل طريقو، عطيتك زلابية ومخارق جبتهم معايا من باجة. بعد بعثتلي وقلتلي «عايشة»، وحكيتلي اللي أمّك زادة عجبوها.",
         storyParagraphs: [
           "كنتِ مروّحة من صفاقس وماشية لبنزرت، وأنا كنت مروّح من باجة.",
           "نتفكّرك كنتِ قدّامي تمشي وأنا وراك. كي كلمتك، تلفّتّي، ووقفنا نحكيو شوية. وفي نفس اللقاء هذاك صار أوّل عناق بيناتنا.",
           "قبل ما كل واحد يكمّل طريقو، عطيتك زلابية ومخارق جبتهم معايا من باجة. في الأوّل ما حبيتيش تاخذيهم، وأنا بقيت نصرّ عليك باش تقبليهم.",
-          "بعد بعثتلي وقلتلي «عايشك»، وحكيتلي اللي أمّك زادة عجبوها، وقالتلك عمرها ما ذاقتهم قبل.",
+          "بعد بعثتلي وقلتلي «عايشة»، وحكيتلي اللي أمّك زادة عجبوها، وقالتلك عمرها ما ذاقتهم قبل.",
           "ما عنا حتى تصويرة من النهار هذاك، أمّا تفاصيلو مازالت في بالي: كيفاش زوز طرقات تقاطعوا في باب سعدون، وكيفاش كانت أوّل مقابلة وأوّل عناق.",
         ],
         unphotographedNote:
@@ -337,7 +337,7 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         highlights: [
           "إنتِ مروّحة من صفاقس لبنزرت، وأنا راجع من باجة",
           "ناديتك وإنتِ قدّامي، تلفّتّي، وصار أوّل حديث وأوّل عناق",
-          "زلابية ومخارق باجة، ورسالتك من بعد: «عايشك»",
+          "زلابية ومخارق باجة، ورسالتك من بعد: «عايشة»",
           "ذكرى محفوظة في البال بلا حتى تصويرة",
         ],
       },
@@ -352,7 +352,7 @@ const CHAPTER_TEXT_OVERRIDES: Record<
           label: "زلابية ومخارق باجة",
           shortHint: "كادو صغير من باجة",
           storyNote:
-            "بقيت نصرّ عليك لين قبلتي الزلابية والمخارق، ومن بعد بعثتلي «عايشك» وقلتلي اللي أمّك عجبوها برشا.",
+            "بقيت نصرّ عليك لين قبلتي الزلابية والمخارق، ومن بعد بعثتلي «عايشة» وقلتلي اللي أمّك عجبوها برشا.",
         },
         unphotographed: {
           label: "ذكرى بلا تصويرة",
@@ -437,7 +437,7 @@ const CHAPTER_TEXT_OVERRIDES: Record<
         storyParagraphs: [
           "في عيد ميلادك، صحابك عيطولي ودعوني، وإنتِ ما كانش في بالك اللي أنا جاي.",
           "شدّيت الطريق لصفاقس، والرحلة خذات تقريب أربع سوايع، وبعدها أربع سوايع أخرى في الرجوع.",
-          "شريتلك كادو: إشارب أحمر متاع ميكاسا.",
+          "شريتلك كادو: إشارب أحمر متاع Mikasa.",
           "كي وصلت، تقابلت مع صحابك، وحضّرنا الكيكة والديكور في القهوة قبل ما تجي.",
           "وقت اللي وصلت وشفتيني، ما صدّقتيش اللي أنا جيت.",
           "احتفلنا بعيد ميلادك، عملنا تصاور، وبعدها مشينا للكازينو في صفاقس.",

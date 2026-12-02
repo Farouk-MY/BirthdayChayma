@@ -201,7 +201,8 @@
     "suggestedMemory": "Illustrated keepsake from Dar El Anbar visit",
     "confidence": "medium",
     "reviewStatus": "needs-review",
-    "thumbnail": "/assets/derived/memories/cafe-anime-1.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-1-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-1.webp",
     "order": 13
   },
   "cafe anime 2.webp": {
@@ -214,7 +215,8 @@
     "suggestedMemory": "Illustrated keepsake from Dar El Anbar visit",
     "confidence": "medium",
     "reviewStatus": "needs-review",
-    "thumbnail": "/assets/derived/memories/cafe-anime-2.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-2-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-2.webp",
     "order": 14
   },
   "cafe anime 3.webp": {
@@ -227,7 +229,8 @@
     "suggestedMemory": "Illustrated keepsake from Dar El Anbar visit",
     "confidence": "medium",
     "reviewStatus": "needs-review",
-    "thumbnail": "/assets/derived/memories/cafe-anime-3.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-3-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-3.webp",
     "order": 15
   },
   "cafe anime 4.webp": {
@@ -240,7 +243,8 @@
     "suggestedMemory": "Illustrated keepsake from Dar El Anbar visit",
     "confidence": "medium",
     "reviewStatus": "needs-review",
-    "thumbnail": "/assets/derived/memories/cafe-anime-4.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-4-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-4.webp",
     "order": 16
   },
   "cafe anime 5.webp": {
@@ -253,7 +257,8 @@
     "suggestedMemory": "Illustrated keepsake from Dar El Anbar visit",
     "confidence": "medium",
     "reviewStatus": "needs-review",
-    "thumbnail": "/assets/derived/memories/cafe-anime-5.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-5-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-5.webp",
     "order": 17
   }
 }

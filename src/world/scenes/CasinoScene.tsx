@@ -45,9 +45,9 @@ const NIGHT_SEA_FRAG = `
     float dist = abs(vUv.x - 0.53);
     float shimmer = sin(vUv.y * 58.0 - uTime * 2.1 + vWave * 28.0) * 0.5 + 0.5;
     float col = exp(-pow(dist / mix(0.05, 0.14, vUv.y), 2.0));
-    float reflectAmt = col * (0.25 + 0.52 * shimmer) * smoothstep(0.05, 0.85, vUv.y);
+    float reflectAmt = col * (0.28 + 0.54 * shimmer) * smoothstep(0.05, 0.85, vUv.y);
 
-    vec3 finalCol = mix(base, moonSilver, clamp(reflectAmt, 0.0, 0.78));
+    vec3 finalCol = mix(base, moonSilver, clamp(reflectAmt, 0.0, 0.82));
     gl_FragColor = vec4(finalCol, 0.92);
   }
 `;
@@ -78,13 +78,15 @@ export default function CasinoScene({
   }, [quality.simplifiedWater]);
 
   useFrame((_, delta) => {
-    if (quality.reducedMotion || !waterMatRef.current) return;
-    waterMatRef.current.uniforms.uTime.value += delta;
+    if (quality.reducedMotion) return;
+    if (waterMatRef.current) {
+      waterMatRef.current.uniforms.uTime.value += delta;
+    }
   });
 
   return (
     <>
-      <ambientLight intensity={0.65} color="#a4c2e8" />
+      <ambientLight intensity={0.68} color="#a4c2e8" />
       <directionalLight position={[0.5, 6, 4]} intensity={0.95} color="#cfe2ff" />
 
       <CinematicStage
@@ -99,18 +101,27 @@ export default function CasinoScene({
         particleScale={quality.particleScale}
         particleColor="#dce8fa"
       >
-        {!quality.isMobile && (
-          <mesh position={[0, -3.1, 1.0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[14, 5.5, 32, 20]} />
-            <shaderMaterial
-              ref={waterMatRef}
-              vertexShader={NIGHT_SEA_VERT}
-              fragmentShader={NIGHT_SEA_FRAG}
-              uniforms={uniforms}
-              transparent
-            />
-          </mesh>
-        )}
+        {/* Animated Moonlit Sea Shader on lower stage foreground */}
+        <mesh
+          position={[0, quality.isMobile ? -3.05 : -3.1, 1.0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <planeGeometry
+            args={[
+              quality.isMobile ? 9 : 14,
+              quality.isMobile ? 4.4 : 5.5,
+              quality.isMobile ? 18 : 34,
+              quality.isMobile ? 10 : 20,
+            ]}
+          />
+          <shaderMaterial
+            ref={waterMatRef}
+            vertexShader={NIGHT_SEA_VERT}
+            fragmentShader={NIGHT_SEA_FRAG}
+            uniforms={uniforms}
+            transparent
+          />
+        </mesh>
       </CinematicStage>
     </>
   );

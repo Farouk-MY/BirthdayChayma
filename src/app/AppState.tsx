@@ -4,6 +4,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
 } from "react";
@@ -26,11 +27,13 @@ interface AppStateValue {
   lightboxPhotoId: string | null;
   force2DMode: boolean;
   soundEnabled: boolean;
+  soundVolume: number;
 }
 
 type AppAction =
   | { type: "FINISH_LOADING" }
   | { type: "UNLOCK_SUCCESS" }
+  | { type: "LOCK_VAULT" }
   | { type: "ENTER_WORLD" }
   | { type: "RETURN_HUB" }
   | { type: "SELECT_LOCATION"; locationId: LocationId }
@@ -45,7 +48,9 @@ type AppAction =
   | { type: "OPEN_FINAL" }
   | { type: "BACK_FROM_FINAL" }
   | { type: "SET_FORCE_2D"; force2D: boolean }
-  | { type: "TOGGLE_SOUND" };
+  | { type: "TOGGLE_SOUND" }
+  | { type: "SET_SOUND_VOLUME"; volume: number }
+  | { type: "HYDRATE_AUDIO"; enabled: boolean; volume: number };
 
 const initialState: AppStateValue = {
   screen: "loading",
@@ -59,6 +64,7 @@ const initialState: AppStateValue = {
   lightboxPhotoId: null,
   force2DMode: false,
   soundEnabled: true,
+  soundVolume: 0.78,
 };
 
 function addVisited(
@@ -71,15 +77,29 @@ function addVisited(
 
 function appReducer(state: AppStateValue, action: AppAction): AppStateValue {
   switch (action.type) {
-    case "FINISH_LOADING":
+    case "FINISH_LOADING": {
       return {
         ...state,
         screen: SITE_CONFIG.accessGate.enabled ? "lock" : "intro",
+        activeLocation: null,
+        activeHotspotId: null,
+        visitedLocations: [],
       };
+    }
     case "UNLOCK_SUCCESS":
       return {
         ...state,
         screen: "intro",
+      };
+    case "LOCK_VAULT":
+      return {
+        ...state,
+        screen: "lock",
+        activeLocation: null,
+        activeHotspotId: null,
+        visitedLocations: [],
+        journalOpen: false,
+        lightboxPhotoId: null,
       };
     case "ENTER_WORLD":
       return {
@@ -176,6 +196,17 @@ function appReducer(state: AppStateValue, action: AppAction): AppStateValue {
         ...state,
         soundEnabled: !state.soundEnabled,
       };
+    case "SET_SOUND_VOLUME":
+      return {
+        ...state,
+        soundVolume: action.volume,
+      };
+    case "HYDRATE_AUDIO":
+      return {
+        ...state,
+        soundEnabled: action.enabled,
+        soundVolume: action.volume,
+      };
     default:
       return state;
   }
@@ -188,6 +219,7 @@ interface AppContextValue {
   totalLocations: number;
   finishLoading: () => void;
   unlockSuccess: () => void;
+  lockVault: () => Promise<void>;
   enterWorld: () => void;
   returnToHub: () => void;
   selectLocation: (locationId: LocationId, isMobile?: boolean) => void;
@@ -203,12 +235,22 @@ interface AppContextValue {
   backFromFinal: () => void;
   setForce2D: (force2D: boolean) => void;
   toggleSound: () => void;
+  setSoundVolume: (volume: number) => void;
 }
 
 const AppStateContext = createContext<AppContextValue | null>(null);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
+
+  useEffect(() => {
+    const prefs = soundEngine.hydratePrefs();
+    dispatch({
+      type: "HYDRATE_AUDIO",
+      enabled: prefs.enabled,
+      volume: prefs.volume,
+    });
+  }, []);
 
   const finishLoading = useCallback(
     () => dispatch({ type: "FINISH_LOADING" }),
@@ -218,6 +260,18 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     () => dispatch({ type: "UNLOCK_SUCCESS" }),
     []
   );
+  const lockVault = useCallback(async () => {
+    soundEngine.setAmbientMood("none");
+    try {
+      await fetch("/api/vault/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+    } catch {
+      // Ignore network errors while locking UI immediately
+    }
+    dispatch({ type: "LOCK_VAULT" });
+  }, []);
   const enterWorld = useCallback(() => {
     soundEngine.unlockFromGesture();
     dispatch({ type: "ENTER_WORLD" });
@@ -275,6 +329,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: "TOGGLE_SOUND" });
   }, [state.soundEnabled]);
 
+  const setSoundVolume = useCallback((volume: number) => {
+    const clamped = Math.min(1, Math.max(0, volume));
+    soundEngine.setVolume(clamped);
+    dispatch({ type: "SET_SOUND_VOLUME", volume: clamped });
+  }, []);
+
   const totalLocations = LOCATIONS.length;
   const visitedCount = state.visitedLocations.length;
   const allDiscovered = visitedCount >= totalLocations;
@@ -287,6 +347,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       totalLocations,
       finishLoading,
       unlockSuccess,
+      lockVault,
       enterWorld,
       returnToHub,
       selectLocation,
@@ -302,6 +363,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       backFromFinal,
       setForce2D,
       toggleSound,
+      setSoundVolume,
     }),
     [
       state,
@@ -310,6 +372,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       totalLocations,
       finishLoading,
       unlockSuccess,
+      lockVault,
       enterWorld,
       returnToHub,
       selectLocation,
@@ -325,6 +388,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       backFromFinal,
       setForce2D,
       toggleSound,
+      setSoundVolume,
     ]
   );
 

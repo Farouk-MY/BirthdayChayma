@@ -12,6 +12,7 @@ interface CameraControllerProps {
   reducedMotion?: boolean;
   isMobile?: boolean;
   isHub?: boolean;
+  calmMode?: boolean;
   minDistance?: number;
   maxDistance?: number;
 }
@@ -21,6 +22,7 @@ export function CameraController({
   reducedMotion = false,
   isMobile = false,
   isHub = false,
+  calmMode = false,
   minDistance = 2.8,
   maxDistance = 14,
 }: CameraControllerProps) {
@@ -82,11 +84,13 @@ export function CameraController({
 
     const t = state.clock.elapsedTime;
     const breathPos = desiredPos.current.clone();
-    breathPos.x += Math.sin(t * 0.42) * (isMobile ? 0.08 : 0.14);
-    breathPos.y += Math.cos(t * 0.55) * (isMobile ? 0.04 : 0.06);
+    const swayRate = calmMode ? 0.28 : 0.42;
+    breathPos.x += Math.sin(t * swayRate) * (isMobile ? 0.08 : 0.14);
+    breathPos.y += Math.cos(t * (swayRate + 0.12)) * (isMobile ? 0.04 : 0.06);
 
     if (isTransitioning.current) {
-      const step = 1 - Math.exp(-3.8 * Math.min(delta, 0.1));
+      const speed = calmMode ? 2.6 : 3.8;
+      const step = 1 - Math.exp(-speed * Math.min(delta, 0.1));
       cam.position.lerp(breathPos, step);
 
       if (controlsRef.current) {

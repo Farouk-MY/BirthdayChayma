@@ -54,14 +54,14 @@ export function WebGLFallback({
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[#081020] text-[#f7f1e5]">
-      <header className="flex items-center justify-between gap-2 border-b border-amber-200/15 bg-[#091224]/90 px-4 py-3 backdrop-blur-md sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/15 bg-[#091224]/90 px-4 py-3 backdrop-blur-md sm:flex-nowrap sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <Compass
             className="h-5 w-5 shrink-0 text-amber-300"
             aria-hidden="true"
           />
           <div className="min-w-0">
-            <p className="truncate font-display text-lg font-semibold sm:text-xl">
+            <p className="font-display text-base leading-tight font-semibold sm:truncate sm:text-xl rtl:leading-snug">
               {site.title}
             </p>
             <p className="text-[11px] text-[#dce6f5]/70">
@@ -112,6 +112,94 @@ export function WebGLFallback({
               <p className="mx-auto mt-2 max-w-xl text-sm text-[#dce6f5]/80">
                 {t.fallback.heroPrompt}
               </p>
+
+              {/* 2D Memory Constellation Map */}
+              <div
+                role="group"
+                aria-label={t.fallback.constellationAria}
+                className="mx-auto mt-6 flex max-w-2xl items-center justify-between gap-1 rounded-2xl border border-amber-200/15 bg-[#081020]/70 px-3 py-3.5 sm:px-6"
+              >
+                {chapters.map((loc, idx) => {
+                  const visited = state.visitedLocations.includes(loc.id);
+                  return (
+                    <React.Fragment key={loc.id}>
+                      {idx > 0 && (() => {
+                        const segmentLit =
+                          visited ||
+                          state.visitedLocations.includes(chapters[idx - 1].id);
+                        return (
+                          <div
+                            aria-hidden="true"
+                            className="flex flex-1 items-center gap-1.5 px-1"
+                          >
+                            <span
+                              className={`h-px flex-1 transition-colors ${
+                                segmentLit
+                                  ? "bg-gradient-to-r from-amber-300/35 to-amber-200/85"
+                                  : "border-t border-dotted border-sky-200/25"
+                              }`}
+                            />
+                            <span
+                              className={`h-1.5 w-1.5 rotate-45 rounded-[1px] transition-all ${
+                                segmentLit
+                                  ? "bg-amber-200 shadow-[0_0_8px_rgba(252,211,77,0.8)]"
+                                  : "bg-sky-200/35"
+                              }`}
+                            />
+                            <span
+                              className={`h-px flex-1 transition-colors ${
+                                segmentLit
+                                  ? "bg-gradient-to-r from-amber-200/85 to-amber-300/35"
+                                  : "border-t border-dotted border-sky-200/25"
+                              }`}
+                            />
+                          </div>
+                        );
+                      })()}
+                      <button
+                        type="button"
+                        onClick={() => selectLocation(loc.id, false)}
+                        aria-label={t.navigation.chapterAria(
+                          loc.chapterNumber,
+                          loc.hubLabel
+                        )}
+                        className="group flex flex-col items-center gap-1.5 rounded-xl px-1.5 py-1 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-amber-300 cursor-pointer"
+                      >
+                        <span
+                          className="flex h-8 w-8 items-center justify-center rounded-full border transition-shadow sm:h-9 sm:w-9"
+                          style={{
+                            borderColor: loc.accentColor,
+                            backgroundColor: visited
+                              ? loc.accentColor
+                              : "rgba(13, 23, 43, 0.9)",
+                            boxShadow: visited
+                              ? `0 0 18px ${loc.accentColor}66`
+                              : "none",
+                          }}
+                        >
+                          {visited ? (
+                            <Check
+                              className="h-4 w-4 text-[#14100d]"
+                              strokeWidth={3}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <span
+                              dir="ltr"
+                              className="font-display text-xs font-semibold text-[#fbf6ee]"
+                            >
+                              {loc.chapterNumber}
+                            </span>
+                          )}
+                        </span>
+                        <span className="max-w-[4.75rem] truncate text-[10px] font-medium text-[#dce6f5]/90 sm:max-w-none sm:text-[11px]">
+                          {loc.hubLabel}
+                        </span>
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -258,6 +346,7 @@ export function WebGLFallback({
                 <VideoPlayer
                   key={vid.id}
                   src={vid.src}
+                  poster={vid.poster}
                   title={vid.caption}
                   description={vid.description}
                   darkSurface

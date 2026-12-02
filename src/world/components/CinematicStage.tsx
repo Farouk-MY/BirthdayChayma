@@ -36,6 +36,7 @@ export function useSceneTexture(src: string | null): THREE.Texture | null {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
         tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = 8;
         tex.needsUpdate = true;
         loaded = tex;
         setTexture(tex);
@@ -151,36 +152,69 @@ function HotspotBeacon({
   reducedMotion,
   onSelect,
 }: HotspotBeaconProps) {
+  const glowRef = useRef<THREE.Sprite>(null);
+  const starRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Mesh>(null);
-  const orbRef = useRef<THREE.Mesh>(null);
+  const glowTex = useMemo(() => createGlowSpriteTexture(), []);
   const [hovered, setHovered] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      glowTex.dispose();
+    };
+  }, [glowTex]);
 
   useFrame((state) => {
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
-    if (ringRef.current) {
-      const s = 1 + Math.sin(t * 2.5) * 0.18;
-      ringRef.current.scale.set(s, s, 1);
+    const pulse = 1 + Math.sin(t * 2.4 + hotspot.position[0]) * 0.14;
+    if (glowRef.current) {
+      const base = active ? 0.44 : hovered ? 0.36 : 0.24;
+      glowRef.current.scale.set(base * pulse, base * pulse, 1);
     }
-    if (orbRef.current) {
-      orbRef.current.position.y = Math.sin(t * 2.2) * 0.045;
+    if (starRef.current) {
+      starRef.current.rotation.z = t * 0.65;
+      starRef.current.position.y = Math.sin(t * 2.0) * 0.025;
+    }
+    if (ringRef.current) {
+      const ringPulse = 1 + Math.sin(t * 2.4) * 0.12;
+      ringRef.current.scale.set(ringPulse, ringPulse, 1);
     }
   });
 
+  const isHighlighted = active || hovered;
+
   return (
     <group position={hotspot.position}>
-      <mesh ref={ringRef}>
-        <ringGeometry args={[0.17, 0.24, 28]} />
-        <meshBasicMaterial
-          color={active ? "#fff3d1" : accentColor}
+      {/* Soft additive firefly/starlight halo (unobtrusive over paintings) */}
+      <sprite ref={glowRef} scale={[0.24, 0.24, 1]}>
+        <spriteMaterial
+          map={glowTex}
+          color={isHighlighted ? "#fff0c4" : accentColor}
           transparent
-          opacity={active ? 0.95 : hovered ? 0.85 : 0.6}
-          side={THREE.DoubleSide}
+          opacity={active ? 0.92 : hovered ? 0.78 : 0.46}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
         />
-      </mesh>
+      </sprite>
 
+      {/* Delicate thin halo ring only visible when active or hovered */}
+      {isHighlighted && (
+        <mesh ref={ringRef}>
+          <ringGeometry args={[0.085, 0.1, 24]} />
+          <meshBasicMaterial
+            color={active ? "#fff3d1" : accentColor}
+            transparent
+            opacity={active ? 0.85 : 0.6}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      )}
+
+      {/* Subtle invisible hit target + crisp miniature diamond pinpoint */}
       <mesh
-        ref={orbRef}
         onClick={(e) => {
           e.stopPropagation();
           onSelect(hotspot.id);
@@ -195,12 +229,16 @@ function HotspotBeacon({
           document.body.style.cursor = "auto";
         }}
       >
-        <sphereGeometry args={[active ? 0.12 : 0.095, 18, 18]} />
-        <meshStandardMaterial
-          color={active ? "#fff8e6" : accentColor}
-          emissive={accentColor}
-          emissiveIntensity={active ? 1.4 : hovered ? 1.15 : 0.8}
-          roughness={0.2}
+        <circleGeometry args={[0.18, 16]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+
+      <mesh ref={starRef}>
+        <octahedronGeometry args={[active ? 0.044 : hovered ? 0.036 : 0.026, 0]} />
+        <meshBasicMaterial
+          color={active ? "#fff9e6" : "#ffe9b8"}
+          transparent
+          opacity={isHighlighted ? 0.95 : 0.68}
         />
       </mesh>
     </group>
@@ -262,12 +300,12 @@ function FloatingPhotoFrame({
         document.body.style.cursor = "auto";
       }}
     >
-      <mesh position={[0, 0, -0.025]}>
-        <boxGeometry args={[0.92, 1.32, 0.04]} />
+      <mesh position={[0, 0, -0.018]}>
+        <boxGeometry args={[0.85, 1.25, 0.025]} />
         <meshStandardMaterial
-          color={hovered ? "#f0c678" : "#cfa054"}
-          metalness={0.65}
-          roughness={0.32}
+          color={hovered ? "#f0c678" : "#be924b"}
+          metalness={0.62}
+          roughness={0.34}
         />
       </mesh>
 

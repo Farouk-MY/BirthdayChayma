@@ -23,7 +23,11 @@ export async function POST(req: Request) {
   const { configured } = getVaultEnvStatus();
   if (!configured) {
     return NextResponse.json(
-      { ok: false, error: "VAULT_NOT_CONFIGURED" },
+      {
+        ok: false,
+        error: "VAULT_NOT_CONFIGURED",
+        devBypassAvailable: process.env.NODE_ENV !== "production",
+      },
       { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -71,7 +75,11 @@ export async function POST(req: Request) {
   const token = createVaultSessionToken(ttl);
   if (!token) {
     return NextResponse.json(
-      { ok: false, error: "VAULT_NOT_CONFIGURED" },
+      {
+        ok: false,
+        error: "VAULT_NOT_CONFIGURED",
+        devBypassAvailable: process.env.NODE_ENV !== "production",
+      },
       { status: 503, headers: { "Cache-Control": "no-store" } }
     );
   }
@@ -85,7 +93,6 @@ export async function POST(req: Request) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: ttl,
   });
   return res;
 }

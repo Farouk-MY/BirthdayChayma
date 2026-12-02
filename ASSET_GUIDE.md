@@ -1,4 +1,4 @@
-# Asset Guide — OUR LITTLE UNIVERSE
+# Asset Guide — A Birthday Written in the Stars
 
 This guide explains how to manage personal photographs, videos, 3D `.glb` / `.gltf` models, optional audio, and editable story text without touching application components.
 

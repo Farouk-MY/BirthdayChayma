@@ -123,7 +123,7 @@ export function VideoPlayer({
           ref={videoRef}
           src={src}
           poster={poster}
-          preload="none"
+          preload="metadata"
           playsInline
           onClick={togglePlay}
           onEnded={() => {

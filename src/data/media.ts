@@ -14,7 +14,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "id": "mem-794e60d4",
     "originalFilename": "Birthday1.jpg",
     "filename": "Birthday1.jpg",
-    "src": "/assets/memories/Birthday1.jpg",
+    "src": "/api/media/memories/Birthday1.jpg",
     "locationId": "birthday-sfax",
     "type": "image",
     "role": "personal-memory",
@@ -28,13 +28,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 480,
     "height": 640,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/birthday1-thumb.webp",
     "order": 1
   },
   {
     "id": "mem-1ca25a3e",
     "originalFilename": "Birthday2.jpg",
     "filename": "Birthday2.jpg",
-    "src": "/assets/memories/Birthday2.jpg",
+    "src": "/api/media/memories/Birthday2.jpg",
     "locationId": "birthday-sfax",
     "type": "image",
     "role": "personal-memory",
@@ -48,13 +49,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 480,
     "height": 640,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/birthday2-thumb.webp",
     "order": 2
   },
   {
     "id": "mem-8cf3eda2",
     "originalFilename": "Birthday3.jpg",
     "filename": "Birthday3.jpg",
-    "src": "/assets/memories/Birthday3.jpg",
+    "src": "/api/media/memories/Birthday3.jpg",
     "locationId": "birthday-sfax",
     "type": "image",
     "role": "personal-memory",
@@ -68,13 +70,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 480,
     "height": 640,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/birthday3-thumb.webp",
     "order": 3
   },
   {
     "id": "mem-e6e9a0a2",
     "originalFilename": "Birthday4.jpg",
     "filename": "Birthday4.jpg",
-    "src": "/assets/memories/Birthday4.jpg",
+    "src": "/api/media/memories/Birthday4.jpg",
     "locationId": "birthday-sfax",
     "type": "image",
     "role": "personal-memory",
@@ -88,13 +91,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 480,
     "height": 640,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/birthday4-thumb.webp",
     "order": 4
   },
   {
     "id": "mem-548cedac",
     "originalFilename": "cafe1.jpg",
     "filename": "cafe1.jpg",
-    "src": "/assets/memories/cafe1.jpg",
+    "src": "/api/media/memories/cafe1.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -108,13 +112,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe1-thumb.webp",
     "order": 1
   },
   {
     "id": "mem-6b6eb3d0",
     "originalFilename": "cafe2.jpg",
     "filename": "cafe2.jpg",
-    "src": "/assets/memories/cafe2.jpg",
+    "src": "/api/media/memories/cafe2.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -128,13 +133,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe2-thumb.webp",
     "order": 2
   },
   {
     "id": "mem-f84a9d6c",
     "originalFilename": "cafe3.jpg",
     "filename": "cafe3.jpg",
-    "src": "/assets/memories/cafe3.jpg",
+    "src": "/api/media/memories/cafe3.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -148,13 +154,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe3-thumb.webp",
     "order": 3
   },
   {
     "id": "mem-4f018a80",
     "originalFilename": "cafe4.jpg",
     "filename": "cafe4.jpg",
-    "src": "/assets/memories/cafe4.jpg",
+    "src": "/api/media/memories/cafe4.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -168,13 +175,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe4-thumb.webp",
     "order": 4
   },
   {
     "id": "mem-86f08c22",
     "originalFilename": "cafe5.jpg",
     "filename": "cafe5.jpg",
-    "src": "/assets/memories/cafe5.jpg",
+    "src": "/api/media/memories/cafe5.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -188,13 +196,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe5-thumb.webp",
     "order": 5
   },
   {
     "id": "mem-86f08c22-dup-2",
     "originalFilename": "cafe6.jpg",
     "filename": "cafe6.jpg",
-    "src": "/assets/memories/cafe6.jpg",
+    "src": "/api/media/memories/cafe6.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -208,6 +217,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe6-thumb.webp",
     "duplicateOfId": "mem-86f08c22",
     "order": 6
   },
@@ -215,7 +225,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "id": "mem-7aa3a193",
     "originalFilename": "cafe outside1.jpg",
     "filename": "cafe outside1.jpg",
-    "src": "/assets/memories/cafe%20outside1.jpg",
+    "src": "/api/media/memories/cafe%20outside1.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -229,13 +239,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe-outside1-thumb.webp",
     "order": 7
   },
   {
     "id": "mem-7aa3a193-dup-2",
     "originalFilename": "cafe outside2.jpg",
     "filename": "cafe outside2.jpg",
-    "src": "/assets/memories/cafe%20outside2.jpg",
+    "src": "/api/media/memories/cafe%20outside2.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -249,6 +260,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe-outside2-thumb.webp",
     "duplicateOfId": "mem-7aa3a193",
     "order": 8
   },
@@ -256,7 +268,7 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "id": "mem-cf975d26",
     "originalFilename": "cafe outside3.jpg",
     "filename": "cafe outside3.jpg",
-    "src": "/assets/memories/cafe%20outside3.jpg",
+    "src": "/api/media/memories/cafe%20outside3.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -270,13 +282,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe-outside3-thumb.webp",
     "order": 9
   },
   {
     "id": "mem-6538f9d0",
     "originalFilename": "cafe outside4.jpg",
     "filename": "cafe outside4.jpg",
-    "src": "/assets/memories/cafe%20outside4.jpg",
+    "src": "/api/media/memories/cafe%20outside4.jpg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -290,13 +303,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1080,
     "height": 1920,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe-outside4-thumb.webp",
     "order": 10
   },
   {
     "id": "mem-bc01258a",
     "originalFilename": "cafe outside.jpeg",
     "filename": "cafe outside.jpeg",
-    "src": "/assets/memories/cafe%20outside.jpeg",
+    "src": "/api/media/memories/cafe%20outside.jpeg",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -310,13 +324,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 945,
     "height": 2048,
     "format": "JPEG",
+    "thumbnail": "/api/media/derived/memories/cafe-outside-thumb.webp",
     "order": 11
   },
   {
     "id": "mem-9b274f05",
     "originalFilename": "cafevvid1.mp4",
     "filename": "cafevvid1.mp4",
-    "src": "/assets/memories/cafevvid1.mp4",
+    "src": "/api/media/memories/cafevvid1.mp4",
     "locationId": "dar-el-anbar",
     "type": "video",
     "role": "personal-video",
@@ -331,13 +346,14 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "height": 656,
     "durationSeconds": 6.18,
     "format": "MP4 (h264)",
+    "poster": "/api/media/derived/memories/cafevvid1-poster.webp",
     "order": 12
   },
   {
     "id": "mem-bed9fc9d",
     "originalFilename": "cafe anime 1.webp",
     "filename": "cafe anime 1.webp",
-    "src": "/assets/memories/cafe%20anime%201.webp",
+    "src": "/api/media/memories/cafe%20anime%201.webp",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -351,14 +367,15 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
-    "thumbnail": "/assets/derived/memories/cafe-anime-1.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-1-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-1.webp",
     "order": 13
   },
   {
     "id": "mem-0d86fd97",
     "originalFilename": "cafe anime 2.webp",
     "filename": "cafe anime 2.webp",
-    "src": "/assets/memories/cafe%20anime%202.webp",
+    "src": "/api/media/memories/cafe%20anime%202.webp",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -372,14 +389,15 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
-    "thumbnail": "/assets/derived/memories/cafe-anime-2.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-2-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-2.webp",
     "order": 14
   },
   {
     "id": "mem-74ddd1b5",
     "originalFilename": "cafe anime 3.webp",
     "filename": "cafe anime 3.webp",
-    "src": "/assets/memories/cafe%20anime%203.webp",
+    "src": "/api/media/memories/cafe%20anime%203.webp",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -393,14 +411,15 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
-    "thumbnail": "/assets/derived/memories/cafe-anime-3.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-3-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-3.webp",
     "order": 15
   },
   {
     "id": "mem-59e4f485",
     "originalFilename": "cafe anime 4.webp",
     "filename": "cafe anime 4.webp",
-    "src": "/assets/memories/cafe%20anime%204.webp",
+    "src": "/api/media/memories/cafe%20anime%204.webp",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -414,14 +433,15 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
-    "thumbnail": "/assets/derived/memories/cafe-anime-4.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-4-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-4.webp",
     "order": 16
   },
   {
     "id": "mem-cb9a31d0",
     "originalFilename": "cafe anime 5.webp",
     "filename": "cafe anime 5.webp",
-    "src": "/assets/memories/cafe%20anime%205.webp",
+    "src": "/api/media/memories/cafe%20anime%205.webp",
     "locationId": "dar-el-anbar",
     "type": "image",
     "role": "personal-memory",
@@ -435,22 +455,24 @@ export const MEDIA_ASSETS: readonly MediaAsset[] = [
     "width": 1024,
     "height": 1536,
     "format": "WEBP (PNG-encoded)",
-    "thumbnail": "/assets/derived/memories/cafe-anime-5.webp",
+    "thumbnail": "/api/media/derived/memories/cafe-anime-5-thumb.webp",
+    "previewSrc": "/api/media/derived/memories/cafe-anime-5.webp",
     "order": 17
   }
 ] as const;
 
 export const OPTIONAL_VIDEO_EXISTS: Record<string, boolean> = {
-  "/assets/videos/locations/bab-saadoon.mp4": false,
-  "/assets/videos/locations/dar-el-anbar.mp4": false,
-  "/assets/videos/locations/birthday-sfax.mp4": false,
-  "/assets/videos/locations/casino-night.mp4": false,
-  "/assets/videos/final/Our%20Journey%20Together.mp4": true,
-  "/assets/derived/videos/our-journey-720p.mp4": true
+  "/api/media/videos/locations/bab-saadoon.mp4": false,
+  "/api/media/videos/locations/dar-el-anbar.mp4": false,
+  "/api/media/videos/locations/birthday-sfax.mp4": false,
+  "/api/media/videos/locations/casino-night.mp4": false,
+  "/api/media/videos/final/Our%20Journey%20Together.mp4": true,
+  "/api/media/derived/videos/our-journey-720p.mp4": true
 };
 
 export const OPTIONAL_AUDIO_EXISTS: Record<string, boolean> = {
-  "/assets/audio/background-music.mp3": false
+  "/assets/audio/background-music.mp3": false,
+  "/api/media/audio/background-music.mp3": false
 };
 
 export function getMediaByLocation(

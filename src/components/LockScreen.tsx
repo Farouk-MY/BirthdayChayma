@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   AlertTriangle,
@@ -57,35 +57,15 @@ export function LockScreen() {
   >("idle");
   const [serverConfigured, setServerConfigured] = useState<boolean | null>(null);
   const [devBypassAvailable, setDevBypassAvailable] = useState(false);
+  const resetTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/vault/session", { credentials: "same-origin" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then(
-        (
-          data: {
-            configured?: boolean;
-            authenticated?: boolean;
-            devBypassAvailable?: boolean;
-          } | null
-        ) => {
-          if (!active || !data) return;
-          setServerConfigured(Boolean(data.configured));
-          setDevBypassAvailable(Boolean(data.devBypassAvailable));
-          if (data.authenticated) {
-            setStatus("unlocked");
-            setTimeout(() => unlockSuccess(), 550);
-          }
-        }
-      )
-      .catch(() => {
-        if (active) setServerConfigured(false);
-      });
     return () => {
-      active = false;
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
     };
-  }, [unlockSuccess]);
+  }, []);
 
   const validateCode = useCallback(
     async (code: string) => {
@@ -109,6 +89,14 @@ export function LockScreen() {
         }
 
         if (res.status === 503) {
+          try {
+            const payload = (await res.json()) as {
+              devBypassAvailable?: boolean;
+            };
+            setDevBypassAvailable(Boolean(payload.devBypassAvailable));
+          } catch {
+            // Ignore malformed response
+          }
           setServerConfigured(false);
           setStatus("unconfigured");
           setTimeout(() => {
@@ -133,7 +121,11 @@ export function LockScreen() {
         soundEngine.playVaultError();
         setStatus("error");
         setWrongAttempts((prev) => prev + 1);
-        setTimeout(() => {
+        if (resetTimerRef.current !== null) {
+          window.clearTimeout(resetTimerRef.current);
+        }
+        resetTimerRef.current = window.setTimeout(() => {
+          resetTimerRef.current = null;
           setDigits("");
           setActiveDigit(null);
           setStatus("idle");
@@ -153,18 +145,28 @@ export function LockScreen() {
 
   const pushDigit = useCallback(
     (d: string) => {
-      if (status !== "idle") return;
+      if (status !== "idle" && status !== "error") return;
       const num = Number(d);
       if (Number.isNaN(num)) return;
+
+      const recoveringFromError = status === "error";
+      if (recoveringFromError) {
+        if (resetTimerRef.current !== null) {
+          window.clearTimeout(resetTimerRef.current);
+          resetTimerRef.current = null;
+        }
+        setStatus("idle");
+      }
 
       soundEngine.unlockFromGesture();
       soundEngine.playDialTick(num);
 
       setDigits((prev) => {
-        if (prev.length >= EXPECTED_LENGTH) return prev;
-        const next = prev + d;
+        const base = recoveringFromError ? "" : prev;
+        if (base.length >= EXPECTED_LENGTH) return base;
+        const next = base + d;
         setActiveDigit(num);
-        setDialAngle((angle) => computeNextDialAngle(angle, num, prev.length));
+        setDialAngle((angle) => computeNextDialAngle(angle, num, base.length));
         if (next.length === EXPECTED_LENGTH) {
           setTimeout(() => {
             void validateCode(next);

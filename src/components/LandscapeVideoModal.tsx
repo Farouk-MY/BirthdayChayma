@@ -62,6 +62,7 @@ function LandscapeVideoModalContent({
   const isPortraitPhone = checkPortraitPhone(viewport, requireLandscapeOnMobile);
 
   useEffect(() => {
+    const prevFocused = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
 
     const syncViewport = () => {
@@ -86,6 +87,20 @@ function LandscapeVideoModalContent({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
+      } else if (e.key === "Tab" && containerRef.current) {
+        const focusables = containerRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], [controls], [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -116,6 +131,7 @@ function LandscapeVideoModalContent({
       } catch {
         // Safe fallback when browser restricts orientation unlock
       }
+      prevFocused?.focus?.();
     };
   }, [onClose, requireLandscapeOnMobile]);
 

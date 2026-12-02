@@ -30,6 +30,8 @@ export interface UiTranslations {
     musicAndSfx: string;
     muteAria: string;
     enableAria: string;
+    volumeAria: string;
+    controlsAria: string;
   };
   loader: {
     ariaLabel: string;
@@ -81,6 +83,9 @@ export interface UiTranslations {
     focusMedallionAria: (label: string) => string;
     desktopIdleWhisper: string;
     plaqueChapterPrefix: string;
+    constellationAria: string;
+    lockVault: string;
+    lockVaultAria: string;
   };
   navigation: {
     ariaLabel: string;
@@ -122,6 +127,7 @@ export interface UiTranslations {
     collectionAria: string;
     original: string;
     illustrated: string;
+    originalBadge: string;
     illustratedBadge: string;
     needsReviewBadge: string;
     reviewLocationNote: string;
@@ -172,6 +178,11 @@ export interface UiTranslations {
     watchInWidescreen: string;
     revisitAnyChapter: string;
     filmSlotReady: (src: string) => string;
+    envelopeSealedBadge: string;
+    envelopePromptTitle: string;
+    envelopePromptSubtitle: string;
+    openEnvelopeBtn: string;
+    envelopeSealAria: string;
   };
   fallback: {
     unsupportedSubtitle: string;
@@ -182,6 +193,7 @@ export interface UiTranslations {
     visited: string;
     openChapter: string;
     openBirthdayLetterCta: string;
+    constellationAria: string;
   };
 }
 
@@ -194,7 +206,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
     switchLocaleShort: "TN",
     switchLocaleAria: "Switch language to Tunisian Arabic",
     meta: {
-      title: "Our Little Universe — Four Chapters. Countless Little Memories.",
+      title: "A Birthday Written in the Stars — Four Chapters. Countless Little Memories.",
       description:
         "A bilingual interactive 3D memory storybook celebrating four real memories across Tunis and Sfax.",
     },
@@ -217,15 +229,17 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       musicAndSfx: "Music & SFX",
       muteAria: "Mute sound effects and music",
       enableAria: "Enable sound effects and music",
+      volumeAria: "Sound volume",
+      controlsAria: "Audio settings",
     },
     loader: {
-      ariaLabel: "Loading Our Little Universe",
-      eyebrow: "Our Little Universe",
+      ariaLabel: "Loading A Birthday Written in the Stars",
+      eyebrow: "A Birthday Written in the Stars",
       forRecipient: "For Vampira",
       phrases: [
         "Exploring the four chapters...",
         "Lighting the moon over Sfax...",
-        "Opening our little universe for Vampira...",
+        "Opening A Birthday Written in the Stars for Vampira...",
       ],
     },
     loadingScreen: {
@@ -247,7 +261,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       reset: "Reset",
       deleteLastDigit: "Delete Last Digit",
       vaultUnlocked: "Vault Unlocked",
-      openingUniverse: "Opening your birthday universe...",
+      openingUniverse: "Opening A Birthday Written in the Stars...",
       serverUnconfiguredTitle: "Server Vault Not Configured",
       serverUnconfiguredDesc:
         "Set VAULT_PASSCODE and VAULT_SESSION_SECRET on the server to activate passcode verification.",
@@ -275,8 +289,11 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       nextMedallionAria: "Next memory medallion",
       focusMedallionAria: (label) => `Focus ${label}`,
       desktopIdleWhisper:
-        "Select a glowing memory medallion to open a chapter · Drag gently for 3D depth",
+        "Select a star in the constellation or drag gently for 3D depth",
       plaqueChapterPrefix: "CHAPTER",
+      constellationAria: "Memory constellation chapters",
+      lockVault: "Lock",
+      lockVaultAria: "Lock memory vault",
     },
     navigation: {
       ariaLabel: "Memory chapters navigation",
@@ -319,6 +336,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       collectionAria: "Photograph collection",
       original: "Original",
       illustrated: "Illustrated",
+      originalBadge: "Original Photo",
       illustratedBadge: "Illustrated · Needs review",
       needsReviewBadge: "Needs review",
       reviewLocationNote: "Location pending review",
@@ -372,6 +390,11 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       watchInWidescreen: "Watch in Widescreen Cinema",
       revisitAnyChapter: "Revisit Any Chapter",
       filmSlotReady: (src) => `Film slot ready at ${src}`,
+      envelopeSealedBadge: "Sealed Birthday Letter",
+      envelopePromptTitle: "For Vampira",
+      envelopePromptSubtitle: "Four chapters unlocked — break the wax seal when you are ready.",
+      openEnvelopeBtn: "Open Letter",
+      envelopeSealAria: "Open sealed birthday letter",
     },
     fallback: {
       unsupportedSubtitle: "2D Storybook Mode (WebGL unavailable)",
@@ -383,6 +406,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       visited: "Visited",
       openChapter: "Open Chapter",
       openBirthdayLetterCta: "Open Birthday Letter",
+      constellationAria: "Memory constellation overview",
     },
   },
   tn: {
@@ -393,7 +417,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
     switchLocaleShort: "EN",
     switchLocaleAria: "بدّل اللغة للإنجليزية",
     meta: {
-      title: "عالمنا الصغير — أربع فصول، وذكريات صغيرة ما تتنساش.",
+      title: "عيد ميلاد مكتوب بين النجوم — أربع فصول، وذكريات صغيرة ما تتنساش.",
       description:
         "تجربة ذكريات تفاعلية ثلاثية الأبعاد بالعربي التونسي والإنجليزية لأربع فصول حقيقية بين تونس وصفاقس.",
     },
@@ -416,15 +440,17 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       musicAndSfx: "الصوت والموسيقى",
       muteAria: "اطفي الصوت والموسيقى",
       enableAria: "شغّل الصوت والموسيقى",
+      volumeAria: "درجة الصوت",
+      controlsAria: "إعدادات الصوت",
     },
     loader: {
-      ariaLabel: "جاري تحضير عالمنا الصغير",
-      eyebrow: "عالمنا الصغير",
+      ariaLabel: "جاري تحضير عيد ميلاد مكتوب بين النجوم",
+      eyebrow: "عيد ميلاد مكتوب بين النجوم",
       forRecipient: "لـ Vampira",
       phrases: [
         "نحضّروا في الفصول الأربعة...",
         "نضوّيو القمر فوق صفاقس...",
-        "نفتحوا عالمنا الصغير لـ Vampira...",
+        "نفتحوا عيد ميلاد مكتوب بين النجوم لـ Vampira...",
       ],
     },
     loadingScreen: {
@@ -445,7 +471,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       reset: "امسح",
       deleteLastDigit: "امسح آخر رقم",
       vaultUnlocked: "تفتحت الخزنة",
-      openingUniverse: "قاعدين نفتحوا في عالم عيد ميلادك...",
+      openingUniverse: "قاعدين نفتحوا في عيد ميلاد مكتوب بين النجوم...",
       serverUnconfiguredTitle: "الرمز مازال موش مضبوط على السيرفر",
       serverUnconfiguredDesc:
         "لازم تحط VAULT_PASSCODE و VAULT_SESSION_SECRET على السيرفر باش تخدم الحماية.",
@@ -457,7 +483,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       ariaLabel: "البداية",
       badge: "عيد ميلاد سعيد يا Vampira",
       chaptersAria: "الفصول الأربعة",
-      enterCta: "ادخل للعالم الصغير",
+      enterCta: "ادخل لعالمنا",
       footerHint:
         "اكتشف الفصول الأربعة، تفرّج في التصاور الحقيقية، وافتح رسالة عيد الميلاد",
     },
@@ -472,8 +498,11 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       nextMedallionAria: "الفصل اللي بعدو",
       focusMedallionAria: (label) => `ركّز على ${label}`,
       desktopIdleWhisper:
-        "انزل على أي فصل باش تدخل للحكاية · حرّك بلطف باش تستمتع بالمشهد",
+        "انزل على أي نجمة في الرحلة ولا حرّك المشهد بلطف باش تشوف الفصول",
       plaqueChapterPrefix: "الفصل",
+      constellationAria: "نجمات رحلة الذكريات",
+      lockVault: "اقفل",
+      lockVaultAria: "اقفل الخزنة",
     },
     navigation: {
       ariaLabel: "التنقل بين الفصول",
@@ -516,6 +545,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       collectionAria: "مجموعة التصاور",
       original: "الأصلية",
       illustrated: "المرسومة",
+      originalBadge: "تصويرة حقيقية",
       illustratedBadge: "مرسومة · للمراجعة",
       needsReviewBadge: "للمراجعة",
       reviewLocationNote: "البلاصة مازالت للمراجعة",
@@ -567,6 +597,11 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       watchInWidescreen: "تفرّج بوضعية الشاشة العريضة",
       revisitAnyChapter: "عاود اكتشف أي فصل",
       filmSlotReady: (src) => `مساحة الفيديو حاضرة في ${src}`,
+      envelopeSealedBadge: "رسالة عيد ميلاد مختومة",
+      envelopePromptTitle: "إلى Vampira",
+      envelopePromptSubtitle: "تفتحت الفصول الأربعة — فضّ الختم وقت ما تحبّ تقراها.",
+      openEnvelopeBtn: "افتح الرسالة",
+      envelopeSealAria: "افتح رسالة عيد الميلاد المختومة",
     },
     fallback: {
       unsupportedSubtitle: "نسخة القصة 2D (المتصفّح ما يدعمش 3D)",
@@ -577,6 +612,7 @@ export const TRANSLATIONS: Record<Locale, UiTranslations> = {
       visited: "مفتوح",
       openChapter: "افتح الفصل",
       openBirthdayLetterCta: "افتح رسالة عيد الميلاد",
+      constellationAria: "خريطة نجمات الذكريات",
     },
   },
 };

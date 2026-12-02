@@ -5,7 +5,6 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { LOCATIONS } from "@/src/data/locations";
 import { getLocalizedChapters } from "@/src/i18n/content";
-import { TRANSLATIONS } from "@/src/i18n/translations";
 import {
   FloatingStardust,
   LivingPaintedMesh,
@@ -13,7 +12,6 @@ import {
 } from "@/src/world/components/CinematicStage";
 import {
   createGlowSpriteTexture,
-  createMedallionPlaqueTexture,
   seededRandom,
 } from "@/src/world/utils/proceduralTextures";
 import type {
@@ -28,6 +26,12 @@ interface HubSceneProps {
   visitedLocations: LocationId[];
   onSelectLocation: (id: LocationId) => void;
   onHoverChapter?: (chapter: ChapterConfig | null) => void;
+  hoveredChapterId?: LocationId | null;
+  onProjectPlaques?: (
+    coords: Partial<
+      Record<LocationId, { x: number; y: number; visible: boolean }>
+    >
+  ) => void;
   mobileHubIndex?: number;
   onChangeMobileIndex?: (index: number) => void;
   quality: DeviceQuality;
@@ -35,12 +39,12 @@ interface HubSceneProps {
 
 const PORTAL_ARC: Record<
   LocationId,
-  { pos: [number, number, number]; rotY: number }
+  { pos: [number, number, number]; rotY: number; desktopUCenter: number }
 > = {
-  "bab-saadoun": { pos: [-4.15, 0.2, 0.72], rotY: 0.24 },
-  "dar-el-anbar": { pos: [-1.42, 0.55, -0.25], rotY: 0.08 },
-  "birthday-sfax": { pos: [1.42, 0.55, -0.25], rotY: -0.08 },
-  "casino-corniche": { pos: [4.15, 0.2, 0.72], rotY: -0.24 },
+  "bab-saadoun": { pos: [-4.15, 0.2, 0.72], rotY: 0.24, desktopUCenter: 0.54 },
+  "dar-el-anbar": { pos: [-1.42, 0.55, -0.25], rotY: 0.08, desktopUCenter: 0.55 },
+  "birthday-sfax": { pos: [1.42, 0.55, -0.25], rotY: -0.08, desktopUCenter: 0.5 },
+  "casino-corniche": { pos: [4.15, 0.2, 0.72], rotY: -0.24, desktopUCenter: 0.52 },
 };
 
 function getMobileCarouselPose(
@@ -66,7 +70,6 @@ function getMobileCarouselPose(
 
 function MemoryPortal({
   chapter,
-  locale,
   chapterIndex,
   visited,
   glowSprite,
@@ -75,10 +78,10 @@ function MemoryPortal({
   onSelect,
   onFocusMobileIndex,
   onHover,
+  externalHovered = false,
   reducedMotion,
 }: {
   chapter: ChapterConfig;
-  locale: Locale;
   chapterIndex: number;
   visited: boolean;
   glowSprite: THREE.Texture;
@@ -87,6 +90,7 @@ function MemoryPortal({
   onSelect: (id: LocationId) => void;
   onFocusMobileIndex?: (idx: number) => void;
   onHover: (chapter: ChapterConfig | null) => void;
+  externalHovered?: boolean;
   reducedMotion: boolean;
 }) {
   const artworkTex = useSceneTexture(
@@ -95,43 +99,36 @@ function MemoryPortal({
   const groupRef = useRef<THREE.Group>(null);
   const orbitRingRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
+  const isHovered = hovered || externalHovered;
 
   const lensGeo = useMemo(() => {
-    const geo = new THREE.CircleGeometry(1.03, 48);
+    const geo = new THREE.CircleGeometry(1.03, 56);
+    const uv = geo.attributes.uv;
     if (isMobile) {
       // Crop square 1:1 central window vertically from the 9:16 portrait texture (768/1376 ≈ 0.5581)
-      const uv = geo.attributes.uv;
       const vSpan = 768 / 1376;
       const vOffset = 0.22;
       for (let i = 0; i < uv.count; i++) {
         uv.setY(i, vOffset + uv.getY(i) * vSpan);
       }
-      uv.needsUpdate = true;
+    } else {
+      // Crop square 1:1 focal window horizontally from 1376x768 landscape artwork so people are never squished
+      const uSpan = 768 / 1376;
+      const center = PORTAL_ARC[chapter.id].desktopUCenter;
+      const uOffset = Math.min(1 - uSpan, Math.max(0, center - uSpan / 2));
+      for (let i = 0; i < uv.count; i++) {
+        uv.setX(i, uOffset + uv.getX(i) * uSpan);
+      }
     }
+    uv.needsUpdate = true;
     return geo;
-  }, [isMobile]);
-
-  const chapterPrefix = TRANSLATIONS[locale].hub.plaqueChapterPrefix;
-  const isRtl = locale === "tn";
-
-  const plaqueTex = useMemo(
-    () =>
-      createMedallionPlaqueTexture(
-        chapter.chapterNumber,
-        chapter.hubLabel,
-        visited,
-        chapterPrefix,
-        isRtl
-      ),
-    [chapter.chapterNumber, chapter.hubLabel, chapterPrefix, isRtl, visited]
-  );
+  }, [chapter.id, isMobile]);
 
   useEffect(() => {
     return () => {
       lensGeo.dispose();
-      plaqueTex.dispose();
     };
-  }, [lensGeo, plaqueTex]);
+  }, [lensGeo]);
 
   const desktopPlacement = PORTAL_ARC[chapter.id];
   const mobilePose = getMobileCarouselPose(chapterIndex, mobileHubIndex);
@@ -170,7 +167,7 @@ function MemoryPortal({
     }
 
     const baseScale = isMobile ? mobilePose.scale : 1.0;
-    const targetScale = baseScale * (hovered ? 1.09 : 1.0);
+    const targetScale = baseScale * (isHovered ? 1.09 : 1.0);
     groupRef.current.scale.lerp(
       new THREE.Vector3(targetScale, targetScale, targetScale),
       0.14
@@ -207,14 +204,14 @@ function MemoryPortal({
         <planeGeometry args={[3.15, 3.15]} />
         <meshBasicMaterial
           map={glowSprite}
-          color={hovered || (isMobile && isFront) ? "#ffd88a" : chapter.accentColor}
+          color={isHovered || (isMobile && isFront) ? "#ffd88a" : chapter.accentColor}
           transparent
           opacity={
             isMobile
               ? isFront
                 ? 0.48
                 : 0.14
-              : hovered
+              : isHovered
                 ? 0.52
                 : visited
                   ? 0.3
@@ -235,11 +232,17 @@ function MemoryPortal({
       <mesh position={[0, 0, -0.01]}>
         <torusGeometry args={[1.08, 0.07, 18, 48]} />
         <meshStandardMaterial
-          color={hovered || (isMobile && isFront) ? "#ffe5a8" : "#d9a452"}
+          color={isHovered || (isMobile && isFront) ? "#ffe5a8" : "#d9a452"}
           metalness={0.82}
           roughness={0.22}
-          emissive={hovered || visited || (isMobile && isFront) ? "#a86b24" : "#000000"}
-          emissiveIntensity={hovered ? 0.45 : isFront ? 0.28 : 0.12}
+          emissive={
+            isHovered || visited || (isMobile && isFront)
+              ? chapter.id === "birthday-sfax"
+                ? "#9e2938"
+                : "#a86b24"
+              : "#000000"
+          }
+          emissiveIntensity={isHovered ? 0.48 : isFront ? 0.28 : 0.12}
         />
       </mesh>
 
@@ -247,49 +250,109 @@ function MemoryPortal({
       <mesh ref={orbitRingRef} position={[0, 0, -0.03]}>
         <torusGeometry args={[1.25, 0.014, 8, 48]} />
         <meshBasicMaterial
-          color={chapter.accentColor}
+          color={
+            chapter.id === "casino-corniche" && visited
+              ? "#cfe2ff"
+              : chapter.accentColor
+          }
           transparent
-          opacity={hovered || (isMobile && isFront) ? 0.8 : 0.28}
+          opacity={isHovered || (isMobile && isFront) ? 0.86 : 0.3}
         />
       </mesh>
 
-      {/* Painted Scene Artwork Lens */}
-      <mesh geometry={lensGeo} position={[0, 0, 0]}>
+      {/* Constellation Node Star perched at crown of medallion */}
+      <group position={[0, 1.38, 0.06]}>
+        <sprite scale={[visited ? 0.56 : 0.4, visited ? 0.56 : 0.4, 1]}>
+          <spriteMaterial
+            map={glowSprite}
+            color={
+              chapter.id === "casino-corniche"
+                ? "#d6e7ff"
+                : visited
+                  ? "#ffd884"
+                  : chapter.accentColor
+            }
+            transparent
+            opacity={isHovered || visited || (isMobile && isFront) ? 0.92 : 0.48}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </sprite>
+        <mesh>
+          <octahedronGeometry args={[visited ? 0.07 : 0.05, 0]} />
+          <meshStandardMaterial
+            color={visited ? "#fff6d6" : chapter.accentColor}
+            emissive={visited ? "#ffd06b" : chapter.accentColor}
+            emissiveIntensity={visited || isHovered ? 1.1 : 0.5}
+          />
+        </mesh>
+        {visited && (
+          <mesh>
+            <ringGeometry args={[0.105, 0.13, 24]} />
+            <meshBasicMaterial
+              color={chapter.id === "casino-corniche" ? "#cfe2ff" : "#f5ca74"}
+              transparent
+              opacity={0.82}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        )}
+      </group>
+
+      {/* Painted Scene Artwork Lens (crisp un-hazed artwork) */}
+      <mesh geometry={lensGeo} position={[0, 0, 0.004]}>
         {artworkTex ? (
           <meshBasicMaterial map={artworkTex} toneMapped={false} />
         ) : (
           <meshStandardMaterial color="#18243b" />
         )}
       </mesh>
-
-      {/* Subtle Domed Glass Sheen */}
-      <mesh position={[0, 0, 0.018]}>
-        <circleGeometry args={[1.02, 40]} />
-        <meshPhysicalMaterial
-          color="#ffffff"
-          transparent
-          opacity={hovered ? 0.1 : 0.06}
-          roughness={0.12}
-          metalness={0.05}
-          clearcoat={1}
-          depthWrite={false}
-        />
-      </mesh>
-
-      {/* Crisp Etched Velvet & Gold Nameplate below Medallion (desktop only so sea remains open on mobile) */}
-      {!isMobile && (
-        <mesh position={[0, -1.42, 0.04]}>
-          <planeGeometry args={[1.76, 0.44]} />
-          <meshBasicMaterial
-            map={plaqueTex}
-            transparent
-            opacity={1}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
     </group>
   );
+}
+
+interface SkyConstellationSegment {
+  curve: THREE.CatmullRomCurve3;
+  lineGeo: THREE.TubeGeometry;
+  beads: { pos: THREE.Vector3; isCenter: boolean }[];
+  fromId: LocationId;
+  toId: LocationId;
+}
+
+function buildSkyConstellationSegment(
+  start: THREE.Vector3,
+  end: THREE.Vector3,
+  midOffset: [number, number, number],
+  fromId: LocationId,
+  toId: LocationId,
+  trimMargin: number,
+  beadTs: readonly number[],
+  tubeRadius: number
+): SkyConstellationSegment {
+  const mid = new THREE.Vector3(
+    (start.x + end.x) * 0.5 + midOffset[0],
+    Math.max(start.y, end.y) + midOffset[1],
+    (start.z + end.z) * 0.5 + midOffset[2]
+  );
+  const fullCurve = new THREE.CatmullRomCurve3([start, mid, end]);
+  const arcPts: THREE.Vector3[] = [];
+  const steps = 20;
+  for (let s = 0; s <= steps; s++) {
+    const t = trimMargin + (1 - trimMargin * 2) * (s / steps);
+    arcPts.push(fullCurve.getPointAt(t));
+  }
+  const trimmedCurve = new THREE.CatmullRomCurve3(arcPts);
+  const beads = beadTs.map((t, i) => ({
+    pos: fullCurve.getPointAt(t),
+    isCenter: i === Math.floor(beadTs.length / 2),
+  }));
+  return {
+    curve: fullCurve,
+    lineGeo: new THREE.TubeGeometry(trimmedCurve, 32, tubeRadius, 6, false),
+    beads,
+    fromId,
+    toId,
+  };
 }
 
 export default function HubScene({
@@ -297,11 +360,14 @@ export default function HubScene({
   visitedLocations,
   onSelectLocation,
   onHoverChapter,
+  hoveredChapterId = null,
+  onProjectPlaques,
   mobileHubIndex = 0,
   onChangeMobileIndex,
   quality,
 }: HubSceneProps) {
   const chapters = useMemo(() => getLocalizedChapters(locale), [locale]);
+  const projVecRef = useRef(new THREE.Vector3());
   const skyTex = useSceneTexture(
     quality.isMobile
       ? "/assets/derived/scenes/mobile/hub-sky.webp"
@@ -329,18 +395,72 @@ export default function HubScene({
     return geo;
   }, [quality.isMobile]);
 
-  const constellationCurve = useMemo(() => {
-    const pts = LOCATIONS.map((l) => {
-      const p = PORTAL_ARC[l.id].pos;
-      return new THREE.Vector3(p[0], p[1] - 0.05, p[2] - 0.18);
-    });
-    return new THREE.CatmullRomCurve3(pts);
+  const constellationSegments = useMemo(() => {
+    const segs: SkyConstellationSegment[] = [];
+    for (let i = 0; i < LOCATIONS.length - 1; i++) {
+      const a = LOCATIONS[i];
+      const b = LOCATIONS[i + 1];
+      const pa = PORTAL_ARC[a.id].pos;
+      const pb = PORTAL_ARC[b.id].pos;
+      // Anchor smoothly to each medallion's overhead Crown Star (y + 1.38)
+      const start = new THREE.Vector3(pa[0], pa[1] + 1.38, pa[2] + 0.04);
+      const end = new THREE.Vector3(pb[0], pb[1] + 1.38, pb[2] + 0.04);
+      const isCenterSpan = i === 1;
+      segs.push(
+        buildSkyConstellationSegment(
+          start,
+          end,
+          [0, isCenterSpan ? 0.38 : 0.24, isCenterSpan ? -0.14 : -0.06],
+          a.id,
+          b.id,
+          0.09,
+          [0.18, 0.29, 0.4, 0.5, 0.6, 0.71, 0.82],
+          0.0042
+        )
+      );
+    }
+    return segs;
   }, []);
 
-  const constellationTubeGeo = useMemo(
-    () => new THREE.TubeGeometry(constellationCurve, 64, 0.022, 8, false),
-    [constellationCurve]
+  const mobileStarPositions = useMemo(
+    () =>
+      LOCATIONS.map((_, i) => {
+        const x = (i - 1.5) * 0.72;
+        const y = i === 1 || i === 2 ? 2.31 : 2.22;
+        return new THREE.Vector3(x, y, 0.26);
+      }),
+    []
   );
+
+  const mobileConstellationSegments = useMemo(() => {
+    const segs: SkyConstellationSegment[] = [];
+    for (let i = 0; i < LOCATIONS.length - 1; i++) {
+      segs.push(
+        buildSkyConstellationSegment(
+          mobileStarPositions[i],
+          mobileStarPositions[i + 1],
+          [0, i === 1 ? 0.09 : 0.06, -0.02],
+          LOCATIONS[i].id,
+          LOCATIONS[i + 1].id,
+          0.16,
+          [0.32, 0.5, 0.68],
+          0.0038
+        )
+      );
+    }
+    return segs;
+  }, [mobileStarPositions]);
+
+  const constellationCurve = useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    constellationSegments.forEach((seg, segIdx) => {
+      const samples = segIdx === 0 ? [0, 0.33, 0.66, 1] : [0.33, 0.66, 1];
+      for (const s of samples) {
+        pts.push(seg.curve.getPointAt(s));
+      }
+    });
+    return new THREE.CatmullRomCurve3(pts);
+  }, [constellationSegments]);
 
   const starPositions = useMemo(() => {
     const rand = seededRandom(777);
@@ -356,16 +476,43 @@ export default function HubScene({
   useEffect(() => {
     return () => {
       skyGeo.dispose();
-      constellationTubeGeo.dispose();
+      constellationSegments.forEach((s) => s.lineGeo.dispose());
+      mobileConstellationSegments.forEach((s) => s.lineGeo.dispose());
       glowSprite.dispose();
     };
-  }, [constellationTubeGeo, glowSprite, skyGeo]);
+  }, [constellationSegments, glowSprite, mobileConstellationSegments, skyGeo]);
 
   useFrame((state) => {
-    if (quality.reducedMotion || !pearlRef.current) return;
-    const t = (state.clock.elapsedTime * 0.11) % 1;
-    const pt = constellationCurve.getPointAt(t);
-    pearlRef.current.position.copy(pt);
+    if (!quality.reducedMotion && pearlRef.current) {
+      const t = (state.clock.elapsedTime * 0.11) % 1;
+      const pt = constellationCurve.getPointAt(t);
+      pearlRef.current.position.copy(pt);
+    }
+
+    if (!quality.isMobile && onProjectPlaques) {
+      const vec = projVecRef.current;
+      const coords: Partial<
+        Record<LocationId, { x: number; y: number; visible: boolean }>
+      > = {};
+      for (const ch of chapters) {
+        const placement = PORTAL_ARC[ch.id];
+        const bob = quality.reducedMotion
+          ? 0
+          : Math.sin(state.clock.elapsedTime * 1.1 + ch.order * 1.45) * 0.07;
+        vec.set(
+          placement.pos[0],
+          placement.pos[1] - 1.38 + bob,
+          placement.pos[2] + 0.06
+        );
+        vec.project(state.camera);
+        coords[ch.id] = {
+          visible: vec.z >= -1 && vec.z <= 1,
+          x: (vec.x * 0.5 + 0.5) * state.size.width,
+          y: (-vec.y * 0.5 + 0.5) * state.size.height,
+        };
+      }
+      onProjectPlaques(coords);
+    }
   });
 
   return (
@@ -384,11 +531,123 @@ export default function HubScene({
         fallbackColor="#0d172b"
       />
 
-      {/* Luminous Constellation Arc */}
-      {!quality.isMobile && (
-        <mesh geometry={constellationTubeGeo}>
-          <meshBasicMaterial color="#e6b86a" transparent opacity={0.42} />
-        </mesh>
+      {/* Overhead Celestial Star-Arch Constellation Connecting the 4 Crown Stars (Desktop) */}
+      {!quality.isMobile &&
+        constellationSegments.map((seg) => {
+          const lit =
+            visitedLocations.includes(seg.fromId) ||
+            visitedLocations.includes(seg.toId);
+          return (
+            <group key={`${seg.fromId}-${seg.toId}`}>
+              <mesh geometry={seg.lineGeo}>
+                <meshBasicMaterial
+                  color={lit ? "#f8d587" : "#9dbbe6"}
+                  transparent
+                  opacity={lit ? 0.52 : 0.2}
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                />
+              </mesh>
+              {seg.beads.map((bead, bIdx) => (
+                <group key={bIdx} position={bead.pos}>
+                  <sprite
+                    scale={[
+                      bead.isCenter ? 0.2 : 0.115,
+                      bead.isCenter ? 0.2 : 0.115,
+                      1,
+                    ]}
+                  >
+                    <spriteMaterial
+                      map={glowSprite}
+                      color={lit ? "#ffd884" : "#b8d0f2"}
+                      transparent
+                      opacity={
+                        bead.isCenter ? (lit ? 0.92 : 0.56) : lit ? 0.72 : 0.36
+                      }
+                      blending={THREE.AdditiveBlending}
+                      depthWrite={false}
+                    />
+                  </sprite>
+                  {bead.isCenter && (
+                    <mesh>
+                      <octahedronGeometry args={[0.024, 0]} />
+                      <meshBasicMaterial color={lit ? "#fff3cf" : "#c7daf5"} />
+                    </mesh>
+                  )}
+                </group>
+              ))}
+            </group>
+          );
+        })}
+
+      {/* Overhead Arched Celestial Constellation Strip (Mobile) */}
+      {quality.isMobile && (
+        <group>
+          {mobileConstellationSegments.map((seg, segIdx) => {
+            const lit =
+              visitedLocations.includes(seg.fromId) ||
+              visitedLocations.includes(seg.toId) ||
+              mobileHubIndex === segIdx ||
+              mobileHubIndex === segIdx + 1;
+            return (
+              <group key={`${seg.fromId}-${seg.toId}`}>
+                <mesh geometry={seg.lineGeo}>
+                  <meshBasicMaterial
+                    color={lit ? "#f8d587" : "#9dbbe6"}
+                    transparent
+                    opacity={lit ? 0.55 : 0.22}
+                    blending={THREE.AdditiveBlending}
+                    depthWrite={false}
+                  />
+                </mesh>
+                {seg.beads.map((bead, bIdx) => (
+                  <sprite
+                    key={bIdx}
+                    position={bead.pos}
+                    scale={[
+                      bead.isCenter ? 0.12 : 0.08,
+                      bead.isCenter ? 0.12 : 0.08,
+                      1,
+                    ]}
+                  >
+                    <spriteMaterial
+                      map={glowSprite}
+                      color={lit ? "#ffd884" : "#b8d0f2"}
+                      transparent
+                      opacity={lit ? 0.8 : 0.38}
+                      blending={THREE.AdditiveBlending}
+                      depthWrite={false}
+                    />
+                  </sprite>
+                ))}
+              </group>
+            );
+          })}
+          {chapters.map((ch, idx) => {
+            const isCurrent = idx === mobileHubIndex;
+            const isDone = visitedLocations.includes(ch.id);
+            return (
+              <group key={ch.id} position={mobileStarPositions[idx]}>
+                <sprite scale={[isCurrent ? 0.38 : 0.24, isCurrent ? 0.38 : 0.24, 1]}>
+                  <spriteMaterial
+                    map={glowSprite}
+                    color={isCurrent || isDone ? "#ffd884" : ch.accentColor}
+                    transparent
+                    opacity={isCurrent ? 0.92 : isDone ? 0.72 : 0.42}
+                    blending={THREE.AdditiveBlending}
+                    depthWrite={false}
+                  />
+                </sprite>
+                <mesh>
+                  <octahedronGeometry args={[isCurrent ? 0.048 : 0.032, 0]} />
+                  <meshBasicMaterial
+                    color={isCurrent ? "#fff6d6" : isDone ? "#f2c36b" : ch.accentColor}
+                  />
+                </mesh>
+              </group>
+            );
+          })}
+        </group>
       )}
 
       {/* Soft Glowing Travelling Pearl */}
@@ -410,7 +669,6 @@ export default function HubScene({
         <MemoryPortal
           key={chapter.id}
           chapter={chapter}
-          locale={locale}
           chapterIndex={idx}
           visited={visitedLocations.includes(chapter.id)}
           glowSprite={glowSprite}
@@ -419,6 +677,7 @@ export default function HubScene({
           onSelect={onSelectLocation}
           onFocusMobileIndex={onChangeMobileIndex}
           onHover={(ch) => onHoverChapter?.(ch)}
+          externalHovered={hoveredChapterId === chapter.id}
           reducedMotion={quality.reducedMotion}
         />
       ))}

@@ -38,10 +38,40 @@ const cairo = localFont({
   display: "swap",
 });
 
+const SITE_ORIGIN =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Our Little Universe — Four Chapters. Countless Little Memories.",
+  metadataBase: new URL(SITE_ORIGIN),
+  title: "A Birthday Written in the Stars — Four Chapters. Countless Little Memories.",
   description:
-    "A bilingual (English & Tunisian Derja) interactive 3D memory storybook celebrating four real memories across Tunis and Sfax.",
+    "A private bilingual interactive 3D memory storybook across Tunis and Sfax.",
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
+  openGraph: {
+    title: "A Birthday Written in the Stars",
+    description:
+      "A private bilingual interactive 3D memory storybook across Tunis and Sfax.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "A Birthday Written in the Stars",
+    description:
+      "A private bilingual interactive 3D memory storybook across Tunis and Sfax.",
+  },
+  other: {
+    google: "notranslate",
+  },
 };
 
 export const viewport: Viewport = {
@@ -55,7 +85,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       dir="ltr"
-      className={`${cormorant.variable} ${plusJakarta.variable} ${amiri.variable} ${cairo.variable} h-full antialiased`}
+      translate="no"
+      className={`notranslate ${cormorant.variable} ${plusJakarta.variable} ${amiri.variable} ${cairo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col overflow-x-hidden bg-[var(--cream)] text-[var(--ink)]">
         {children}

@@ -63,7 +63,7 @@ export function LanguageSwitcher({
   );
 }
 
-const BIDI_TOKEN_RE = /(Google Maps|Vampira|Zombie|Mikasa|عايشك)/g;
+const BIDI_TOKEN_RE = /(Google Maps|Vampira|Zombie|Mikasa|عايشة)/g;
 
 /**
  * Isolates embedded Latin brand tokens/nicknames in RTL Arabic prose and
@@ -87,14 +87,14 @@ export function BidiText({ text }: { text: string }) {
             </bdi>
           );
         }
-        if (part === "عايشك") {
+        if (part === "عايشة") {
           return (
             <bdi key={idx} dir="rtl">
               {part}
             </bdi>
           );
         }
-        return <React.Fragment key={idx}>{part}</React.Fragment>;
+        return <span key={idx}>{part}</span>;
       })}
     </>
   );

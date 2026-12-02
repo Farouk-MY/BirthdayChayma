@@ -3,56 +3,103 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Moon, Sparkles } from "lucide-react";
-import { LOCATIONS } from "@/src/data/locations";
 import { useAppState } from "@/src/app/AppState";
 import { useDeviceQuality } from "@/src/hooks/useDeviceQuality";
 import { useI18n } from "@/src/i18n/I18nContext";
 import { LivingSkyBackground } from "@/src/components/LivingSkyBackground";
 import { BidiText, LanguageSwitcher } from "@/src/components/LanguageSwitcher";
 
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(() => resolve(fallback), ms);
+    promise
+      .then((val) => {
+        window.clearTimeout(timer);
+        resolve(val);
+      })
+      .catch(() => {
+        window.clearTimeout(timer);
+        resolve(fallback);
+      });
+  });
+}
+
+function decodeImageUrl(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      if (typeof img.decode === "function") {
+        img.decode().catch(() => {}).finally(resolve);
+      } else {
+        resolve();
+      }
+    };
+    img.onerror = () => resolve();
+    img.src = src;
+  });
+}
+
 export function CinematicLoader() {
   const { finishLoading } = useAppState();
   const { isMobile, reducedMotion } = useDeviceQuality();
   const { t } = useI18n();
-  const [progress, setProgress] = useState(0);
+  const [stagePct, setStagePct] = useState(15);
   const [phraseIdx, setPhraseIdx] = useState(0);
 
   useEffect(() => {
-    const urls = isMobile
-      ? [
-          "/assets/derived/scenes/mobile/hub-sky.webp",
-          ...LOCATIONS.map((l) => l.mobileArtworkSrc),
-        ]
-      : [
-          "/assets/derived/scenes/hub-sky.webp",
-          ...LOCATIONS.map((l) => l.artworkSrc),
-        ];
-    urls.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+    let cancelled = false;
+    let finishTimer = 0;
 
-    const durationMs = reducedMotion ? 450 : 2200;
-    const start = performance.now();
-    let rafId = 0;
+    async function runMilestones() {
+      // Stage 1: Typography & base stylesheet readiness
+      setStagePct(28);
+      setPhraseIdx(0);
+      const fontsReady =
+        typeof document !== "undefined" && document.fonts?.ready
+          ? document.fonts.ready.then(() => undefined)
+          : Promise.resolve();
+      await withTimeout(fontsReady, 1100, undefined);
+      if (cancelled) return;
 
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
-      setProgress(pct);
-      if (pct < 40) setPhraseIdx(0);
-      else if (pct < 78) setPhraseIdx(1);
-      else setPhraseIdx(2);
+      // Stage 2: Atmospheric night horizon image decode (safe public sky only)
+      setStagePct(64);
+      setPhraseIdx(1);
+      const skySrc = isMobile
+        ? "/assets/derived/scenes/mobile/hub-sky.webp"
+        : "/assets/derived/scenes/hub-sky.webp";
+      await withTimeout(decodeImageUrl(skySrc), 1600, undefined);
+      if (cancelled) return;
 
-      if (elapsed < durationMs) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setTimeout(() => finishLoading(), 180);
+      // Stage 3: Ensure every fresh launch starts locked cleanly on Lock Screen
+      setStagePct(92);
+      setPhraseIdx(2);
+      try {
+        await withTimeout(
+          fetch("/api/vault/logout", {
+            method: "POST",
+            credentials: "same-origin",
+          }),
+          1200,
+          null
+        );
+      } catch {
+        // Ignore network errors while enforcing lock screen
       }
-    };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+      if (cancelled) return;
+      setStagePct(100);
+      finishTimer = window.setTimeout(() => {
+        if (!cancelled) {
+          finishLoading();
+        }
+      }, reducedMotion ? 40 : 120);
+    }
+
+    void runMilestones();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(finishTimer);
+    };
   }, [finishLoading, isMobile, reducedMotion]);
 
   return (
@@ -69,47 +116,58 @@ export function CinematicLoader() {
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.55 }}
-        className="relative z-10 flex w-full max-w-sm flex-col items-center text-center"
+        transition={{ duration: 0.45 }}
+        className="relative z-10 flex w-full max-w-md flex-col items-center text-center"
       >
         {/* Rotating golden celestial ring */}
-        <div className="relative mb-7 flex h-24 w-24 items-center justify-center">
-          <div
-            className="absolute inset-0 rounded-full border border-amber-200/30 border-t-amber-300 animate-spin"
-            style={{ animationDuration: reducedMotion ? "0s" : "3.8s" }}
+        <div className="relative mb-6 flex h-28 w-28 items-center justify-center">
+          <motion.div
+            animate={reducedMotion ? undefined : { rotate: 360 }}
+            transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-0 rounded-full border border-dashed border-amber-300/45"
           />
-          <div
-            className="absolute inset-2.5 rounded-full border border-sky-200/20 border-b-sky-200/80 animate-spin"
-            style={{
-              animationDuration: reducedMotion ? "0s" : "6s",
-              animationDirection: "reverse",
-            }}
+          <motion.div
+            animate={reducedMotion ? undefined : { rotate: -360 }}
+            transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-2.5 rounded-full border border-amber-200/30"
           />
-          <Moon className="h-7 w-7 text-amber-200" aria-hidden="true" />
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-amber-300/50 bg-[#0d172c]/90 text-amber-200 shadow-[0_0_40px_rgba(226,171,85,0.3)]">
+            <Moon className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <Sparkles
+            className="absolute -top-1 end-5 h-4 w-4 text-amber-300"
+            aria-hidden="true"
+          />
         </div>
 
-        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200/85">
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
-          <span>{t.loader.eyebrow}</span>
+        <p className="font-display text-sm font-semibold tracking-[0.06em] text-amber-300/90 sm:text-base rtl:text-base rtl:tracking-normal">
+          {t.loader.eyebrow}
         </p>
-
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-wide text-[#fbf6ee]">
+        <h1 className="mt-1.5 font-display text-3xl font-semibold tracking-wide text-[#fbf6ee] sm:text-4xl rtl:tracking-normal">
           <BidiText text={t.loader.forRecipient} />
         </h1>
 
-        <p className="mt-3 min-h-[20px] text-xs italic text-[#dce6f5]/85">
+        <p className="mt-3 min-h-[1.5rem] text-xs italic text-[#dce6f5]/80 sm:text-sm rtl:not-italic">
           <BidiText text={t.loader.phrases[phraseIdx]} />
         </p>
 
-        <div className="mt-6 w-full max-w-[240px] space-y-2">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/12">
+        {/* Honest Stage Milestone Progress Bar */}
+        <div className="mt-6 w-full max-w-[230px]">
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={stagePct}
+            aria-label={t.loader.phrases[phraseIdx]}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+          >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#d9825b] via-[#e2ab55] to-[#9dc2e6] transition-[width] duration-75"
-              style={{ width: `${progress}%` }}
+              className="h-full rounded-full bg-gradient-to-r from-[#d9825b] via-[#e2ab55] to-[#f8e3b0] transition-[width] duration-300 ease-out"
+              style={{ width: `${stagePct}%` }}
             />
           </div>
-          <p className="text-[11px] font-mono tracking-widest text-amber-200/75" dir="ltr">
-            {progress}%
+          <p className="mt-2 text-[10px] font-medium tracking-[0.18em] text-amber-200/75" dir="ltr">
+            {stagePct}%
           </p>
         </div>
       </motion.div>

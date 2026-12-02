@@ -17,7 +17,7 @@ import { soundEngine } from "@/src/utils/soundEngine";
 
 export function IntroScreen() {
   const { enterWorld } = useAppState();
-  const { reducedMotion } = useDeviceQuality();
+  const { isMobile, reducedMotion } = useDeviceQuality();
   const { locale, t } = useI18n();
   const site = getLocalizedSiteContent(locale);
   const chapters = getLocalizedChapters(locale);
@@ -48,7 +48,7 @@ export function IntroScreen() {
           </span>
         </div>
 
-        <h1 className="font-display text-4xl font-semibold tracking-[0.04em] text-[#fbf6ee] sm:text-6xl">
+        <h1 className="font-display text-3xl leading-[1.15] font-semibold tracking-[0.02em] text-balance text-[#fbf6ee] sm:text-5xl sm:leading-[1.1] rtl:leading-[1.28] rtl:tracking-normal">
           {site.title}
         </h1>
 
@@ -75,8 +75,9 @@ export function IntroScreen() {
               <div className="aspect-video w-full overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={loc.artworkSrc}
+                  src={isMobile ? loc.mobileArtworkSrc : loc.artworkSrc}
                   alt={loc.hubLabel}
+                  decoding="async"
                   className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
