@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  outputFileTracingIncludes: {
+    "/api/media/**": [
+      "./private-media/derived/**/*",
+      "./private-media/memories/**/*",
+      "./private-media/videos/**/*",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {
