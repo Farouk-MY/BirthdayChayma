@@ -36,7 +36,7 @@ Centralized in [`src/i18n/`](src/i18n/):
 
 - [`src/i18n/translations.ts`](src/i18n/translations.ts) — Typed UI copy covering loader, vault dial, intro, 3D hub, chapters, photo lightboxes, video gates, final letter, 2D fallback, tooltips, and accessibility labels.
 - [`src/i18n/content.ts`](src/i18n/content.ts) — Synchronized English and Tunisian Derja stories, hotspot notes, nicknames (`Vampira` / `Zombie`), final letter paragraphs, and media caption translations.
-- [`src/i18n/I18nContext.tsx`](src/i18n/I18nContext.tsx) — Persists `"en" | "tn"` in `localStorage` (`olu-locale`, `"en"` default) using `useSyncExternalStore` without resetting active chapter, screen, or gallery state, and updates `document.documentElement.lang` (`"en"` / `"ar-TN"`) and `dir` (`"ltr"` / `"rtl"`).
+- [`src/i18n/I18nContext.tsx`](src/i18n/I18nContext.tsx) — Persists `"tn" | "en"` in `localStorage` (`olu-locale`, `"tn"` Tunisian Arabic default) using `useSyncExternalStore` without resetting active chapter, screen, or gallery state, and updates `document.documentElement.lang` (`"ar-TN"` / `"en"`) and `dir` (`"rtl"` / `"ltr"`).
 - [`src/components/LanguageSwitcher.tsx`](src/components/LanguageSwitcher.tsx) — Accessible on every screen (`CinematicLoader`, `LockScreen`, `IntroScreen`, `MemoryWorld`, `LocationPanel`, `PhotoViewer`, `LandscapeVideoModal`, `FinalExperience`, `WebGLFallback`), plus `<BidiText>` to isolate Latin tokens (`Google Maps`, `Mikasa`, `Vampira`, `Zombie`) inside RTL Arabic paragraphs.
 
 ---

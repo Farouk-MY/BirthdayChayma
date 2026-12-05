@@ -42,16 +42,16 @@ function subscribeLocale(callback: () => void): () => void {
 }
 
 function getClientLocaleSnapshot(): Locale {
-  if (typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "tn";
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "tn" ? "tn" : "en";
+    return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "tn";
   } catch {
-    return "en";
+    return "tn";
   }
 }
 
 function getServerLocaleSnapshot(): Locale {
-  return "en";
+  return "tn";
 }
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {

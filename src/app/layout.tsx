@@ -45,9 +45,9 @@ const SITE_ORIGIN =
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
-  title: "A Birthday Written in the Stars — Four Chapters. Countless Little Memories.",
+  title: "عيد ميلاد مكتوب بين النجوم — أربع فصول، وذكريات صغيرة ما تتنساش.",
   description:
-    "A private bilingual interactive 3D memory storybook across Tunis and Sfax.",
+    "تجربة ذكريات تفاعلية ثلاثية الأبعاد بالعربي التونسي والإنجليزية لأربع فصول حقيقية بين تونس وصفاقس.",
   robots: {
     index: false,
     follow: false,
@@ -58,16 +58,16 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "A Birthday Written in the Stars",
+    title: "عيد ميلاد مكتوب بين النجوم",
     description:
-      "A private bilingual interactive 3D memory storybook across Tunis and Sfax.",
+      "تجربة ذكريات تفاعلية ثلاثية الأبعاد بالعربي التونسي والإنجليزية لأربع فصول حقيقية بين تونس وصفاقس.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "A Birthday Written in the Stars",
+    title: "عيد ميلاد مكتوب بين النجوم",
     description:
-      "A private bilingual interactive 3D memory storybook across Tunis and Sfax.",
+      "تجربة ذكريات تفاعلية ثلاثية الأبعاد بالعربي التونسي والإنجليزية لأربع فصول حقيقية بين تونس وصفاقس.",
   },
   other: {
     google: "notranslate",
@@ -83,8 +83,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
-      dir="ltr"
+      lang="ar-TN"
+      dir="rtl"
       translate="no"
       className={`notranslate ${cormorant.variable} ${plusJakarta.variable} ${amiri.variable} ${cairo.variable} h-full antialiased`}
     >
